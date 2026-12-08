@@ -21,11 +21,27 @@ local floatEvent = nil
 local resetButton = nil
 local saveEvent = nil
 local origApply = nil
+local savedPosition = nil -- definida mais abaixo
+local noSaveUntil = 0
 
 local function gi() return modules.game_interface end
 
+-- o layout e por personagem: personagem novo nasce no padrao espalhado
+local function charKey()
+  local name = g_game.getCharacterName()
+  return (name and #name > 0) and name or '_'
+end
+
 local function load()
-  return g_settings.getNode(SETTINGS) or {}
+  local all = g_settings.getNode(SETTINGS) or {}
+  return all[charKey()] or {}
+end
+
+local function store(data)
+  local all = g_settings.getNode(SETTINGS) or {}
+  if all.chat or all.bar or all.spread then all = {} end -- formato antigo (global)
+  all[charKey()] = data
+  g_settings.setNode(SETTINGS, all)
 end
 
 local function clamp(widget)
@@ -48,26 +64,49 @@ local function save()
   local chat = gi().getBottomPanel()
   local bar = gi().getBottomActionPanel()
   local rr = root:getRect()
-  g_settings.setNode(SETTINGS, {
-    spread = true,
-    chat = { x = chat:getX() - rr.x, y = chat:getY() - rr.y, width = chat:getWidth(), height = chat:getHeight() },
-    bar = { x = bar:getX() - rr.x, y = bar:getY() - rr.y, width = bar:getWidth() },
-  })
+  local data = load()
+  data.spread = true
+  data.chat = { x = chat:getX() - rr.x, y = chat:getY() - rr.y, width = chat:getWidth(), height = chat:getHeight() }
+  data.bar = { x = bar:getX() - rr.x, y = bar:getY() - rr.y, width = bar:getWidth() }
+  store(data)
 end
 
 local function saveLater()
+  -- mudanca de tamanho causada pelo proprio cliente (janela menor) nao e escolha do jogador
+  if g_clock.millis() < noSaveUntil then return end
   removeEvent(saveEvent)
   saveEvent = scheduleEvent(save, 400)
 end
 
+-- Prende tudo dentro da tela partindo da posicao que o jogador escolheu (a salva),
+-- e nao da posicao atual: se a janela do cliente encolhe e depois volta a crescer,
+-- cada janela volta para onde estava em vez de ficar amontoada no canto.
 local function clampAll()
   if not applied then return end
-  clamp(gi().getBottomPanel())
-  clamp(gi().getBottomActionPanel())
+  noSaveUntil = g_clock.millis() + 1000
+  removeEvent(saveEvent)
   local root = gi().getRootPanel()
+  local rr = root:getRect()
+  local saved = load()
+  local chat, bar = gi().getBottomPanel(), gi().getBottomActionPanel()
+  if saved.chat and saved.chat.x then chat:setPosition({ x = rr.x + saved.chat.x, y = rr.y + saved.chat.y }) end
+  if saved.bar and saved.bar.x then bar:setPosition({ x = rr.x + saved.bar.x, y = rr.y + saved.bar.y }) end
+  clamp(chat)
+  clamp(bar)
   for _, child in ipairs(root:getChildren()) do
-    if child:getClassName() == 'UIMiniWindow' then clamp(child) end
+    if child:getClassName() == 'UIMiniWindow' then
+      local pos = savedPosition and savedPosition(child)
+      if pos then child:setPosition(pos) end
+      clamp(child)
+    end
   end
+end
+
+-- o tamanho novo do painel raiz so existe depois do proximo layout
+local clampEvent = nil
+local function clampLater()
+  removeEvent(clampEvent)
+  clampEvent = scheduleEvent(clampAll, 120)
 end
 
 local function makeGrip(bar)
@@ -165,7 +204,7 @@ end
 local function sidePanels()
   local root = gi().getRootPanel()
   local list = {}
-  for _, id in ipairs({ 'gameRightPanel', 'gameRightExtraPanel', 'gameLeftPanel', 'gameLeftExtraPanel' }) do
+  for _, id in ipairs({ 'gameMainRightPanel', 'gameRightPanel', 'gameRightExtraPanel', 'gameLeftPanel', 'gameLeftExtraPanel' }) do
     local p = root:getChildById(id)
     if p then table.insert(list, p) end
   end
@@ -214,6 +253,40 @@ local function findSpot(w, ignore)
   return { x = rr.x + rr.width - width - 8, y = rr.y + 8 }
 end
 
+-- posicao solta que o jogador ja tinha dado a esta janela (CharMiniWindows)
+-- posicao escolhida para cada janela solta, guardada aqui (algumas janelas, como
+-- minimapa e inventario, nao gravam a propria posicao no CharMiniWindows)
+local function remember(w)
+  local rr = gi().getRootPanel():getRect()
+  local data = load()
+  data.windows = data.windows or {}
+  data.windows[w:getId()] = { x = w:getX() - rr.x, y = w:getY() - rr.y }
+  store(data)
+end
+
+local function track(w)
+  if w.apterisTracked then return end
+  w.apterisTracked = true
+  connect(w, { onDragLeave = function(self)
+    if applied and self:getParent() == gi().getRootPanel() then remember(self) end
+  end })
+end
+
+savedPosition = function(w)
+  local mine = load().windows
+  local p = mine and mine[w:getId()]
+  if p then
+    local rr = gi().getRootPanel():getRect()
+    return { x = rr.x + p.x, y = rr.y + p.y }
+  end
+  local all = g_settings.getNode('CharMiniWindows')
+  local mine = all and all[g_game.getCharacterName()]
+  local cfg = mine and mine[w:getId()]
+  if cfg and cfg.parentId == 'gameRootPanel' and cfg.position then
+    return topoint(cfg.position)
+  end
+end
+
 local function float(w, pos)
   local root = gi().getRootPanel()
   local parent = w:getParent()
@@ -223,7 +296,10 @@ local function float(w, pos)
     if parent and parent.saveChildren then parent:saveChildren() end
   end
   w.free = true
-  w:setPosition(pos or findSpot(w))
+  track(w)
+  local saved = not pos and savedPosition(w)
+  w:setPosition(pos or saved or findSpot(w))
+  if not saved then remember(w) end
   clamp(w)
   w:saveParent(root)
 end
@@ -263,6 +339,42 @@ local function spread()
     x = x - 6
   end
   for _, w in ipairs(others) do float(w) end
+end
+
+-- ---------------------------------------------------------------------------
+-- mapa sem faixas vazias
+-- O servidor so manda os tiles de uma area fixa em volta do jogador (17x13 visiveis,
+-- Map::maxClientViewportX/Y = 8/6 no Canary). Esticado na tela larga, o mapa mostrava
+-- 21 tiles de largura e as colunas das pontas ficavam sem nada (a cor de fundo, azul).
+-- Aqui o zoom e escolhido para a area visivel caber no que o servidor manda,
+-- mantendo os tiles quadrados, e o zoom-out fica limitado a esse valor.
+local MAX_TILES_W, MAX_TILES_H = 17, 13
+
+local function fitMap()
+  if not applied then return end
+  local map = gi().getMapPanel()
+  if not map then return end
+  local r = map:getPaddingRect()
+  if r.width <= 0 or r.height <= 0 then return end
+  local ratio = r.width / r.height
+  local best, bestErr = nil, nil
+  for z = 5, MAX_TILES_H do
+    local h = (z % 2 == 0) and z + 1 or z
+    local w = math.floor(z * ratio)
+    if w % 2 == 0 then w = w + 1 end
+    if w <= MAX_TILES_W and h <= MAX_TILES_H then
+      local err = math.abs((r.width / w) / (r.height / h) - 1)
+      -- prefere o maior zoom (mais mapa) entre os que deixam o tile quase quadrado
+      if not best or (err <= 0.08 and (bestErr > 0.08 or z > best)) or (bestErr > 0.08 and err < bestErr) then
+        best, bestErr = z, err
+      end
+    end
+  end
+  best = best or 9
+  map:setMaxZoomOut(best)
+  if map:getZoom() > best or map:getZoom() < best - 6 then
+    map:setZoom(best)
+  end
 end
 
 function apply()
@@ -310,6 +422,7 @@ function apply()
   if splitter then splitter:hide() end
 
   applied = true
+  fitMap()
 
   -- vida e mana agora ficam junto das hotkeys: some a barra larga do topo e o quadro do inventario
   local StatsBar = gi().StatsBar
@@ -327,6 +440,7 @@ function apply()
     save()
   end
   floatNewWindows()
+  for _, w in ipairs(freeMiniWindows()) do track(w) end
   for _, panel in ipairs(sidePanels()) do panel:hide() end
   floatEvent = cycleEvent(floatNewWindows, 300)
   clampAll()
@@ -362,7 +476,7 @@ function undo()
 end
 
 function resetLayout()
-  g_settings.remove(SETTINGS)
+  store(nil)
   if not applied then return end
   -- tudo volta para a coluna e e espalhado de novo no padrao
   undo()
@@ -390,7 +504,9 @@ function init()
   connect(g_game, { onGameEnd = undo })
   connect(LocalPlayer, { onLevelChange = updateXp, onHealthChange = updateHealth, onManaChange = updateHealth })
   connect(gi().getBottomPanel(), { onGeometryChange = saveLater })
-  connect(g_window, { onResize = clampAll })
+  connect(g_window, { onResize = clampLater })
+  connect(gi().getRootPanel(), { onGeometryChange = clampLater })
+  connect(gi().getMapPanel(), { onGeometryChange = fitMap })
   if g_game.isOnline() and g_gameConfig.isExtendedViewUI() then
     apply()
   end
@@ -402,5 +518,7 @@ function terminate()
   disconnect(g_game, { onGameEnd = undo })
   disconnect(LocalPlayer, { onLevelChange = updateXp, onHealthChange = updateHealth, onManaChange = updateHealth })
   disconnect(gi().getBottomPanel(), { onGeometryChange = saveLater })
-  disconnect(g_window, { onResize = clampAll })
+  disconnect(g_window, { onResize = clampLater })
+  disconnect(gi().getRootPanel(), { onGeometryChange = clampLater })
+  disconnect(gi().getMapPanel(), { onGeometryChange = fitMap })
 end

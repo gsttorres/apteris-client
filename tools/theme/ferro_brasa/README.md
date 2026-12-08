@@ -122,3 +122,15 @@ Modulo proprio, carregado pelo `interface.otmod` (patch do script). So age na vi
 - Vida e mana compactas (vermelho/azul, com numeros) embaixo da barra de XP. A barra larga do topo
   (`StatsBar`) fica em `hide` enquanto o layout livre esta ativo; a escolha anterior do jogador fica
   em `apteris_statsbar_prev` e volta no layout classico. O quadro de vida/mana do inventario some.
+
+## Layout livre: mapa e posicoes (lote 2, itens 2 e 3)
+
+- **Faixas azuis no mapa**: o servidor so manda tiles de uma area fixa (17x13 visiveis). Esticado
+  numa tela larga o mapa mostrava ~21 tiles de largura e as pontas ficavam sem tile (cor de fundo).
+  `fitMap()` escolhe o zoom para a area visivel caber nos 17x13, com tile quase quadrado, e limita
+  o zoom-out a esse valor. Recalcula quando o tamanho do mapa muda.
+- **Layout por personagem**: `ApterisLayout[<personagem>]` guarda chat, barra, `spread` e
+  `windows[id]` (posicao de cada janela solta). Personagem novo recebe o padrao espalhado.
+- **Janela do cliente encolhe e volta**: o clamp parte sempre da posicao salva, nao da atual; ao
+  maximizar de novo cada janela volta para onde estava. Mudancas de tamanho feitas pelo clamp nao
+  sao salvas como escolha do jogador.
