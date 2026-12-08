@@ -261,7 +261,7 @@ function extendedView(extendedView)
             iconTopMenu = modules.client_topmenu.addTopRightToggleButton('miniMap', tr('Show miniMap'),
                 '/images/topbuttons/minimap', toggle)
             iconTopMenu:setOn(mapController.ui:isVisible())
-            mapController.ui:setBorderColor('black')
+            mapController.ui:setBorderColor('alpha')
             mapController.ui:setBorderWidth(2)
         end
     else

@@ -318,22 +318,36 @@ def build_side_and_login_windows() -> None:
     save(Image.new("RGBA", (16, 16), hx(PAINEL) + (255,)), "data/images/ui/apteris_side_panel.png")
 
     # janela da tela de login: a mesma moldura da janela comum, com o miolo translucido
-    # (barra de titulo ~80%, corpo ~60%), para o fundo e o efeito aparecerem por tras
-    img = Image.open(REPO / "data/images/ui/window.png").convert("RGBA")
-    row = title_row(orig_image("data/images/ui/window.png"))
+    # (barra de titulo ~80%, corpo ~60%), para o fundo e o efeito aparecerem por tras.
+    # O jogo inteiro segue a mesma estetica: todas as janelas e mini-janelas ficam assim.
+    save(translucent("data/images/ui/window.png"), "data/images/ui/apteris_window_login.png")
+    for rel, kw in [("window", {}), ("window_new", {}), ("window-high", {}), ("popupwindow", {}),
+                    ("miniwindow", {}), ("miniwindow_header", {"title_only": True}),
+                    ("miniwindow_body", {"body_only": True}), ("window_headless", {"body_only": True})]:
+        path = f"data/images/ui/{rel}.png"
+        save(translucent(path, **kw), path)
+    print("  painel lateral sem moldura, janelas e mini-janelas translucidas")
+
+
+def translucent(rel: str, title_only=False, body_only=False) -> Image.Image:
+    """Janela ja desenhada pelo tema com o miolo translucido: titulo 80%, corpo 60%.
+    Contorno de 1 px e o filete continuam firmes."""
+    img = Image.open(REPO / rel).convert("RGBA")
+    row = None if (title_only or body_only) else title_row(orig_image(rel))
     px = img.load()
     w, h = img.size
     for y in range(1, h - 1):
         for x in range(1, w - 1):
             r, g, b, a = px[x, y]
-            if not a:
+            if not a or x == 1 or x == w - 2:
                 continue
-            if y in (row, row + 1) or x == 1 or x == w - 2 or y == 1 or y == h - 2:
-                continue  # filete e contorno interno continuam firmes
-            k = 0.8 if y < row else 0.6
-            px[x, y] = (r, g, b, round(a * k))
-    save(img, "data/images/ui/apteris_window_login.png")
-    print("  painel lateral sem moldura, janela translucida do login")
+            if row is not None and y in (row, row + 1):
+                continue
+            if (not body_only and y == 1) or (not title_only and y == h - 2):
+                continue
+            title = title_only or (row is not None and y < row)
+            px[x, y] = (r, g, b, round(a * (0.8 if title else 0.6)))
+    return img
 
 
 # ---------------------------------------------------------------- 2b. bordas completas
@@ -945,6 +959,11 @@ EXTRA_PATCHES: list[tuple[str, str, str]] = [
      "    loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to game server...'))\n",
      "    loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to game server...'))\n"
      "    loadBox:setImageSource('/images/ui/apteris_window_login')\n"),
+    # jogo em tela cheia: o mapa ocupa a janela toda e as janelas flutuam por cima
+    ("data/setup.otml", "    extended-view-ui: false\n", "    extended-view-ui: true\n"),
+    ("modules/game_minimap/minimap.lua", "ALL:setBorderColor('black')", "setBorderColor('alpha')"),
+    ("modules/game_inventory/inventory.lua", "ALL:setBorderColor('black')", "setBorderColor('alpha')"),
+    ("modules/game_healthinfo/healthinfo.lua", "ALL:setBorderColor('black')", "setBorderColor('alpha')"),
     # modulo novo com os fundos de login selecionaveis e o logo
     ("modules/client/client.otmod", "    - client_background\n", "    - client_background\n    - client_loginthemes\n"),
 ]

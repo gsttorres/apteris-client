@@ -87,3 +87,13 @@ acrescente ao `otclientrc.lua`:
 THEME_PREVIEW_MODE = 'widgets' -- ou 'game', 'chars' (lista fictícia) ou 'nexttheme' (próximo fundo)
 pcall(dofile, 'theme_preview.lua')
 ```
+
+## Layout em tela cheia (etapa 1)
+
+- `data/setup.otml`: `extended-view-ui: true` liga a visao estendida do cliente: o mapa
+  ocupa a janela inteira e a interface flutua por cima.
+- Todas as janelas e mini-janelas (`window*`, `popupwindow`, `miniwindow*`) recebem o miolo
+  translucido do login (titulo 80%, corpo 60%) pela funcao `translucent()`.
+- Minimapa, inventario e vida/mana perdem a moldura preta de 2 px da visao estendida.
+- Qualquer mini-janela pode ser arrastada para fora da coluna direita e solta sobre o mapa;
+  a posicao fica salva por personagem (`CharMiniWindows` em `settings.otml`).
