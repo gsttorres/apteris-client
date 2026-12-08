@@ -138,3 +138,7 @@ Modulo proprio, carregado pelo `interface.otmod` (patch do script). So age na vi
   (`apterisStatusPanel`), solto e arrastavel por qualquer ponto; posicao em `ApterisLayout[...].status`.
   A barra de hotkeys e independente (alca propria). Os icones de condicao vem de `ConditionIcons`
   (imagens em `/game_healthcircle/images/conditions`).
+- **Menus (item 5)**: a faixa do topo (`topMenu` do client_topmenu) deixa de ser faixa: o mapa
+  sobe ate o topo da janela e o `topMenu` vira um conteiner solto (largura = icones), translucido,
+  com alca a esquerda; padrao no canto inferior direito; posicao em `ApterisLayout[...].menu`.
+  Ping/fps do topo ficam escondidos nesse modo (o ping sobre o mapa continua nas opcoes).

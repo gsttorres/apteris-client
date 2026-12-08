@@ -18,6 +18,8 @@ local xpBar = nil
 local hpBar = nil
 local mpBar = nil
 local statusPanel = nil
+local menuGrip = nil
+local topMenu = nil -- definida mais abaixo
 local floatEvent = nil
 local resetButton = nil
 local saveEvent = nil
@@ -70,6 +72,8 @@ local function save()
   data.chat = { x = chat:getX() - rr.x, y = chat:getY() - rr.y, width = chat:getWidth(), height = chat:getHeight() }
   data.bar = { x = bar:getX() - rr.x, y = bar:getY() - rr.y, width = bar:getWidth() }
   if statusPanel then data.status = { x = statusPanel:getX() - rr.x, y = statusPanel:getY() - rr.y } end
+  local menu = menuGrip and topMenu()
+  if menu then data.menu = { x = menu:getX(), y = menu:getY() } end
   store(data)
 end
 
@@ -95,6 +99,11 @@ local function clampAll()
   if saved.bar and saved.bar.x then bar:setPosition({ x = rr.x + saved.bar.x, y = rr.y + saved.bar.y }) end
   clamp(chat)
   clamp(bar)
+  local menu = menuGrip and topMenu()
+  if menu then
+    if saved.menu and saved.menu.x then menu:setPosition({ x = saved.menu.x, y = saved.menu.y }) end
+    clamp(menu)
+  end
   if statusPanel then
     if saved.status and saved.status.x then statusPanel:setPosition({ x = rr.x + saved.status.x, y = rr.y + saved.status.y }) end
     clamp(statusPanel)
@@ -263,6 +272,95 @@ local function makeStatus(rr, saved)
   updateHealth()
   updateXp()
   updateStates()
+end
+
+-- ---------------------------------------------------------------------------
+-- menus: a faixa fina do topo vira um conteiner solto e arrastavel com os icones
+topMenu = function()
+  return modules.client_topmenu and modules.client_topmenu.getTopMenu()
+end
+
+local function fitMenu()
+  local menu = topMenu()
+  if not (menu and menuGrip) then return end
+  local width = menuGrip:getWidth() + 8
+  for _, id in ipairs({ 'topLeftTogglesPanel', 'topLeftButtonsPanel' }) do
+    local panel = menu:getChildById(id)
+    if panel and panel:isVisible() then width = width + panel:getWidth() + 2 end
+  end
+  menu:setWidth(width)
+  clamp(menu)
+end
+
+local function makeMenu(saved)
+  local menu = topMenu()
+  if not menu then return end
+  -- o mapa sobe e ocupa a faixa que era do menu
+  local root = gi().getRootPanel()
+  root:addAnchor(AnchorTop, 'parent', AnchorTop)
+  menu:breakAnchors()
+  menu:show()
+  menu:setImageColor('#ffffffb8')
+  menu:setBorderWidth(1)
+  menu:setBorderColor('#5a4630')
+  menu:raise()
+  -- ping/fps do topo ficariam por cima dos icones (o ping no mapa continua nas opcoes)
+  for _, id in ipairs({ 'pingLabel', 'fpsLabel' }) do
+    local label = menu:getChildById(id)
+    if label then
+      label.apterisWasVisible = label:isVisible()
+      label:hide()
+    end
+  end
+  if menuGrip then menuGrip:destroy() end
+  menuGrip = g_ui.createWidget('UIWidget', menu)
+  menuGrip:setId('apterisMenuGrip')
+  menuGrip:setWidth(10)
+  menuGrip:addAnchor(AnchorTop, 'parent', AnchorTop)
+  menuGrip:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+  menuGrip:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+  menuGrip:setMargin(3)
+  menuGrip:setImageSource('/images/ui/actionbar/background-dark')
+  menuGrip:setBorderWidth(1)
+  menuGrip:setBorderColor('#45372599')
+  menuGrip:setTooltip(tr('Drag to move'))
+  menuGrip:setDraggable(true)
+  menuGrip.onDragEnter = function(self, mousePos)
+    self.ref = { x = mousePos.x - menu:getX(), y = mousePos.y - menu:getY() }
+    return true
+  end
+  menuGrip.onDragMove = function(self, mousePos)
+    menu:setPosition({ x = mousePos.x - self.ref.x, y = mousePos.y - self.ref.y })
+    clamp(menu)
+    return true
+  end
+  menuGrip.onDragLeave = function()
+    save()
+    return true
+  end
+  fitMenu()
+  local m = saved.menu
+  local wr = rootWidget:getRect()
+  if m and m.x then
+    menu:setPosition({ x = m.x, y = m.y })
+  else
+    menu:setPosition({ x = wr.width - menu:getWidth() - 8, y = wr.height - menu:getHeight() - 8 })
+  end
+  clamp(menu)
+  scheduleEvent(fitMenu, 200)
+end
+
+local function undoMenu()
+  local menu = topMenu()
+  if menuGrip then menuGrip:destroy() menuGrip = nil end
+  if not menu then return end
+  menu:setImageColor('white')
+  menu:setBorderWidth(0)
+  for _, id in ipairs({ 'pingLabel', 'fpsLabel' }) do
+    local label = menu:getChildById(id)
+    if label and label.apterisWasVisible then label:show() end
+  end
+  -- as ancoras voltam pelo client_topmenu.extendedView(false), chamado ao sair da visao estendida
 end
 
 -- ---------------------------------------------------------------------------
@@ -482,6 +580,8 @@ function apply()
       tr('Reset layout (chat, hotkeys and windows)'), '/images/topbuttons/buttons', resetLayout)
   end
 
+  makeMenu(saved)
+
   -- a linha divisoria do rodape classico nao tem mais o que dividir
   local splitter = root:getChildById('bottomSplitter')
   if splitter then splitter:hide() end
@@ -517,6 +617,7 @@ function undo()
   applied = false
   if grip then grip:destroy() grip = nil end
   if statusPanel then statusPanel:destroy() statusPanel = nil end
+  undoMenu()
   xpBar, hpBar, mpBar = nil, nil, nil
   removeEvent(floatEvent)
   floatEvent = nil
