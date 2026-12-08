@@ -1,0 +1,9 @@
+Module
+  name: game_apterislayout
+  description: Layout livre do Apteris: chat e hotkeys soltos sobre o mapa em tela cheia
+  author: Apteris
+  sandboxed: true
+  scripts: [ apterislayout ]
+  dependencies: [ game_interface, game_console, game_actionbar ]
+  @onLoad: init()
+  @onUnload: terminate()

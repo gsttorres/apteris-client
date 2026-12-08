@@ -97,3 +97,17 @@ pcall(dofile, 'theme_preview.lua')
 - Minimapa, inventario e vida/mana perdem a moldura preta de 2 px da visao estendida.
 - Qualquer mini-janela pode ser arrastada para fora da coluna direita e solta sobre o mapa;
   a posicao fica salva por personagem (`CharMiniWindows` em `settings.otml`).
+
+## Layout em tela cheia (etapa 2): `modules/game_apterislayout`
+
+Modulo proprio, carregado pelo `interface.otmod` (patch do script). So age na visao estendida:
+
+- **Chat**: deixa de ser a faixa de lado a lado; vira janela solta (560x190) no canto inferior
+  esquerdo, fundo translucido, arrastavel e redimensionavel pelas bordas do proprio cliente.
+- **Hotkeys**: a barra de acoes sai do rodape e fica solta no topo, centralizada na area livre do
+  mapa; arrasta pela alca a esquerda. Embaixo dela, barra de XP com nivel e %.
+- Posicao e tamanho de chat e barra ficam em `settings.otml` (`ApterisLayout`). Ao mudar o tamanho
+  da janela do cliente, chat, barra e mini-janelas soltas sao presos dentro da tela.
+- Botao no menu do topo "Reset layout": apaga o `ApterisLayout`, devolve as mini-janelas soltas para
+  a coluna da direita e recoloca chat e barra nas posicoes padrao.
+- Ao sair da visao estendida (ou do jogo), tudo volta para o rodape classico.

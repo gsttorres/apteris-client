@@ -961,6 +961,8 @@ EXTRA_PATCHES: list[tuple[str, str, str]] = [
      "    loadBox:setImageSource('/images/ui/apteris_window_login')\n"),
     # jogo em tela cheia: o mapa ocupa a janela toda e as janelas flutuam por cima
     ("data/setup.otml", "    extended-view-ui: false\n", "    extended-view-ui: true\n"),
+    # chat e hotkeys soltos sobre o mapa (modulo game_apterislayout)
+    ("modules/game_interface/interface.otmod", "    - game_mining\n", "    - game_mining\n    - game_apterislayout\n"),
     ("modules/game_minimap/minimap.lua", "ALL:setBorderColor('black')", "setBorderColor('alpha')"),
     ("modules/game_inventory/inventory.lua", "ALL:setBorderColor('black')", "setBorderColor('alpha')"),
     ("modules/game_healthinfo/healthinfo.lua", "ALL:setBorderColor('black')", "setBorderColor('alpha')"),
