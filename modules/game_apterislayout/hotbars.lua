@@ -1,0 +1,422 @@
+-- Barras de hotkeys soltas do layout livre.
+-- Cada uma das 9 barras do game_actionbar vira um conteiner proprio, translucido,
+-- solto sobre o mapa: alca para arrastar, borda para mostrar mais ou menos espacos,
+-- horizontal ou vertical, e menu no botao direito (adicionar, remover, girar,
+-- travar). Tudo salvo por personagem em ApterisLayout[personagem].bars.
+-- Fora do layout livre as barras voltam para os paineis classicos.
+
+Hotbars = {}
+
+local SLOT = 36
+local GRIP = 10
+local HANDLE = 8
+local MAX_SLOTS = 50
+local FRAME_BG = '#15100cb0'
+local FRAME_BORDER = '#5a4630'
+local SHOW_KEYS = {
+  'actionBarShowBottom1', 'actionBarShowBottom2', 'actionBarShowBottom3',
+  'actionBarShowLeft1', 'actionBarShowLeft2', 'actionBarShowLeft3',
+  'actionBarShowRight1', 'actionBarShowRight2', 'actionBarShowRight3',
+}
+
+local frames = {}
+local homes = {}
+local active = false
+local origConfigure = nil
+local syncing = false
+
+local function ab() return modules.game_actionbar end
+local function actionBar(n)
+  local m = ab()
+  local bar = m and m.actionBars and m.actionBars[n]
+  if bar and not bar:isDestroyed() then return bar end
+end
+
+local function defaultVertical(n) return n >= 4 end
+
+-- entrada salva da barra n (chaves 'b1'..'b9': o otml nao guarda bem lista com buracos)
+local function entry(n)
+  local data = Layout.load()
+  local bars = data.bars or {}
+  return bars['b' .. n] or {}
+end
+
+local function storeEntry(n, values)
+  local data = Layout.load()
+  data.bars = data.bars or {}
+  local e = data.bars['b' .. n] or {}
+  for k, v in pairs(values) do e[k] = v end
+  data.bars['b' .. n] = e
+  Layout.store(data)
+end
+
+local function isVertical(n)
+  local e = entry(n)
+  if e.vertical == nil then return defaultVertical(n) end
+  return e.vertical and true or false
+end
+
+local function slotsOf(n)
+  local e = entry(n)
+  if e.slots then return math.max(1, math.min(MAX_SLOTS, tonumber(e.slots) or 1)) end
+  if n == 1 then return 13 end
+  return defaultVertical(n) and 8 or 10
+end
+
+-- tamanho do conteiner para k espacos (sobra das setas de rolagem da barra incluida)
+local function frameSize(vertical, slots)
+  if vertical then
+    return { width = 36, height = GRIP + slots * SLOT + 43 + HANDLE + 2 }
+  end
+  return { width = GRIP + slots * SLOT + 42 + HANDLE + 2, height = 38 }
+end
+
+local function slotsForLength(vertical, length)
+  local overhead = vertical and (GRIP + 43 + HANDLE + 2) or (GRIP + 42 + HANDLE + 2)
+  return math.max(1, math.min(MAX_SLOTS, math.floor((length - overhead) / SLOT + 0.5)))
+end
+
+local function defaultPosition(n, rr, size)
+  if n <= 3 then
+    local w1 = frameSize(false, slotsOf(1)).width
+    return { x = math.floor((rr.width - w1) / 2), y = 82 + (n - 1) * 44 }
+  elseif n <= 6 then
+    return { x = 8 + (n - 4) * 44, y = math.floor((rr.height - size.height) / 2) }
+  end
+  return { x = rr.width - 260 - (n - 7) * 44, y = math.floor((rr.height - size.height) / 2) }
+end
+
+local function placeFrame(n, frame)
+  local rr = Layout.gi().getRootPanel():getRect()
+  local e = entry(n)
+  local pos
+  if e.x then
+    pos = { x = e.x, y = e.y }
+  elseif n == 1 and Layout.load().bar and Layout.load().bar.x then
+    -- layout salvo antes das barras soltas: a barra 1 fica onde estava a faixa antiga
+    local old = Layout.load().bar
+    pos = { x = old.x - GRIP - 1, y = old.y }
+  else
+    pos = defaultPosition(n, rr, frame:getSize())
+  end
+  frame:setPosition({ x = rr.x + pos.x, y = rr.y + pos.y })
+  Layout.clamp(frame)
+end
+
+local function savePosition(n)
+  local frame = frames[n]
+  if not frame then return end
+  local rr = Layout.gi().getRootPanel():getRect()
+  storeEntry(n, { x = frame:getX() - rr.x, y = frame:getY() - rr.y })
+end
+
+-- encaixa grip, barra e alca de tamanho conforme a orientacao
+local function layoutFrame(n)
+  local frame, bar = frames[n], actionBar(n)
+  if not (frame and bar) then return end
+  local vertical = bar.isVertical and true or false
+  frame:setSize(frameSize(vertical, slotsOf(n)))
+  local grip, handle = frame.grip, frame.handle
+  for _, w in ipairs({ grip, handle, bar }) do w:breakAnchors() end
+  if vertical then
+    grip:setSize({ width = 34, height = GRIP })
+    grip:addAnchor(AnchorTop, 'parent', AnchorTop)
+    grip:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
+    handle:setSize({ width = 34, height = HANDLE })
+    handle:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+    handle:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
+    bar:addAnchor(AnchorTop, grip:getId(), AnchorBottom)
+    bar:addAnchor(AnchorBottom, handle:getId(), AnchorTop)
+    bar:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
+  else
+    grip:setSize({ width = GRIP, height = 34 })
+    grip:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    grip:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
+    handle:setSize({ width = HANDLE, height = 34 })
+    handle:addAnchor(AnchorRight, 'parent', AnchorRight)
+    handle:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
+    bar:addAnchor(AnchorLeft, grip:getId(), AnchorRight)
+    bar:addAnchor(AnchorRight, handle:getId(), AnchorLeft)
+    bar:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
+  end
+  bar:setMargin(0)
+  -- o fundo claro da barra classica sairia opaco sobre o conteiner translucido
+  bar:setImageColor('#ffffff00')
+  local locked = entry(n).locked and true or false
+  grip:setImageColor(locked and '#6a5a4a80' or 'white')
+  handle:setVisible(not locked)
+  scheduleEvent(function() if ab() then ab().updateVisibleWidgets() end end, 50)
+end
+
+local showMenu -- definida mais abaixo
+
+local function makeFrame(n)
+  local root = Layout.gi().getRootPanel()
+  local frame = g_ui.createWidget('UIWidget', root)
+  frame:setId('apterisHotbar' .. n)
+  frame:setBackgroundColor(FRAME_BG)
+  frame:setBorderWidth(1)
+  frame:setBorderColor(FRAME_BORDER)
+  frame.n = n
+
+  local grip = g_ui.createWidget('UIWidget', frame)
+  grip:setId('apterisHotbarGrip' .. n)
+  grip:setImageSource('/images/ui/actionbar/background-dark')
+  grip:setBorderWidth(1)
+  grip:setBorderColor('#45372599')
+  grip:setTooltip(tr('Drag to move. Right click for options.'))
+  grip:setDraggable(true)
+  grip.onDragEnter = function(self, mousePos)
+    if entry(n).locked then return false end
+    self.ref = { x = mousePos.x - frame:getX(), y = mousePos.y - frame:getY() }
+    return true
+  end
+  grip.onDragMove = function(self, mousePos)
+    if not self.ref then return false end
+    frame:setPosition({ x = mousePos.x - self.ref.x, y = mousePos.y - self.ref.y })
+    Layout.clamp(frame)
+    return true
+  end
+  grip.onDragLeave = function(self)
+    self.ref = nil
+    savePosition(n)
+    return true
+  end
+  grip.onMouseRelease = function(self, mousePos, button)
+    if button == MouseRightButton then
+      showMenu(n, mousePos)
+      return true
+    end
+  end
+  frame.onMouseRelease = grip.onMouseRelease
+  frame.grip = grip
+
+  local handle = g_ui.createWidget('UIWidget', frame)
+  handle:setId('apterisHotbarSize' .. n)
+  handle:setImageSource('/images/ui/actionbar/background-dark')
+  handle:setBorderWidth(1)
+  handle:setBorderColor('#8a6a3f')
+  handle:setTooltip(tr('Drag to show more or fewer slots'))
+  handle:setDraggable(true)
+  handle.onDragEnter = function(self, mousePos)
+    if entry(n).locked then return false end
+    self.ref = { x = mousePos.x, y = mousePos.y, w = frame:getWidth(), h = frame:getHeight() }
+    return true
+  end
+  handle.onDragMove = function(self, mousePos)
+    if not self.ref then return false end
+    local bar = actionBar(n)
+    local vertical = bar and bar.isVertical
+    local rr = Layout.gi().getRootPanel():getRect()
+    local length
+    if vertical then
+      length = math.min(self.ref.h + mousePos.y - self.ref.y, rr.y + rr.height - frame:getY())
+    else
+      length = math.min(self.ref.w + mousePos.x - self.ref.x, rr.x + rr.width - frame:getX())
+    end
+    local slots = slotsForLength(vertical, length)
+    if slots ~= slotsOf(n) then
+      storeEntry(n, { slots = slots })
+      layoutFrame(n)
+    end
+    return true
+  end
+  handle.onDragLeave = function(self)
+    self.ref = nil
+    Layout.clamp(frame)
+    savePosition(n)
+    return true
+  end
+  frame.handle = handle
+
+  frames[n] = frame
+  return frame
+end
+
+-- traz a barra n para o seu conteiner, na orientacao escolhida
+local function attach(n)
+  local bar = actionBar(n)
+  if not bar then return end
+  local frame = frames[n] or makeFrame(n)
+  if not homes[n] then
+    homes[n] = { parent = bar:getParent(), index = bar:getParent() and bar:getParent():getChildIndex(bar) or n }
+  end
+  local vertical = isVertical(n)
+  if (bar.isVertical and true or false) ~= vertical then
+    bar = ab().setBarOrientation(n, vertical, frame)
+  elseif bar:getParent() ~= frame then
+    bar:setParent(frame)
+  end
+  bar.locked = entry(n).locked and true or false
+  layoutFrame(n)
+  if not frame.placed then
+    placeFrame(n, frame)
+    frame.placed = true
+  end
+  frame:show()
+  frame:raise()
+end
+
+function Hotbars.sync()
+  if not active or syncing then return end
+  syncing = true
+  for n = 1, 9 do
+    local bar = actionBar(n)
+    if bar and bar:isExplicitlyVisible() then
+      attach(n)
+    elseif frames[n] then
+      frames[n]:hide()
+    end
+  end
+  syncing = false
+end
+
+local function setShown(n, shown)
+  local m = ab()
+  if not m then return end
+  m.configureActionBar(SHOW_KEYS[n], shown)
+  local api = m.ApiJson
+  if api and api.saveData then pcall(api.saveData) end
+end
+
+local function visibleCount()
+  local count = 0
+  for n = 1, 9 do
+    local bar = actionBar(n)
+    if bar and bar:isExplicitlyVisible() then count = count + 1 end
+  end
+  return count
+end
+
+local function flip(n)
+  storeEntry(n, { vertical = not isVertical(n) })
+  attach(n)
+  Layout.clamp(frames[n])
+  savePosition(n)
+end
+
+local function setLocked(n, locked)
+  storeEntry(n, { locked = locked })
+  local m = ab()
+  if m and m.ApiJson then m.ApiJson.setBarLocked(n, locked) end
+  local bar = actionBar(n)
+  if bar then bar.locked = locked end
+  layoutFrame(n)
+end
+
+function Hotbars.reset()
+  local data = Layout.load()
+  data.bars = nil
+  Layout.store(data)
+  for n, frame in pairs(frames) do frame.placed = false end
+  Hotbars.sync()
+end
+
+showMenu = function(n, mousePos)
+  local menu = g_ui.createWidget('PopupMenu')
+  menu:setGameMenu(true)
+  local hidden = nil
+  for i = 1, 9 do
+    local bar = actionBar(i)
+    if bar and not bar:isExplicitlyVisible() then hidden = hidden or i end
+  end
+  if hidden then
+    menu:addOption(tr('Add hotkey bar'), function()
+      setShown(hidden, true)
+      Hotbars.sync()
+    end)
+  end
+  if visibleCount() > 1 then
+    menu:addOption(tr('Remove this bar'), function()
+      setShown(n, false)
+      Hotbars.sync()
+    end)
+  end
+  menu:addSeparator()
+  if isVertical(n) then
+    menu:addOption(tr('Make horizontal'), function() flip(n) end)
+  else
+    menu:addOption(tr('Make vertical'), function() flip(n) end)
+  end
+  menu:addOption(tr('Show more slots'), function()
+    storeEntry(n, { slots = math.min(MAX_SLOTS, slotsOf(n) + 1) })
+    layoutFrame(n)
+    Layout.clamp(frames[n])
+  end)
+  if slotsOf(n) > 1 then
+    menu:addOption(tr('Show fewer slots'), function()
+      storeEntry(n, { slots = slotsOf(n) - 1 })
+      layoutFrame(n)
+    end)
+  end
+  if entry(n).locked then
+    menu:addOption(tr('Unlock bar'), function() setLocked(n, false) end)
+  else
+    menu:addOption(tr('Lock bar'), function() setLocked(n, true) end)
+  end
+  menu:addSeparator()
+  menu:addOption(tr('Reset hotkey bars'), function() Hotbars.reset() end)
+  menu:display(mousePos)
+end
+
+-- reposiciona a partir do salvo (janela do cliente mudou de tamanho)
+function Hotbars.clampAll()
+  if not active then return end
+  for n, frame in pairs(frames) do
+    if frame:isVisible() then
+      placeFrame(n, frame)
+    end
+  end
+end
+
+function Hotbars.frameRect(n)
+  local frame = frames[n]
+  if frame and frame:isVisible() then return frame:getRect() end
+end
+
+function Hotbars.enable()
+  if active then return end
+  active = true
+  local m = ab()
+  if m and not origConfigure then
+    origConfigure = m.configureActionBar
+    m.configureActionBar = function(...)
+      local result = origConfigure(...)
+      if active then Hotbars.sync() end
+      return result
+    end
+  end
+  Hotbars.sync()
+end
+
+function Hotbars.disable()
+  if not active then return end
+  active = false
+  local m = ab()
+  if m and origConfigure then
+    m.configureActionBar = origConfigure
+    origConfigure = nil
+  end
+  -- as barras voltam para os paineis classicos, na orientacao original
+  for n = 1, 9 do
+    local bar, home = actionBar(n), homes[n]
+    if bar and home and home.parent and not home.parent:isDestroyed() then
+      bar:setImageColor('white')
+      bar:breakAnchors()
+      if (bar.isVertical and true or false) ~= defaultVertical(n) then
+        bar = m.setBarOrientation(n, defaultVertical(n), home.parent)
+      elseif bar:getParent() ~= home.parent then
+        bar:setParent(home.parent)
+      end
+      if bar then home.parent:moveChildToIndex(bar, math.min(home.index, home.parent:getChildCount())) end
+    end
+  end
+  for n, frame in pairs(frames) do frame:destroy() end
+  frames, homes = {}, {}
+  if m and m.updateVisibleWidgets then m.updateVisibleWidgets() end
+end
+
+Hotbars.flip = flip
+Hotbars.setShown = function(n, shown) setShown(n, shown) Hotbars.sync() end
+Hotbars.showMenu = function(n, pos) showMenu(n, pos) end
+Hotbars.setSlots = function(n, slots) storeEntry(n, { slots = slots }) layoutFrame(n) end

@@ -125,6 +125,43 @@ function hasAnyActiveActionBar()
     return false
 end
 
+--- Button style for a bar: follows the bar orientation (bars can be flipped in the free layout)
+function barButtonStyle(n)
+    local bar = actionBars[tonumber(n)]
+    if bar and bar.isVertical ~= nil then
+        return bar.isVertical and 'SideActionButton' or 'ActionButton'
+    end
+    return tonumber(n) < 4 and 'ActionButton' or 'SideActionButton'
+end
+
+--- Rebuilds bar n with the other orientation, keeping its actions (used by the free layout)
+function setBarOrientation(n, vertical, parent)
+    local old = actionBars[n]
+    if not old then
+        return nil
+    end
+    vertical = vertical and true or false
+    if old.isVertical == vertical and (not parent or old:getParent() == parent) then
+        return old
+    end
+    parent = parent or old:getParent()
+    unbindActionBarEvent(old)
+    removeActiveActionBar(old)
+    old:destroy()
+    local layout = vertical and '/modules/game_actionbar/otui/sideactionbar' or '/modules/game_actionbar/otui/actionbar'
+    local bar = g_ui.loadUI(layout, parent)
+    bar:setId('actionbar.' .. n)
+    bar.n = n
+    bar.isVertical = vertical
+    actionBars[n] = bar
+    setupActionBar(n)
+    if bar:isVisible() then
+        addActiveActionBar(bar)
+    end
+    updateVisibleWidgets()
+    return bar
+end
+
 --- Sets up an action bar by index
 function setupActionBar(n)
     local actionbar = actionBars[n]
@@ -137,7 +174,7 @@ function setupActionBar(n)
     actionbar.locked = locked
     local items = {}
     for i = 1, 50 do
-        local layout = n < 4 and 'ActionButton' or 'SideActionButton'
+        local layout = barButtonStyle(n)
         local widget = actionbar.tabBar:getChildById(n .. "." .. i)
         
            if not widget then
@@ -150,7 +187,11 @@ function setupActionBar(n)
                widget = g_ui.createWidget('UIWidget', actionbar.tabBar)
                widget:setId(n .. "." .. i)
                widget:setSize({width = 34, height = 34})
-               widget:setMarginLeft(2)
+               if actionbar.isVertical then
+                   widget:setMarginTop(2)
+               else
+                   widget:setMarginLeft(2)
+               end
                widget:setImageSource('/images/game/actionbar/actionbarslot')
                widget:setDraggable(false)
                

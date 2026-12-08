@@ -534,6 +534,21 @@ locale = {
     ["Your connection has been lost.\nEither your network or the server went down."] = "Sua conexão foi perdida.\nOu sua rede ou o servidor caiu.",
     ["Your request has been closed"] = "Sua solicitação foi encerrada",
     ["on %s.\n"] = "em %s.\n",
+    ["Drag to move"] = "Arraste para mover",
+    ["Drag to resize"] = "Arraste para redimensionar",
+    ["HD view (satellite map on the surface)"] = "Vista HD (mapa de satélite na superfície)",
+    ["Reset layout (chat, hotkeys and windows)"] = "Restaurar layout (chat, hotkeys e janelas)",
+    ["Drag to move. Right click for options."] = "Arraste para mover. Botão direito: opções.",
+    ["Drag to show more or fewer slots"] = "Arraste para mostrar mais ou menos espaços",
+    ["Add hotkey bar"] = "Adicionar barra de hotkeys",
+    ["Remove this bar"] = "Remover esta barra",
+    ["Make horizontal"] = "Deixar horizontal",
+    ["Make vertical"] = "Deixar vertical",
+    ["Show more slots"] = "Mostrar mais espaços",
+    ["Show fewer slots"] = "Mostrar menos espaços",
+    ["Lock bar"] = "Travar barra",
+    ["Unlock bar"] = "Destravar barra",
+    ["Reset hotkey bars"] = "Restaurar barras de hotkeys",
   }
 }
 

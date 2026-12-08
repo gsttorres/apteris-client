@@ -148,3 +148,15 @@ Modulo proprio, carregado pelo `interface.otmod` (patch do script). So age na vi
   Botao **HD** liga o mapa de satelite do proprio cliente (mesmos dados da Cyclopedia,
   `g_satelliteMap`, em `data/things/<versao>`) na superficie e o minimapa estatico no subsolo;
   andares sao carregados sob demanda. Botao **Center** recentra no personagem.
+- **Barras de hotkeys (item 7)** — `modules/game_apterislayout/hotbars.lua`: no layout livre cada uma
+  das 9 barras do `game_actionbar` vira um conteiner solto e translucido (`apterisHotbar<n>`):
+  alca na ponta para arrastar, alca na outra ponta para mostrar mais/menos espacos (1 a 50),
+  horizontal ou vertical, e menu no botao direito da alca (adicionar barra, remover, girar,
+  mais/menos espacos, travar, restaurar). Salvo por personagem em `ApterisLayout[...].bars.b<n>`
+  (`x`, `y`, `slots`, `vertical`, `locked`); a visibilidade continua no ApiJson do actionbar,
+  entao as opcoes do cliente e o menu ficam em sincronia. Fora do layout livre as barras
+  voltam para os paineis classicos na orientacao original.
+  No `game_actionbar`: `barButtonStyle(n)` (estilo do botao segue a orientacao da barra) e
+  `setBarOrientation(n, vertical, parent)` (recria a barra mantendo as acoes).
+  Isto tambem resolve "adicionar uma hotbar e ela nao aparece" (as barras novas iam para
+  paineis laterais escondidos).

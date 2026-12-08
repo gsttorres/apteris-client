@@ -899,7 +899,7 @@ function updateButton(button)
         local actionId, buttonId = button:getId():match("([^.]+)%.([^.]+)")
         button:destroy()
         local actionbar = actionBars[tonumber(actionId)]
-        local layout = tonumber(actionId) < 4 and 'ActionButton' or 'SideActionButton'
+        local layout = barButtonStyle(actionId)
         local widget = g_ui.createWidget(layout, actionbar.tabBar)
         actionbar.tabBar:moveChildToIndex(widget, tonumber(buttonId))
         widget:setId(actionId .. "." .. buttonId)
@@ -1343,7 +1343,7 @@ function resetDragWidget(self, button)
 
     self:destroy()
     local barID, buttonID = string.match(button:getId(), "(.*)%.(.*)")
-    local style = tonumber(barID) > 3 and "SideActionButton" or "ActionButton"
+    local style = barButtonStyle(barID)
 
     button:destroy()
 

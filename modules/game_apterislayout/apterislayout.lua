@@ -9,11 +9,9 @@
 
 local SETTINGS = 'ApterisLayout'
 local CHAT_DEFAULT = { width = 560, height = 190 }
-local BAR_DEFAULT = { width = 520 }
 local CHAT_ALPHA = '#ffffffa0'
 
 local applied = false
-local grip = nil
 local xpBar = nil
 local hpBar = nil
 local mpBar = nil
@@ -61,16 +59,17 @@ local function clamp(widget)
   end
 end
 
+-- usado por hotbars.lua (outro script do mesmo modulo)
+Layout = { gi = gi, load = load, store = store, clamp = clamp }
+
 local function save()
   if not applied then return end
   local root = gi().getRootPanel()
   local chat = gi().getBottomPanel()
-  local bar = gi().getBottomActionPanel()
   local rr = root:getRect()
   local data = load()
   data.spread = true
   data.chat = { x = chat:getX() - rr.x, y = chat:getY() - rr.y, width = chat:getWidth(), height = chat:getHeight() }
-  data.bar = { x = bar:getX() - rr.x, y = bar:getY() - rr.y, width = bar:getWidth() }
   if statusPanel then data.status = { x = statusPanel:getX() - rr.x, y = statusPanel:getY() - rr.y } end
   local menu = menuGrip and topMenu()
   if menu then data.menu = { x = menu:getX(), y = menu:getY() } end
@@ -94,11 +93,10 @@ local function clampAll()
   local root = gi().getRootPanel()
   local rr = root:getRect()
   local saved = load()
-  local chat, bar = gi().getBottomPanel(), gi().getBottomActionPanel()
+  local chat = gi().getBottomPanel()
   if saved.chat and saved.chat.x then chat:setPosition({ x = rr.x + saved.chat.x, y = rr.y + saved.chat.y }) end
-  if saved.bar and saved.bar.x then bar:setPosition({ x = rr.x + saved.bar.x, y = rr.y + saved.bar.y }) end
   clamp(chat)
-  clamp(bar)
+  Hotbars.clampAll()
   local menu = menuGrip and topMenu()
   if menu then
     if saved.menu and saved.menu.x then menu:setPosition({ x = saved.menu.x, y = saved.menu.y }) end
@@ -122,35 +120,6 @@ local clampEvent = nil
 local function clampLater()
   removeEvent(clampEvent)
   clampEvent = scheduleEvent(clampAll, 120)
-end
-
-local function makeGrip(bar)
-  if grip then grip:destroy() end
-  grip = g_ui.createWidget('UIWidget', bar:getParent())
-  grip:setId('apterisBarGrip')
-  grip:setWidth(10)
-  grip:addAnchor(AnchorTop, bar:getId(), AnchorTop)
-  grip:addAnchor(AnchorBottom, bar:getId(), AnchorBottom)
-  grip:addAnchor(AnchorRight, bar:getId(), AnchorLeft)
-  grip:setMarginRight(1)
-  grip:setImageSource('/images/ui/actionbar/background-dark')
-  grip:setBorderWidth(1)
-  grip:setBorderColor('#45372599')
-  grip:setTooltip(tr('Drag to move'))
-  grip:setDraggable(true)
-  grip.onDragEnter = function(self, mousePos)
-    self.ref = { x = mousePos.x - bar:getX(), y = mousePos.y - bar:getY() }
-    return true
-  end
-  grip.onDragMove = function(self, mousePos)
-    bar:setPosition({ x = mousePos.x - self.ref.x, y = mousePos.y - self.ref.y })
-    clamp(bar)
-    return true
-  end
-  grip.onDragLeave = function()
-    save()
-    return true
-  end
 end
 
 local function updateXp(player, level, percent)
@@ -287,10 +256,10 @@ local function makeStatus(rr, saved)
   local st = saved.status
   if st and st.x then
     p:setPosition({ x = rr.x + st.x, y = rr.y + st.y })
-  elseif saved.bar and saved.bar.x then
+  elseif saved.bar and saved.bar.x and Hotbars.frameRect(1) then
     -- layout salvo antes do conteiner existir: fica logo abaixo das hotkeys
-    local bar = gi().getBottomActionPanel()
-    p:setPosition({ x = bar:getX() + math.floor((bar:getWidth() - STATUS_WIDTH) / 2), y = bar:getY() + bar:getHeight() + 6 })
+    local bar = Hotbars.frameRect(1)
+    p:setPosition({ x = bar.x + math.floor((bar.width - STATUS_WIDTH) / 2), y = bar.y + bar.height + 6 })
   else
     p:setPosition({ x = rr.x + math.floor((rr.width - STATUS_WIDTH) / 2), y = rr.y + 8 })
   end
@@ -719,12 +688,19 @@ local function fitMap()
   end
 end
 
+function actionPanels()
+  local list = {}
+  for _, panel in ipairs({ gi().getBottomActionPanel(), gi().getLeftActionPanel(), gi().getRightActionPanel() }) do
+    if panel then table.insert(list, panel) end
+  end
+  return list
+end
+
 function apply()
   if applied or not g_game.isOnline() then return end
   local root = gi().getRootPanel()
   local chat = gi().getBottomPanel()
-  local bar = gi().getBottomActionPanel()
-  if not (root and chat and bar) then return end
+  if not (root and chat) then return end
   local rr = root:getRect()
   local saved = load()
 
@@ -741,17 +717,12 @@ function apply()
   local dragButton = chat:recursiveGetChildById('extendedViewDraggable')
   if dragButton then dragButton:setChecked(false) end
 
-  -- hotkeys: barra solta no topo, centralizada, com uma alca a esquerda para arrastar
-  local b = saved.bar or {}
-  bar:breakAnchors()
-  bar:setWidth(b.width or BAR_DEFAULT.width)
-  -- centro do mapa (as colunas laterais somem neste layout)
-  local freeWidth = rr.width
-  bar:setPosition({
-    x = rr.x + (b.x or math.floor((freeWidth - bar:getWidth()) / 2)),
-    y = rr.y + (b.y or 82),
-  })
-  makeGrip(bar)
+  -- hotkeys: cada barra vira um conteiner solto (hotbars.lua); os paineis classicos ficam vazios
+  for _, panel in ipairs(actionPanels()) do
+    panel.apterisWasVisible = panel:isVisible()
+    panel:hide()
+  end
+  Hotbars.enable()
   makeStatus(rr, saved)
   if not resetButton then
     resetButton = modules.client_topmenu.addTopRightRegularButton('apterisResetLayout',
@@ -797,7 +768,11 @@ function undo()
   removeEvent(saveEvent)
   if not applied then return end
   applied = false
-  if grip then grip:destroy() grip = nil end
+  Hotbars.disable()
+  for _, panel in ipairs(actionPanels()) do
+    if panel.apterisWasVisible ~= false then panel:show() end
+    panel.apterisWasVisible = nil
+  end
   if statusPanel then statusPanel:destroy() statusPanel = nil end
   undoMenu()
   undoMinimap()
@@ -812,11 +787,6 @@ function undo()
     gi().StatsBar.updateStatsBarOption(prev ~= '' and prev or 'compact')
   end
   if resetButton then resetButton:destroy() resetButton = nil end
-  local bar = gi().getBottomActionPanel()
-  bar:breakAnchors()
-  bar:addAnchor(AnchorLeft, 'bottomSplitter', AnchorLeft)
-  bar:addAnchor(AnchorRight, 'bottomSplitter', AnchorRight)
-  bar:addAnchor(AnchorTop, 'gameBottomStatsBarPanel', AnchorBottom)
   local chat = gi().getBottomPanel()
   chat:setImageColor('white')
   local splitter = gi().getRootPanel():getChildById('bottomSplitter')
