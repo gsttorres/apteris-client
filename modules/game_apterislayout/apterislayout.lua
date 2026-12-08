@@ -174,6 +174,18 @@ local function updateHealth(player)
   mpBar:setText(mp .. ' / ' .. maxMp)
 end
 
+local lastPing = nil
+local function updateNet(ping)
+  if ping then lastPing = ping end
+  if not (statusPanel and statusPanel.net) then return end
+  local text = 'Ping ' .. ((lastPing and lastPing >= 0) and (lastPing .. ' ms') or '??')
+  text = text .. '  |  ' .. g_app.getFps() .. ' fps'
+  statusPanel.net:setText(text)
+  local color = '#a89878'
+  if lastPing and lastPing >= 500 then color = '#e05040' elseif lastPing and lastPing >= 250 then color = '#e0c040' end
+  statusPanel.net:setColor(color)
+end
+
 local function updateStates(player, states)
   if not (statusPanel and statusPanel.icons) then return end
   player = player or g_game.getLocalPlayer()
@@ -243,6 +255,20 @@ local function makeStatus(rr, saved)
   layout:setSpacing(2)
   icons:setLayout(layout)
   p.icons = icons
+  -- ping e fps, discretos, na mesma linha dos icones (a direita)
+  local net = g_ui.createWidget('UILabel', p)
+  net:setId('apterisPingLabel')
+  net:setPhantom(true)
+  net:setFont('verdana-11px-rounded')
+  net:setColor('#a89878')
+  net:setTextAlign(AlignRight)
+  net:setHeight(11)
+  net:setWidth(140)
+  net:addAnchor(AnchorRight, 'parent', AnchorRight)
+  net:addAnchor(AnchorTop, 'parent', AnchorTop)
+  net:setMarginRight(6)
+  net:setMarginTop(51)
+  p.net = net
 
   p.onDragEnter = function(self, mousePos)
     self.ref = { x = mousePos.x - self:getX(), y = mousePos.y - self:getY() }
@@ -272,6 +298,7 @@ local function makeStatus(rr, saved)
   updateHealth()
   updateXp()
   updateStates()
+  updateNet()
 end
 
 -- ---------------------------------------------------------------------------
@@ -361,6 +388,157 @@ local function undoMenu()
     if label and label.apterisWasVisible then label:show() end
   end
   -- as ancoras voltam pelo client_topmenu.extendedView(false), chamado ao sair da visao estendida
+end
+
+-- ---------------------------------------------------------------------------
+-- minimapa avancado: janela redimensionavel pelo canto e modo HD (satelite)
+local MINIMAP_MIN = { width = 176, height = 116 }
+local MINIMAP_DEFAULT = { width = 300, height = 220 }
+local minimapGrip, hdButton, centerButton = nil, nil, nil
+local hdFloors = {}
+local SEA_FLOOR = 7
+
+local function minimapParts()
+  local win = gi().getRootPanel():recursiveGetChildById('mainmappanel')
+  local border = win and win:getChildById('minimapBorder')
+  local map = border and border:getChildById('minimap')
+  return win, border, map
+end
+
+local function hdLoadFloors(z)
+  local dir = string.format('/data/things/%d', g_game.getClientVersion())
+  local top = (z <= SEA_FLOOR) and SEA_FLOOR or z
+  for f = z, top do
+    if not hdFloors[f] then
+      pcall(function() g_satelliteMap.loadFloors(dir, f, f) end)
+      hdFloors[f] = true
+    end
+  end
+end
+
+-- HD: o mapa "de satelite" do proprio cliente (o mesmo da Cyclopedia) na superficie;
+-- no subsolo usa o minimapa estatico, mais nitido que o explorado.
+local function applyHd()
+  local _, _, map = minimapParts()
+  if not map then return end
+  local on = load().minimapHd and true or false
+  if hdButton then hdButton:setOn(on) end
+  local player = g_game.getLocalPlayer()
+  local z = player and player:getPosition() and player:getPosition().z or SEA_FLOOR
+  if on then
+    hdLoadFloors(z)
+    map:setUseStaticMinimap(true)
+    local surface = z <= SEA_FLOOR and g_satelliteMap and g_satelliteMap.hasChunksForView(z)
+    map:setSatelliteMode(surface and true or false)
+  else
+    map:setSatelliteMode(false)
+    map:setUseStaticMinimap(false)
+  end
+end
+
+local function onPlayerMove(player, newPos, oldPos)
+  if newPos and oldPos and newPos.z ~= oldPos.z and load().minimapHd then applyHd() end
+end
+
+local function sizeMinimap(width, height)
+  local win = minimapParts()
+  if not win then return end
+  win:setWidth(math.max(MINIMAP_MIN.width, width))
+  win:setHeight(math.max(MINIMAP_MIN.height, height))
+end
+
+local function makeMinimap(saved)
+  local win, border, map = minimapParts()
+  if not (win and border and map) then return end
+  border.apterisAnchors = true
+  border:breakAnchors()
+  border:addAnchor(AnchorTop, 'parent', AnchorTop)
+  border:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+  border:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+  border:addAnchor(AnchorRight, 'layersPanel', AnchorLeft)
+  border:setMarginTop(5)
+  border:setMarginLeft(8)
+  border:setMarginBottom(6)
+  border:setMarginRight(28)
+  local size = saved.minimapSize or MINIMAP_DEFAULT
+  sizeMinimap(size.width, size.height)
+
+  if minimapGrip then minimapGrip:destroy() end
+  minimapGrip = g_ui.createWidget('UIWidget', win)
+  minimapGrip:setId('apterisMinimapResize')
+  minimapGrip:setSize({ width = 12, height = 12 })
+  minimapGrip:addAnchor(AnchorRight, 'parent', AnchorRight)
+  minimapGrip:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+  minimapGrip:setImageSource('/images/ui/actionbar/background-dark')
+  minimapGrip:setBorderWidth(1)
+  minimapGrip:setBorderColor('#8a6a3f')
+  minimapGrip:setTooltip(tr('Drag to resize'))
+  minimapGrip:setDraggable(true)
+  minimapGrip.onDragEnter = function(self, mousePos)
+    self.ref = { x = mousePos.x, y = mousePos.y, w = win:getWidth(), h = win:getHeight() }
+    return true
+  end
+  minimapGrip.onDragMove = function(self, mousePos)
+    local rr = gi().getRootPanel():getRect()
+    local w = math.min(self.ref.w + mousePos.x - self.ref.x, rr.x + rr.width - win:getX())
+    local h = math.min(self.ref.h + mousePos.y - self.ref.y, rr.y + rr.height - win:getY())
+    sizeMinimap(w, h)
+    return true
+  end
+  minimapGrip.onDragLeave = function()
+    local data = load()
+    data.minimapSize = { width = win:getWidth(), height = win:getHeight() }
+    store(data)
+    return true
+  end
+
+  if hdButton then hdButton:destroy() end
+  hdButton = g_ui.createWidget('Button', win)
+  hdButton:setId('apterisMinimapHd')
+  hdButton:setText('HD')
+  hdButton:setSize({ width = 26, height = 16 })
+  hdButton:addAnchor(AnchorTop, 'minimapBorder', AnchorTop)
+  hdButton:addAnchor(AnchorLeft, 'minimapBorder', AnchorLeft)
+  hdButton:setMargin(3)
+  hdButton:setTooltip(tr('HD view (satellite map on the surface)'))
+  hdButton.onClick = function()
+    local data = load()
+    data.minimapHd = not data.minimapHd
+    store(data)
+    applyHd()
+  end
+  if centerButton then centerButton:destroy() end
+  centerButton = g_ui.createWidget('Button', win)
+  centerButton:setId('apterisMinimapCenter')
+  centerButton:setText(tr('Center'))
+  centerButton:setSize({ width = 48, height = 16 })
+  centerButton:addAnchor(AnchorTop, 'minimapBorder', AnchorTop)
+  centerButton:addAnchor(AnchorLeft, 'apterisMinimapHd', AnchorRight)
+  centerButton:setMarginTop(3)
+  centerButton:setMarginLeft(2)
+  centerButton.onClick = function() modules.game_minimap.resetMap() end
+  applyHd()
+end
+
+local function undoMinimap()
+  if minimapGrip then minimapGrip:destroy() minimapGrip = nil end
+  if hdButton then hdButton:destroy() hdButton = nil end
+  if centerButton then centerButton:destroy() centerButton = nil end
+  local win, border, map = minimapParts()
+  if map then
+    map:setSatelliteMode(false)
+    map:setUseStaticMinimap(false)
+  end
+  if border and border.apterisAnchors then
+    border.apterisAnchors = nil
+    border:breakAnchors()
+    border:addAnchor(AnchorTop, 'parent', AnchorTop)
+    border:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    border:setSize({ width = 115, height = 111 })
+    border:setMarginTop(5)
+    border:setMarginLeft(8)
+  end
+  if win then win:setHeight(116) end
 end
 
 -- ---------------------------------------------------------------------------
@@ -581,6 +759,7 @@ function apply()
   end
 
   makeMenu(saved)
+  makeMinimap(saved)
 
   -- a linha divisoria do rodape classico nao tem mais o que dividir
   local splitter = root:getChildById('bottomSplitter')
@@ -607,7 +786,10 @@ function apply()
   floatNewWindows()
   for _, w in ipairs(freeMiniWindows()) do track(w) end
   for _, panel in ipairs(sidePanels()) do panel:hide() end
-  floatEvent = cycleEvent(floatNewWindows, 300)
+  floatEvent = cycleEvent(function()
+    floatNewWindows()
+    if g_clock.millis() % 1000 < 300 then updateNet() end
+  end, 300)
   clampAll()
 end
 
@@ -618,6 +800,7 @@ function undo()
   if grip then grip:destroy() grip = nil end
   if statusPanel then statusPanel:destroy() statusPanel = nil end
   undoMenu()
+  undoMinimap()
   xpBar, hpBar, mpBar = nil, nil, nil
   removeEvent(floatEvent)
   floatEvent = nil
@@ -666,8 +849,8 @@ function init()
       scheduleEvent(apply, 150)
     end
   end
-  connect(g_game, { onGameEnd = undo })
-  connect(LocalPlayer, { onLevelChange = updateXp, onHealthChange = updateHealth, onManaChange = updateHealth, onStatesChange = updateStates })
+  connect(g_game, { onGameEnd = undo, onPingBack = updateNet })
+  connect(LocalPlayer, { onLevelChange = updateXp, onHealthChange = updateHealth, onManaChange = updateHealth, onStatesChange = updateStates, onPositionChange = onPlayerMove })
   connect(gi().getBottomPanel(), { onGeometryChange = saveLater })
   connect(g_window, { onResize = clampLater })
   connect(gi().getRootPanel(), { onGeometryChange = clampLater })
@@ -680,8 +863,8 @@ end
 function terminate()
   undo()
   if origApply then gi().applyExtendedViewLayout = origApply end
-  disconnect(g_game, { onGameEnd = undo })
-  disconnect(LocalPlayer, { onLevelChange = updateXp, onHealthChange = updateHealth, onManaChange = updateHealth, onStatesChange = updateStates })
+  disconnect(g_game, { onGameEnd = undo, onPingBack = updateNet })
+  disconnect(LocalPlayer, { onLevelChange = updateXp, onHealthChange = updateHealth, onManaChange = updateHealth, onStatesChange = updateStates, onPositionChange = onPlayerMove })
   disconnect(gi().getBottomPanel(), { onGeometryChange = saveLater })
   disconnect(g_window, { onResize = clampLater })
   disconnect(gi().getRootPanel(), { onGeometryChange = clampLater })

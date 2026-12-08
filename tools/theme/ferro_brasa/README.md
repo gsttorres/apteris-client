@@ -142,3 +142,9 @@ Modulo proprio, carregado pelo `interface.otmod` (patch do script). So age na vi
   sobe ate o topo da janela e o `topMenu` vira um conteiner solto (largura = icones), translucido,
   com alca a esquerda; padrao no canto inferior direito; posicao em `ApterisLayout[...].menu`.
   Ping/fps do topo ficam escondidos nesse modo (o ping sobre o mapa continua nas opcoes).
+- **Ping/FPS**: no conteiner de status, a direita dos icones (cor muda com ping alto).
+- **Minimapa avancado (item 1)**: no layout livre a janela do minimapa e redimensionavel pela alca do
+  canto inferior direito (min 176x116, padrao 300x220; tamanho em `ApterisLayout[...].minimapSize`).
+  Botao **HD** liga o mapa de satelite do proprio cliente (mesmos dados da Cyclopedia,
+  `g_satelliteMap`, em `data/things/<versao>`) na superficie e o minimapa estatico no subsolo;
+  andares sao carregados sob demanda. Botao **Center** recentra no personagem.
