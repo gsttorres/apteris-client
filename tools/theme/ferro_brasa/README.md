@@ -193,3 +193,16 @@ Regras para o que vier depois:
    no layout livre elas ficam escondidas. Para saber o modo: `modules.game_apterislayout.isFreeLayout()`.
 4. **Textos com `tr('...')`** e a traducao em `data/locales/pt.lua` (arquivo em cp1252).
 5. Testar abrindo a janela logado no layout livre (tela cheia) e no classico.
+
+## Lote 3 (ajustes do layout livre)
+
+- **Janelas minimizadas**: reabrir uma janela pelo menu (ou pela hotkey) restaura o tamanho; antes um duplo-clique na barra de título durante o arrasto a deixava minimizada e parecia que "não abria" (hook `onOpen` em `track`).
+- **Status**: barras de 16px com texto centralizado (`text-offset 0 0`), "Nível N — %" e "Ping | fps" sem cortes.
+- **Minimapa**: HD e Centro ficam na coluna da direita, embaixo da rosa dos ventos.
+- **Restaurar layout**: botão com ícone (`data/images/topbuttons/apteris_reset_layout.png`, gerado em `build_icons()`), primeiro da fileira, tooltip "Restaurar layout".
+- **Zoom do mapa** (`ZOOM_LEVELS`, opção `apterisMapZoom` em Opções > Interface > HUD, e Ctrl+= / Ctrl+-):
+  1. Muito perto e 2. Perto: preenchem a tela, no máximo 17 colunas (o que o servidor manda);
+  3. Normal 15x11 (padrão) e 4. Longe 17x13: proporção clássica, centralizada, laterais com o fundo do tema.
+  Mais longe que 17x13 depende do servidor (Map::maxClientViewportX/Y).
+- **Arcos de vida/mana** (`game_healthcircle`): centro no sprite do personagem e distância proporcional ao tile, em qualquer zoom. Não usar `getTileRect` durante a entrada no jogo: derrubava o cliente.
+- **Opções**: "Mostrar barras de status customizáveis" liga/desliga o contêiner de status (no clássico, a barra do topo). "Mostrar barras de status" (quadro da coluna lateral) some das Opções no layout livre. Ligar/desligar botões em Control Buttons ajusta a largura do contêiner de menus.

@@ -187,7 +187,7 @@ local function makeStatus(rr, saved)
   local p = g_ui.createWidget('UIWidget', root)
   statusPanel = p
   p:setId('apterisStatusPanel')
-  p:setSize({ width = STATUS_WIDTH, height = 6 + 14 + 2 + 14 + 2 + 12 + 2 + 11 + 6 })
+  p:setSize({ width = STATUS_WIDTH, height = 80 })
   p:setBackgroundColor('#15100cb0')
   p:setBorderWidth(1)
   p:setBorderColor('#5a4630')
@@ -206,20 +206,24 @@ local function makeStatus(rr, saved)
     w:setMarginLeft(6)
     w:setMarginRight(6)
     w:setMarginTop(top)
+    -- o estilo empurra o texto 2 px para baixo (text-offset 0 2): cortava em barra baixa
+    w:setTextOffset({ x = 0, y = 0 })
+    w:setTextAlign(AlignCenter)
     return w
   end
-  hpBar = bar('apterisHealthBar', '#b0302a', 14, 6)
-  mpBar = bar('apterisManaBar', '#2f56b0', 14, 22)
-  xpBar = bar('apterisXpBar', '#b8862f', 12, 38)
+  hpBar = bar('apterisHealthBar', '#b0302a', 16, 5)
+  mpBar = bar('apterisManaBar', '#2f56b0', 16, 23)
+  xpBar = bar('apterisXpBar', '#b8862f', 15, 41)
   local icons = g_ui.createWidget('UIWidget', p)
   icons:setId('apterisStatusIcons')
   icons:setPhantom(true)
-  icons:setHeight(11)
+  icons:setHeight(13)
   icons:addAnchor(AnchorLeft, 'parent', AnchorLeft)
   icons:addAnchor(AnchorRight, 'parent', AnchorRight)
   icons:addAnchor(AnchorTop, 'parent', AnchorTop)
   icons:setMarginLeft(6)
-  icons:setMarginTop(52)
+  icons:setMarginRight(150)
+  icons:setMarginTop(61)
   local layout = UIHorizontalLayout.create(icons)
   layout:setSpacing(2)
   icons:setLayout(layout)
@@ -230,13 +234,13 @@ local function makeStatus(rr, saved)
   net:setPhantom(true)
   net:setFont('verdana-11px-rounded')
   net:setColor('#a89878')
-  net:setTextAlign(AlignRight)
-  net:setHeight(11)
-  net:setWidth(140)
+  net:setTextAlign(AlignRightCenter)
+  net:setHeight(16)
+  net:setWidth(150)
   net:addAnchor(AnchorRight, 'parent', AnchorRight)
   net:addAnchor(AnchorTop, 'parent', AnchorTop)
   net:setMarginRight(6)
-  net:setMarginTop(51)
+  net:setMarginTop(59)
   p.net = net
 
   p.onDragEnter = function(self, mousePos)
@@ -361,7 +365,7 @@ end
 
 -- ---------------------------------------------------------------------------
 -- minimapa avancado: janela redimensionavel pelo canto e modo HD (satelite)
-local MINIMAP_MIN = { width = 176, height = 116 }
+local MINIMAP_MIN = { width = 176, height = 164 }
 local MINIMAP_DEFAULT = { width = 300, height = 220 }
 local minimapGrip, hdButton, centerButton = nil, nil, nil
 local hdFloors = {}
@@ -465,10 +469,12 @@ local function makeMinimap(saved)
   hdButton = g_ui.createWidget('Button', win)
   hdButton:setId('apterisMinimapHd')
   hdButton:setText('HD')
-  hdButton:setSize({ width = 26, height = 16 })
-  hdButton:addAnchor(AnchorTop, 'minimapBorder', AnchorTop)
-  hdButton:addAnchor(AnchorLeft, 'minimapBorder', AnchorLeft)
-  hdButton:setMargin(3)
+  -- na coluna vazia a direita do mapa, abaixo da rosa dos ventos
+  hdButton:setSize({ width = 43, height = 17 })
+  hdButton:setFont('verdana-10px-rounded')
+  hdButton:addAnchor(AnchorTop, 'rosePanel', AnchorBottom)
+  hdButton:addAnchor(AnchorHorizontalCenter, 'rosePanel', AnchorHorizontalCenter)
+  hdButton:setMarginTop(4)
   hdButton:setTooltip(tr('HD view (satellite map on the surface)'))
   hdButton.onClick = function()
     local data = load()
@@ -480,11 +486,12 @@ local function makeMinimap(saved)
   centerButton = g_ui.createWidget('Button', win)
   centerButton:setId('apterisMinimapCenter')
   centerButton:setText(tr('Center'))
-  centerButton:setSize({ width = 48, height = 16 })
-  centerButton:addAnchor(AnchorTop, 'minimapBorder', AnchorTop)
-  centerButton:addAnchor(AnchorLeft, 'apterisMinimapHd', AnchorRight)
+  centerButton:setSize({ width = 43, height = 17 })
+  centerButton:setFont('verdana-10px-rounded')
+  centerButton:addAnchor(AnchorTop, 'apterisMinimapHd', AnchorBottom)
+  centerButton:addAnchor(AnchorHorizontalCenter, 'rosePanel', AnchorHorizontalCenter)
   centerButton:setMarginTop(3)
-  centerButton:setMarginLeft(2)
+  centerButton:setTooltip(tr('Center the map on your character'))
   centerButton.onClick = function() modules.game_minimap.resetMap() end
   applyHd()
 end
@@ -583,6 +590,12 @@ local function track(w)
   w.apterisTracked = true
   connect(w, { onDragLeave = function(self)
     if applied and self:getParent() == gi().getRootPanel() then remember(self) end
+  end, onOpen = function(self)
+    -- reabrir pelo menu traz a janela inteira: um duplo clique no titulo durante o arraste
+    -- minimiza, e a janela voltava so com a barra de titulo, parecendo quebrada
+    if applied and self:isOn() and self:getChildById('contentsPanel') then
+      self:maximize()
+    end
   end })
 end
 
@@ -685,31 +698,148 @@ end
 -- mantendo os tiles quadrados, e o zoom-out fica limitado a esse valor.
 local MAX_TILES_W, MAX_TILES_H = 17, 13
 
+-- Niveis de zoom (o jogador escolhe: Ctrl+= / Ctrl+- ou o controle nas Opcoes).
+-- "fill": o mapa cobre a tela toda, tiles quadrados, com no maximo 17 colunas.
+-- Sem "fill": visao normal do Tibia (15x11) ou mais longe (17x13), proporcao
+-- classica, centralizada; as janelas soltas ocupam as laterais.
+ZOOM_LEVELS = {
+  { rows = 7, fill = true, name = 'Very close' },
+  { rows = 9, fill = true, name = 'Close (fills the screen)' },
+  { rows = 11, width = 15, name = 'Normal (15x11)' },
+  { rows = 13, width = 17, name = 'Far (17x13)' },
+}
+local ZOOM_DEFAULT = 3
+local mapState = nil
+
+-- opcao global do cliente (Opcoes > Interface > HUD), como as outras opcoes de visual
+function getMapZoom()
+  local opts = modules.client_options
+  local level = opts and opts.getOption and tonumber(opts.getOption('apterisMapZoom')) or ZOOM_DEFAULT
+  return math.max(1, math.min(#ZOOM_LEVELS, level or ZOOM_DEFAULT))
+end
+
 local function fitMap()
   if not applied then return end
   local map = gi().getMapPanel()
   if not map then return end
   local r = map:getPaddingRect()
   if r.width <= 0 or r.height <= 0 then return end
-  local ratio = r.width / r.height
-  local best, bestErr = nil, nil
-  for z = 5, MAX_TILES_H do
-    local h = (z % 2 == 0) and z + 1 or z
-    local w = math.floor(z * ratio)
-    if w % 2 == 0 then w = w + 1 end
-    if w <= MAX_TILES_W and h <= MAX_TILES_H then
-      local err = math.abs((r.width / w) / (r.height / h) - 1)
-      -- prefere o maior zoom (mais mapa) entre os que deixam o tile quase quadrado
-      if not best or (err <= 0.08 and (bestErr > 0.08 or z > best)) or (bestErr > 0.08 and err < bestErr) then
-        best, bestErr = z, err
-      end
+  local level = ZOOM_LEVELS[getMapZoom()]
+  if level.fill then
+    map:setKeepAspectRatio(false)
+    -- maior numero de linhas (impar) cuja largura caiba nas 17 colunas do servidor
+    local ratio = r.width / r.height
+    local rows = level.rows
+    while rows > 5 do
+      local w = math.floor(rows * ratio)
+      if w % 2 == 0 then w = w + 1 end
+      if w <= MAX_TILES_W then break end
+      rows = rows - 2
     end
+    map:setMaxZoomOut(rows)
+    map:setZoom(rows)
+  else
+    map:setKeepAspectRatio(true)
+    map:setVisibleDimension({ width = level.width, height = level.rows })
+    map:setMaxZoomOut(level.rows)
+    map:setZoom(level.rows)
   end
-  best = best or 9
-  map:setMaxZoomOut(best)
-  if map:getZoom() > best or map:getZoom() < best - 6 then
-    map:setZoom(best)
+  if modules.game_healthcircle and modules.game_healthcircle.whenMapResizeChange then
+    scheduleEvent(function() pcall(modules.game_healthcircle.whenMapResizeChange) end, 50)
   end
+end
+
+function setMapZoom(level)
+  level = math.max(1, math.min(#ZOOM_LEVELS, tonumber(level) or ZOOM_DEFAULT))
+  local opts = modules.client_options
+  if opts and opts.setOption and opts.getOption('apterisMapZoom') ~= level then
+    opts.setOption('apterisMapZoom', level) -- a acao da opcao chama onMapZoomOption
+  else
+    fitMap()
+  end
+end
+
+-- chamada pela opcao 'apterisMapZoom' (client_options/data_options.lua)
+function onMapZoomOption(level)
+  fitMap()
+end
+
+local function zoomStep(delta)
+  setMapZoom(getMapZoom() + delta)
+end
+local function zoomCloser() zoomStep(-1) end
+local function zoomFarther() zoomStep(1) end
+
+local function takeZoomKeys()
+  local map = gi().getMapPanel()
+  mapState = {
+    keep = map:isKeepAspectRatioEnabled(), dim = map:getVisibleDimension(),
+    zoom = map:getZoom(), maxOut = map:getMaxZoomOut(),
+  }
+  local root = gi().getRootPanel()
+  g_keyboard.unbindKeyPress('Ctrl+=', nil, root)
+  g_keyboard.unbindKeyPress('Ctrl+-', nil, root)
+  g_keyboard.bindKeyPress('Ctrl+=', zoomCloser, root)
+  g_keyboard.bindKeyPress('Ctrl+-', zoomFarther, root)
+end
+
+local function giveZoomKeys()
+  local root, map = gi().getRootPanel(), gi().getMapPanel()
+  g_keyboard.unbindKeyPress('Ctrl+=', zoomCloser, root)
+  g_keyboard.unbindKeyPress('Ctrl+-', zoomFarther, root)
+  g_keyboard.bindKeyPress('Ctrl+=', function() map:zoomIn() end, root)
+  g_keyboard.bindKeyPress('Ctrl+-', function() map:zoomOut() end, root)
+  if mapState then
+    map:setKeepAspectRatio(mapState.keep)
+    map:setMaxZoomOut(mapState.maxOut)
+    map:setVisibleDimension(mapState.dim)
+    map:setZoom(mapState.zoom)
+    mapState = nil
+  end
+end
+
+-- ---------------------------------------------------------------------------
+-- opcoes do cliente ligadas ao layout (Opcoes > Interface > HUD)
+function option(key, default)
+  local opts = modules.client_options
+  local value = opts and opts.getOption and opts.getOption(key)
+  if value == nil then return default end
+  return value
+end
+
+-- layout classico: a "barra de status customizavel" e a barra larga do topo
+function classicStatsBar(visible)
+  local StatsBar = gi() and gi().StatsBar
+  if not StatsBar then return end
+  if visible then
+    local prev = g_settings.getString('apteris_statsbar_prev')
+    pcall(StatsBar.updateStatsBarOption, prev ~= '' and prev or 'compact')
+  else
+    local current = g_settings.getString('statsbar_dimension')
+    if current ~= '' and current ~= 'hide' then g_settings.set('apteris_statsbar_prev', current) end
+    pcall(StatsBar.updateStatsBarOption, 'hide')
+  end
+end
+
+function setStatusBarsVisible(visible)
+  if applied then
+    if statusPanel then statusPanel:setVisible(visible and true or false) end
+  elseif g_game.isOnline() then
+    classicStatsBar(visible)
+  end
+end
+
+-- "Mostrar barras de status" e o quadro de vida/mana da coluna lateral, que nao existe no
+-- layout livre (la quem mostra vida/mana e o conteiner de status): a opcao some das Opcoes.
+function sidebarOptionRow(visible)
+  local row = g_ui.getRootWidget():recursiveGetChildById('showSidebarStatusBars')
+  if row and row:getParent() then row:getParent():setVisible(visible) end
+end
+
+function setSidebarStatusVisible(visible)
+  if not g_game.isOnline() or applied then return end
+  local health = gi().getRootPanel():recursiveGetChildById('mainhealthmanapanel')
+  if health then health:setVisible(visible and true or false) end
 end
 
 function actionPanels()
@@ -749,8 +879,12 @@ function apply()
   Hotbars.enable()
   makeStatus(rr, saved)
   if not resetButton then
-    resetButton = modules.client_topmenu.addTopRightRegularButton('apterisResetLayout',
-      tr('Reset layout (chat, hotkeys and windows)'), '/images/topbuttons/buttons', resetLayout)
+    -- icone do tamanho dos outros (o botao "regular" do topo escreve a descricao como texto)
+    resetButton = modules.client_topmenu.addTopRightToggleButton('apterisResetLayout',
+      tr('Reset layout (chat, hotkeys and windows)'), '/images/topbuttons/apteris_reset_layout', function()
+        if resetButton then resetButton:setOn(false) end
+        resetLayout()
+      end, true)
   end
 
   makeMenu(saved)
@@ -761,6 +895,7 @@ function apply()
   if splitter then splitter:hide() end
 
   applied = true
+  takeZoomKeys()
   fitMap()
 
   -- vida e mana agora ficam junto das hotkeys: some a barra larga do topo e o quadro do inventario
@@ -773,6 +908,8 @@ function apply()
   end
   local health = root:recursiveGetChildById('mainhealthmanapanel')
   if health then health:hide() end
+  if statusPanel then statusPanel:setVisible(option('showCustomStatusBars', true) and true or false) end
+  sidebarOptionRow(false)
 
   if not saved.spread then
     spread()
@@ -783,7 +920,11 @@ function apply()
   for _, panel in ipairs(sidePanels()) do panel:hide() end
   floatEvent = cycleEvent(function()
     floatNewWindows()
-    if g_clock.millis() % 1000 < 300 then updateNet() end
+    if g_clock.millis() % 1000 < 300 then
+      updateNet()
+      -- botoes do topo ligados/desligados nas Opcoes (Control Buttons): o conteiner acompanha
+      if menuGrip then fitMenu() end
+    end
   end, 300)
   clampAll()
 end
@@ -792,6 +933,7 @@ function undo()
   removeEvent(saveEvent)
   if not applied then return end
   applied = false
+  giveZoomKeys()
   Hotbars.disable()
   for _, panel in ipairs(actionPanels()) do
     if panel.apterisWasVisible ~= false then panel:show() end
@@ -805,11 +947,9 @@ function undo()
   floatEvent = nil
   for _, panel in ipairs(sidePanels()) do panel:show() end
   local health = gi().getRootPanel():recursiveGetChildById('mainhealthmanapanel')
-  if health then health:show() end
-  if gi().StatsBar then
-    local prev = g_settings.getString('apteris_statsbar_prev')
-    gi().StatsBar.updateStatsBarOption(prev ~= '' and prev or 'compact')
-  end
+  if health then health:setVisible(option('showSidebarStatusBars', false) and true or false) end
+  classicStatsBar(option('showCustomStatusBars', true))
+  sidebarOptionRow(true)
   if resetButton then resetButton:destroy() resetButton = nil end
   local chat = gi().getBottomPanel()
   chat:setImageColor('white')

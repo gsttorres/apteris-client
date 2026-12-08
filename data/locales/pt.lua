@@ -549,6 +549,15 @@ locale = {
     ["Lock bar"] = "Travar barra",
     ["Unlock bar"] = "Destravar barra",
     ["Reset hotkey bars"] = "Restaurar barras de hotkeys",
+    ["Center the map on your character"] = "Centralizar o mapa no personagem",
+    ["Map zoom"] = "Zoom do mapa",
+    ["Very close"] = "Muito perto",
+    ["Close (fills the screen)"] = "Perto (preenche a tela)",
+    ["Normal (15x11)"] = "Normal (15x11)",
+    ["Far (17x13)"] = "Longe (17x13)",
+    ["Map zoom in the full screen layout. Ctrl+= and Ctrl+- also change it."] = "Zoom do mapa no layout de tela cheia. Ctrl+= e Ctrl+- também mudam.",
+    ["Show Customisable Status Bars"] = "Mostrar barras de status customizáveis",
+    ["Show Status Bars"] = "Mostrar barras de status",
   }
 }
 

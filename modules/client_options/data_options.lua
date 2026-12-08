@@ -467,6 +467,40 @@ return {
             hudWidget:setText(string.format('HUD Scale: %sx', math.max(value + 0.5, 1)))
         end
     },
+    -- Apteris: zoom do mapa no layout livre (1 muito perto .. 4 longe; 3 = normal 15x11)
+    apterisMapZoom                    = {
+        value = 3,
+        action = function(value, options, controller, panels, extraWidgets)
+            local layout = modules.game_apterislayout
+            local levels = layout and layout.ZOOM_LEVELS
+            local level = levels and levels[value]
+            local widget = panels.interfaceHUD and panels.interfaceHUD:recursiveGetChildById('apterisMapZoom')
+            if widget then
+                widget:setText(tr('Map zoom') .. ': ' .. (level and tr(level.name) or tostring(value)))
+            end
+            if layout and layout.onMapZoomOption then
+                layout.onMapZoomOption(value)
+            end
+        end
+    },
+    -- Apteris: conteiner de vida/mana/XP (layout livre) ou a barra do topo (classico)
+    showCustomStatusBars              = {
+        value = true,
+        action = function(value)
+            if modules.game_apterislayout and modules.game_apterislayout.setStatusBarsVisible then
+                modules.game_apterislayout.setStatusBarsVisible(value)
+            end
+        end
+    },
+    -- Apteris: o quadro de vida/mana da coluna (no layout livre, uma janela solta)
+    showSidebarStatusBars             = {
+        value = false,
+        action = function(value)
+            if modules.game_apterislayout and modules.game_apterislayout.setSidebarStatusVisible then
+                modules.game_apterislayout.setSidebarStatusVisible(value)
+            end
+        end
+    },
     creatureInformationScale          = {
         value = g_platform.isMobile() and 2 or 0,
         action = function(value, options, controller, panels, extraWidgets)

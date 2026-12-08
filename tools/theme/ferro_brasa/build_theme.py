@@ -310,6 +310,27 @@ def build_images() -> None:
     build_borders()
     build_login_assets()
     build_side_and_login_windows()
+    build_icons()
+
+
+def build_icons() -> None:
+    """Icones proprios no estilo dos botoes do topo (claro com contorno escuro, 16x16)."""
+    from PIL import ImageDraw
+    S = 64
+    claro, escuro = (255, 248, 236, 255), (6, 5, 4, 255)
+
+    def reset_layout(draw, color, extra):
+        # seta circular (restaurar), legivel em 16 px
+        draw.arc((10 - extra // 2, 10 - extra // 2, 54 + extra // 2, 54 + extra // 2), 210, 500, fill=color, width=9 + extra)
+        draw.polygon([(2 - extra, 18 - extra), (30 + extra, 22), (10, 44 + extra)], fill=color)
+        draw.ellipse((27 - extra // 2, 27 - extra // 2, 37 + extra // 2, 37 + extra // 2), fill=color)
+
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    reset_layout(d, escuro, 6)
+    reset_layout(d, claro, 0)
+    save(img.resize((16, 16), Image.LANCZOS), "data/images/topbuttons/apteris_reset_layout.png")
+    print("  icone: restaurar layout")
 
 
 def build_side_and_login_windows() -> None:

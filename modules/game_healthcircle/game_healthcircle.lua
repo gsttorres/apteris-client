@@ -480,28 +480,51 @@ function whenSkillsChange()
     end
 end
 
+-- Centro dos arcos = centro do mapa desenhado; a distancia acompanha o tamanho do tile
+-- (com zoom os tiles ficam grandes e os arcos precisam se afastar junto com o personagem).
+-- Calculado so com a geometria do painel e a area visivel (getTileRect derrubava o cliente
+-- se chamado durante a entrada no jogo).
+local function mapCenter()
+    local w, h = mapPanel:getWidth(), mapPanel:getHeight()
+    local tileHeight = nil
+    local ok, dim = pcall(function() return mapPanel:getVisibleDimension() end)
+    if ok and dim and dim.width and dim.width > 0 and dim.height > 0 then
+        if mapPanel:isKeepAspectRatioEnabled() then
+            tileHeight = math.min(w / dim.width, h / dim.height)
+        else
+            tileHeight = h / dim.height
+        end
+    end
+    -- o sprite do personagem e desenhado 1/4 de tile acima e a esquerda do centro do tile
+    local shift = tileHeight and tileHeight / 4 or 0
+    return w / 2 - shift, h / 2 - shift, tileHeight
+end
+
 function whenMapResizeChange()
     if g_game.isOnline() then
+        local centerX, centerY, tileHeight = mapCenter()
         local barDistance = 90
-        if not (math.floor(mapPanel:getHeight() / 2 * 0.2) < 100) then -- 0.381
-            barDistance = math.floor(mapPanel:getHeight() / 2 * 0.2)
+        if tileHeight then
+            barDistance = math.max(90, math.floor(tileHeight * 1.1))
+        elseif not (math.floor(centerY * 0.2) < 100) then -- 0.381
+            barDistance = math.floor(centerY * 0.2)
         end
 
         if currentViewMode() == 2 then
-            healthCircleFront:setX(math.floor(mapPanel:getWidth() / 2 - barDistance - imageSizeThin) -
+            healthCircleFront:setX(math.floor(centerX - barDistance - imageSizeThin) -
                 distanceFromCenter)
-            manaCircleFront:setX(math.floor(mapPanel:getWidth() / 2 + barDistance) + distanceFromCenter)
+            manaCircleFront:setX(math.floor(centerX + barDistance) + distanceFromCenter)
 
-            healthCircle:setX(math.floor(mapPanel:getWidth() / 2 - barDistance - imageSizeThin) - distanceFromCenter)
-            manaCircle:setX(math.floor((mapPanel:getWidth() / 2 + barDistance)) + distanceFromCenter)
+            healthCircle:setX(math.floor(centerX - barDistance - imageSizeThin) - distanceFromCenter)
+            manaCircle:setX(math.floor((centerX + barDistance)) + distanceFromCenter)
 
             if manaShieldCircle and manaShieldCircleFront then
                 manaShieldCircle:setX(manaCircle:getX() - manaShieldImageSizeThin - manaShieldCircleOffsetX)
                 manaShieldCircleFront:setX(manaShieldCircle:getX())
             end
 
-            healthCircle:setY(mapPanel:getHeight() / 2 - imageSizeBroad / 2 + 0)
-            manaCircle:setY(mapPanel:getHeight() / 2 - imageSizeBroad / 2 + 0)
+            healthCircle:setY(centerY - imageSizeBroad / 2 + 0)
+            manaCircle:setY(centerY - imageSizeBroad / 2 + 0)
 
             if manaShieldCircle and manaShieldCircleFront then
                 manaShieldCircle:setY(manaCircle:getY() + manaShieldCircleOffsetY)
@@ -509,35 +532,35 @@ function whenMapResizeChange()
             end
 
             if isExpCircle then
-                expCircleFront:setY(math.floor(mapPanel:getHeight() / 2 - barDistance - imageSizeThin) -
+                expCircleFront:setY(math.floor(centerY - barDistance - imageSizeThin) -
                     distanceFromCenter)
 
-                expCircleFront:setX(math.floor(mapPanel:getWidth() / 2 - imageSizeBroad / 2))
-                expCircle:setY(math.floor(mapPanel:getHeight() / 2 - barDistance - imageSizeThin) - distanceFromCenter)
+                expCircleFront:setX(math.floor(centerX - imageSizeBroad / 2))
+                expCircle:setY(math.floor(centerY - barDistance - imageSizeThin) - distanceFromCenter)
             end
 
             if isSkillCircle then
-                skillCircleFront:setY(math.floor(mapPanel:getHeight() / 2 + barDistance) + distanceFromCenter)
+                skillCircleFront:setY(math.floor(centerY + barDistance) + distanceFromCenter)
 
-                skillCircleFront:setX(math.floor(mapPanel:getWidth() / 2 - imageSizeBroad / 2))
-                skillCircle:setY(math.floor(mapPanel:getHeight() / 2 + barDistance) + distanceFromCenter)
+                skillCircleFront:setX(math.floor(centerX - imageSizeBroad / 2))
+                skillCircle:setY(math.floor(centerY + barDistance) + distanceFromCenter)
             end
         else
-            healthCircleFront:setX(mapPanel:getX() + mapPanel:getWidth() / 2 - imageSizeThin - barDistance -
+            healthCircleFront:setX(mapPanel:getX() + centerX - imageSizeThin - barDistance -
                 distanceFromCenter)
-            manaCircleFront:setX(mapPanel:getX() + mapPanel:getWidth() / 2 + barDistance + distanceFromCenter)
+            manaCircleFront:setX(mapPanel:getX() + centerX + barDistance + distanceFromCenter)
 
-            healthCircle:setX(mapPanel:getX() + mapPanel:getWidth() / 2 - imageSizeThin - barDistance -
+            healthCircle:setX(mapPanel:getX() + centerX - imageSizeThin - barDistance -
                 distanceFromCenter)
-            manaCircle:setX(mapPanel:getX() + mapPanel:getWidth() / 2 + barDistance + distanceFromCenter)
+            manaCircle:setX(mapPanel:getX() + centerX + barDistance + distanceFromCenter)
 
             if manaShieldCircle and manaShieldCircleFront then
                 manaShieldCircle:setX(manaCircle:getX() - manaShieldImageSizeThin - manaShieldCircleOffsetX)
                 manaShieldCircleFront:setX(manaShieldCircle:getX())
             end
 
-            healthCircle:setY(mapPanel:getY() + mapPanel:getHeight() / 2 - imageSizeBroad / 2)
-            manaCircle:setY(mapPanel:getY() + mapPanel:getHeight() / 2 - imageSizeBroad / 2)
+            healthCircle:setY(mapPanel:getY() + centerY - imageSizeBroad / 2)
+            manaCircle:setY(mapPanel:getY() + centerY - imageSizeBroad / 2)
 
             if manaShieldCircle and manaShieldCircleFront then
                 manaShieldCircle:setY(manaCircle:getY() + manaShieldCircleOffsetY)
@@ -545,19 +568,19 @@ function whenMapResizeChange()
             end
 
             if isExpCircle then
-                expCircleFront:setY(mapPanel:getY() + mapPanel:getHeight() / 2 - imageSizeThin - barDistance -
+                expCircleFront:setY(mapPanel:getY() + centerY - imageSizeThin - barDistance -
                     distanceFromCenter)
 
-                expCircleFront:setX(mapPanel:getX() + mapPanel:getWidth() / 2 - imageSizeBroad / 2)
-                expCircle:setY(mapPanel:getY() + mapPanel:getHeight() / 2 - imageSizeThin - barDistance -
+                expCircleFront:setX(mapPanel:getX() + centerX - imageSizeBroad / 2)
+                expCircle:setY(mapPanel:getY() + centerY - imageSizeThin - barDistance -
                     distanceFromCenter)
             end
 
             if isSkillCircle then
-                skillCircleFront:setY(mapPanel:getY() + mapPanel:getHeight() / 2 + barDistance + distanceFromCenter)
+                skillCircleFront:setY(mapPanel:getY() + centerY + barDistance + distanceFromCenter)
 
-                skillCircleFront:setX(mapPanel:getX() + mapPanel:getWidth() / 2 - imageSizeBroad / 2)
-                skillCircle:setY(mapPanel:getY() + mapPanel:getHeight() / 2 + barDistance + distanceFromCenter)
+                skillCircleFront:setX(mapPanel:getX() + centerX - imageSizeBroad / 2)
+                skillCircle:setY(mapPanel:getY() + centerY + barDistance + distanceFromCenter)
             end
         end
 
