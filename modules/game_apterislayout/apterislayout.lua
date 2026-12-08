@@ -546,7 +546,8 @@ local function findSpot(w, ignore)
     if o ~= w and o ~= ignore then table.insert(occupied, o:getRect()) end
   end
   table.insert(occupied, gi().getBottomPanel():getRect())
-  local width, height = w:getWidth(), math.min(w:getHeight(), rr.height - 16)
+  -- ao abrir, a janela ainda pode estar com a altura do painel de onde veio
+  local width, height = w:getWidth(), math.min(w:getHeight(), 260, rr.height - 16)
   local x = rr.x + rr.width - width - 8
   while x > rr.x + rr.width / 2 do
     local y = rr.y + 8
@@ -561,7 +562,9 @@ local function findSpot(w, ignore)
     end
     x = x - width - 6
   end
-  return { x = rr.x + rr.width - width - 8, y = rr.y + 8 }
+  -- tela cheia: em cascata perto do centro, em vez de por cima do inventario
+  local shift = (#occupied * 24) % 240
+  return { x = rr.x + math.floor((rr.width - width) / 2) + shift, y = rr.y + math.floor(rr.height / 4) + shift }
 end
 
 -- posicao solta que o jogador ja tinha dado a esta janela (CharMiniWindows)
@@ -615,12 +618,33 @@ local function float(w, pos)
   w:saveParent(root)
 end
 
+-- API para sistemas novos (README, "Padrao de janelas"): abre uma mini-janela no lugar
+-- certo do layout atual. No layout livre ela ja nasce solta, sem esperar o ciclo abaixo.
+function isFreeLayout()
+  return applied
+end
+
+function addMiniWindow(w)
+  if not w then return end
+  if applied then
+    w:open()
+    float(w)
+  else
+    local panel = gi().findContentPanelAvailable(w, w:getMinimumHeight())
+    if panel and w:getParent() ~= panel then
+      if w:getParent() then w:getParent():removeChild(w) end
+      panel:addChild(w)
+    end
+    w:open()
+  end
+end
+
 -- tira das colunas (escondidas) toda janela que abrir ali: bolsas, battle etc.
 local function floatNewWindows()
   if not applied then return end
   for _, panel in ipairs(sidePanels()) do
     for _, w in ipairs(panel:getChildren()) do
-      if w:getClassName() == 'UIMiniWindow' and w:isVisible() then
+      if w:getClassName() == 'UIMiniWindow' and w:isExplicitlyVisible() then
         float(w)
       end
     end
@@ -638,7 +662,7 @@ local function spread()
   local containers, others = {}, {}
   for _, panel in ipairs(sidePanels()) do
     for _, w in ipairs(panel:getChildren()) do
-      if w:getClassName() == 'UIMiniWindow' and w:isVisible() then
+      if w:getClassName() == 'UIMiniWindow' and w:isExplicitlyVisible() then
         if w:getId():find('^container') then table.insert(containers, w) else table.insert(others, w) end
       end
     end

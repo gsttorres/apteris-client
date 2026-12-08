@@ -321,7 +321,10 @@ def build_side_and_login_windows() -> None:
     # (barra de titulo ~80%, corpo ~60%), para o fundo e o efeito aparecerem por tras.
     # O jogo inteiro segue a mesma estetica: todas as janelas e mini-janelas ficam assim.
     save(translucent("data/images/ui/window.png"), "data/images/ui/apteris_window_login.png")
-    for rel, kw in [("window", {}), ("window_new", {}), ("window-high", {}), ("popupwindow", {}),
+    # janelas grandes (opcoes, cyclopedia, quest log...) escrevem texto direto no fundo:
+    # corpo a 85% para o mapa passando por tras nao atrapalhar a leitura
+    modal = {"title_alpha": 0.85, "body_alpha": 0.85}
+    for rel, kw in [("window", modal), ("window_new", modal), ("window-high", modal), ("popupwindow", modal),
                     ("miniwindow", {}), ("miniwindow_header", {"title_only": True}),
                     ("miniwindow_body", {"body_only": True}), ("window_headless", {"body_only": True})]:
         path = f"data/images/ui/{rel}.png"
@@ -329,8 +332,9 @@ def build_side_and_login_windows() -> None:
     print("  painel lateral sem moldura, janelas e mini-janelas translucidas")
 
 
-def translucent(rel: str, title_only=False, body_only=False) -> Image.Image:
-    """Janela ja desenhada pelo tema com o miolo translucido: titulo 80%, corpo 60%.
+def translucent(rel: str, title_only=False, body_only=False, title_alpha=0.8, body_alpha=0.6) -> Image.Image:
+    """Janela ja desenhada pelo tema com o miolo translucido: titulo 80%, corpo 60%
+    (as janelas grandes, com texto direto no fundo, usam um corpo mais firme).
     Contorno de 1 px e o filete continuam firmes."""
     img = Image.open(REPO / rel).convert("RGBA")
     row = None if (title_only or body_only) else title_row(orig_image(rel))
@@ -346,7 +350,7 @@ def translucent(rel: str, title_only=False, body_only=False) -> Image.Image:
             if (not body_only and y == 1) or (not title_only and y == h - 2):
                 continue
             title = title_only or (row is not None and y < row)
-            px[x, y] = (r, g, b, round(a * (0.8 if title else 0.6)))
+            px[x, y] = (r, g, b, round(a * (title_alpha if title else body_alpha)))
     return img
 
 

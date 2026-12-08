@@ -160,3 +160,36 @@ Modulo proprio, carregado pelo `interface.otmod` (patch do script). So age na vi
   `setBarOrientation(n, vertical, parent)` (recria a barra mantendo as acoes).
   Isto tambem resolve "adicionar uma hotbar e ela nao aparece" (as barras novas iam para
   paineis laterais escondidos).
+
+## Padrao de janelas (item 4) — para todo sistema novo
+
+Varredura feita abrindo no jogo, no layout livre, 26 janelas: os 9 analyzers, o painel de
+analyzers, forge (dust/fusao/transferencia), prey, cyclopedia, store, wheel, imbuement tracker,
+unjustified points, quest log, market, opcoes, outfit, skills, battle, VIP e lista de feiticos.
+Mineracao, stash, imbuing e trade so abrem quando o servidor manda; usam os mesmos estilos base.
+
+O que estava quebrado e foi corrigido:
+- **Analyzers (XP Analyser etc.) e outras mini-janelas nao abriam**: elas entram nas colunas
+  laterais, que ficam escondidas no layout livre; o ciclo que solta as janelas testava
+  `isVisible()` (falso com o pai escondido). Agora testa `isExplicitlyVisible()`.
+- **Nova hotbar nao aparecia**: resolvido pelas barras soltas (item 7).
+- **Janela nova caia por cima do inventario** quando nao havia espaco livre: a busca de lugar
+  usa no maximo 260 px de altura e, sem lugar, abre em cascata perto do centro.
+- **Leitura nas janelas grandes** (opcoes, quest log, cyclopedia): texto direto no fundo
+  translucido brigava com o mapa. Janelas modais agora tem corpo e titulo a 85%;
+  mini-janelas continuam a 60% (titulo 80%).
+
+Regras para o que vier depois:
+1. **Use os estilos base, sem imagem propria**: `MainWindow`/`Window`/`NewWindow` para janelas
+   modais (abrem no centro, ja translucidas a 85%), `MiniWindow` para paineis que ficam na tela
+   (translucidas a 60%, arrastaveis, viram janela solta no layout livre). Nao ponha
+   `image-source` nem `background-color` opaco no corpo; listas e caixas internas podem usar
+   os frames do tema (`1pixel_down_frame` etc.).
+2. **Mini-janela abre por `modules.game_apterislayout.addMiniWindow(janela)`**: no layout livre
+   ela nasce solta num lugar vago (e a posicao fica salva por personagem); no classico vai para
+   a coluna com espaco, como antes. Se usar o caminho antigo
+   (`findContentPanelAvailable` + `addChild`), ainda funciona: o ciclo de 300 ms solta a janela.
+3. **Nao ancore nada nas colunas laterais nem no rodape** (`gameRightPanel`, `bottomSplitter`...):
+   no layout livre elas ficam escondidas. Para saber o modo: `modules.game_apterislayout.isFreeLayout()`.
+4. **Textos com `tr('...')`** e a traducao em `data/locales/pt.lua` (arquivo em cp1252).
+5. Testar abrindo a janela logado no layout livre (tela cheia) e no classico.
