@@ -359,11 +359,13 @@ def build_borders() -> None:
         p[c] = (0, 0, 0, 0)
     save(tr, "data/images/healthmana/hitpoints_manapoints_bar_border.png")
 
-    # fundo da barra de atalhos: transparente, para mostrar o mesmo fundo do painel
+    # fundo da barra de atalhos: OPACO, na cor do painel (fica igual ao redor). Transparente
+    # nao serve: o cliente nao repinta o que esta atras e sobra lixo de imagem ao abrir/fechar
+    # paineis (pedacos do mapa, restos de tooltip).
     for name in ["actionbar_background-light", "actionbar_background"]:
         rel = f"data/images/ui/actionbar/{name}.png"
         w, h = Image.open(REPO / rel).size
-        save(Image.new("RGBA", (w, h), (0, 0, 0, 0)), rel)
+        save(Image.new("RGBA", (w, h), hx(PAINEL) + (255,)), rel)
     print(f"  bordas completas: {len(FRAMES)} molduras, {len(LINES)} linhas, barras de vida/mana, barra de atalhos")
 
 
