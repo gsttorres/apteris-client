@@ -1,0 +1,112 @@
+Particle
+  name: apteris_ember
+  min-duration: 4
+  max-duration: 8
+  min-position-radius: 0
+  max-position-radius: 2100
+  position-angle: 0
+  min-velocity: 45
+  max-velocity: 110
+  min-velocity-angle: 70
+  max-velocity-angle: 110
+  min-acceleration: 4
+  max-acceleration: 16
+  min-acceleration-angle: 60
+  max-acceleration-angle: 120
+  colors: #ffd88000 #ffe08cff #ffb040f0 #f06a24c0 #80200000
+  colors-stops: 0 0.05 0.45 0.8 1
+  size: 11 11
+  random-size-multiplier: 0.5 1.5
+  texture: /particles/apteris_dot
+  composition-mode: normal
+
+Particle
+  name: apteris_ember_glow
+  min-duration: 5
+  max-duration: 9
+  min-position-radius: 0
+  max-position-radius: 2100
+  position-angle: 0
+  min-velocity: 25
+  max-velocity: 60
+  min-velocity-angle: 75
+  max-velocity-angle: 105
+  colors: #ff9a3c00 #ff9a3c70 #e0602040 #80200000
+  colors-stops: 0 0.15 0.7 1
+  size: 22 22
+  random-size-multiplier: 0.7 1.4
+  texture: /particles/apteris_dot
+  composition-mode: normal
+
+Effect
+  name: apteris-embers
+  description: Faiscas e brasas subindo (fundo do dragao)
+
+  System
+    position: 0 0
+
+    Emitter
+      position: -100 200
+      burst-rate: 8
+      burst-count: 1
+      particle-type: apteris_ember
+
+    Emitter
+      position: -100 350
+      burst-rate: 8
+      burst-count: 1
+      particle-type: apteris_ember
+
+    Emitter
+      position: -100 500
+      burst-rate: 8
+      burst-count: 1
+      particle-type: apteris_ember
+
+    Emitter
+      position: -100 650
+      burst-rate: 8
+      burst-count: 1
+      particle-type: apteris_ember
+
+    Emitter
+      position: -100 800
+      burst-rate: 8
+      burst-count: 1
+      particle-type: apteris_ember
+
+    Emitter
+      position: -100 950
+      burst-rate: 8
+      burst-count: 1
+      particle-type: apteris_ember
+
+    Emitter
+      position: -100 1100
+      burst-rate: 8
+      burst-count: 1
+      particle-type: apteris_ember
+
+    Emitter
+      position: -100 300
+      burst-rate: 1.5
+      burst-count: 1
+      particle-type: apteris_ember_glow
+
+    Emitter
+      position: -100 550
+      burst-rate: 1.5
+      burst-count: 1
+      particle-type: apteris_ember_glow
+
+    Emitter
+      position: -100 800
+      burst-rate: 1.5
+      burst-count: 1
+      particle-type: apteris_ember_glow
+
+    Emitter
+      position: -100 1050
+      burst-rate: 1.5
+      burst-count: 1
+      particle-type: apteris_ember_glow

@@ -55,8 +55,25 @@ rodar várias vezes dá o mesmo resultado. Precisa de Python 3.10+ e Pillow.
   libera com `modules.client_loginthemes.unlock('<id>')` (fica salvo em
   `apteris-login-themes-unlocked`). Falta só o servidor mandar esse aviso.
 - Logo: gerado de `source/logoapteris.png` (fundo preto vira transparente).
-- Neblina: efeito de partícula `apteris-fog` (`data/particles/apteris_fog.otps`),
-  no lugar das bolinhas azuis/laranja.
+- Cada fundo tem o seu efeito de partícula, trocado junto com o fundo pelas setas
+  (campo `effect` em `THEMES`; sem ele vale a neblina padrão `apteris-fog`):
+
+  | id | fundo | efeito |
+  |----|-------|--------|
+  | `lobos-congelantes` | logintheme1 | `apteris-snow` (neve em diagonal) + rajada `apteris-snow-gust` a cada 9 s (campo `gust`) |
+  | `covil-do-dragao` | logintheme2 | `apteris-embers` (faíscas e brasas subindo) |
+  | `hellhound` | logintheme3 | `apteris-greenfog` (névoa verde rolando devagar) |
+
+  Os ids antigos `vigilia-na-neve` e `guardiao-das-ruinas` continuam valendo para quem
+  já tinha escolhido um fundo (tabela `RENAMED`).
+- Efeitos gerados pelo script em `data/particles/apteris_*.otps`, com a textura
+  `apteris_dot.png` (ponto macio) e `apteris_fog.png` (nuvem). Notas do motor:
+  - o widget usa `reference-pos: 0 0`, então as posições contam do canto de cima à esquerda;
+  - no movimento (velocidade/aceleração) 90° é para cima; na posição de nascimento 90° é para baixo;
+  - sem `acceleration` o cliente aplica 32–64 em direção aleatória, por isso todo efeito zera;
+  - `composition-mode: addition` deixa as partículas azuladas; use `normal`.
+- Painel de baixo da tela de login (dica, Event Schedule, Boosted Creature/Boss) fica
+  escondido.
 
 ## Testar no cliente
 

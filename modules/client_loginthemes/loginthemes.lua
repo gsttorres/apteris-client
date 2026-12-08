@@ -1,6 +1,7 @@
 -- Fundos selecionaveis da tela de login do Apteris + logo.
 --
--- Cada fundo tem um id fixo. Os marcados com unlocked = true ja vem liberados; os outros
+-- Cada fundo tem um id fixo, uma imagem e o efeito de particulas que roda por cima dele
+-- (os efeitos ficam em data/particles/*.otps). Os marcados com unlocked = true ja vem liberados; os outros
 -- so aparecem depois de liberados com unlock(id) (por exemplo, quando o servidor avisar
 -- que o jogador conquistou o fundo). Fundos liberados e o escolhido ficam salvos nas
 -- configuracoes do cliente (g_settings), entao valem de novo na proxima vez.
@@ -8,14 +9,45 @@
 local SETTING_SELECTED = 'apteris-login-theme'
 local SETTING_UNLOCKED = 'apteris-login-themes-unlocked'
 
+local DEFAULT_EFFECT = 'apteris-fog'
+
 local THEMES = {
-    { id = 'vigilia-na-neve', image = '/images/background/apteris/logintheme1', unlocked = true },
-    { id = 'covil-do-dragao', image = '/images/background/apteris/logintheme2', unlocked = true },
-    { id = 'guardiao-das-ruinas', image = '/images/background/apteris/logintheme3', unlocked = true },
+    -- gust: efeito curto somado por cima a cada 'every' segundos (rajada de vento)
+    { id = 'lobos-congelantes', image = '/images/background/apteris/logintheme1', effect = 'apteris-snow',
+      gust = { effect = 'apteris-snow-gust', every = 9 }, unlocked = true },
+    { id = 'covil-do-dragao', image = '/images/background/apteris/logintheme2', effect = 'apteris-embers', unlocked = true },
+    { id = 'hellhound', image = '/images/background/apteris/logintheme3', effect = 'apteris-greenfog', unlocked = true },
+}
+
+-- ids antigos (antes de os fundos terem nome pelo conteudo) -> ids atuais
+local RENAMED = {
+    ['vigilia-na-neve'] = 'lobos-congelantes',
+    ['guardiao-das-ruinas'] = 'hellhound',
 }
 
 local overlay
 local currentId
+local currentEffect
+local gustEvent
+
+local function stopGusts()
+    if gustEvent then
+        removeEvent(gustEvent)
+        gustEvent = nil
+    end
+end
+
+local function startGusts(particles, gust)
+    stopGusts()
+    if not gust then
+        return
+    end
+    gustEvent = cycleEvent(function()
+        if particles:isVisible() then
+            particles:addEffect(gust.effect)
+        end
+    end, (gust.every or 9) * 1000)
+end
 
 local function findTheme(id)
     for i, theme in ipairs(THEMES) do
@@ -28,7 +60,7 @@ end
 local function savedUnlocks()
     local set = {}
     for id in string.gmatch(g_settings.getString(SETTING_UNLOCKED) or '', '[^,]+') do
-        set[id] = true
+        set[RENAMED[id] or id] = true
     end
     return set
 end
@@ -52,6 +84,14 @@ local function apply(theme)
     end
     currentId = theme.id
     background:setImageSource(theme.image)
+    -- troca o efeito so quando muda, para nao reiniciar as particulas a toa
+    local effect = theme.effect or DEFAULT_EFFECT
+    local particles = background:getChildById('particles')
+    if particles and effect ~= currentEffect then
+        particles:setEffect(effect)
+        currentEffect = effect
+        startGusts(particles, theme.gust)
+    end
     g_settings.set(SETTING_SELECTED, theme.id)
     g_settings.save()
     if overlay then
@@ -92,7 +132,8 @@ function selectTheme(id)
     end
 end
 
--- cadastra um fundo novo (comeca bloqueado se unlocked nao for true)
+-- cadastra um fundo novo (comeca bloqueado se unlocked nao for true); effect e opcional:
+-- sem ele o fundo usa a neblina padrao
 function register(theme)
     if theme and theme.id and theme.image and not findTheme(theme.id) then
         table.insert(THEMES, theme)
@@ -136,6 +177,12 @@ local function resizeLogo()
     logo:setSize({ width = width, height = math.floor(width / 4) })
 end
 
+-- ao voltar do jogo o client_background religa a neblina padrao; aqui volta o efeito do fundo
+local function onGameEnd()
+    currentEffect = nil
+    apply(findTheme(currentId) or getAvailable()[1])
+end
+
 function init()
     local background = modules.client_background.getBackground()
     if not background then
@@ -146,14 +193,19 @@ function init()
     resizeLogo()
 
     local saved = g_settings.getString(SETTING_SELECTED)
+    saved = RENAMED[saved] or saved
     local theme = findTheme(saved)
     if not theme or not isUnlocked(theme.id) then
         theme = getAvailable()[1]
     end
     apply(theme)
+    connect(g_game, { onGameEnd = onGameEnd })
 end
 
 function terminate()
+    disconnect(g_game, { onGameEnd = onGameEnd })
+    stopGusts()
+    currentEffect = nil
     if overlay then
         overlay:destroy()
         overlay = nil

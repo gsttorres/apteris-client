@@ -1,0 +1,141 @@
+Particle
+  name: apteris_snow
+  min-duration: 10
+  max-duration: 16
+  min-position-radius: 0
+  max-position-radius: 2700
+  position-angle: 0
+  min-velocity: 60
+  max-velocity: 120
+  min-velocity-angle: 282
+  max-velocity-angle: 302
+  acceleration: 0
+  colors: #ffffff00 #f8faffff #eef3faf0 #ffffff00
+  colors-stops: 0 0.06 0.85 1
+  size: 10 10
+  random-size-multiplier: 0.45 1.3
+  texture: /particles/apteris_dot
+  composition-mode: normal
+
+Particle
+  name: apteris_snow_side
+  min-duration: 10
+  max-duration: 16
+  min-position-radius: 0
+  max-position-radius: 1300
+  position-angle: 90
+  min-velocity: 60
+  max-velocity: 120
+  min-velocity-angle: 315
+  max-velocity-angle: 340
+  acceleration: 0
+  colors: #ffffff00 #f8faffff #eef3faf0 #ffffff00
+  colors-stops: 0 0.06 0.85 1
+  size: 10 10
+  random-size-multiplier: 0.45 1.3
+  texture: /particles/apteris_dot
+  composition-mode: normal
+
+Particle
+  name: apteris_snow_gust
+  min-duration: 3
+  max-duration: 5
+  min-position-radius: 0
+  max-position-radius: 1300
+  position-angle: 90
+  min-velocity: 380
+  max-velocity: 560
+  min-velocity-angle: 338
+  max-velocity-angle: 354
+  acceleration: 0
+  colors: #ffffff00 #f6f9ffe0 #ffffff00
+  colors-stops: 0 0.15 1
+  size: 9 8
+  random-size-multiplier: 0.6 1.3
+  texture: /particles/apteris_dot
+  composition-mode: normal
+
+Particle
+  name: apteris_snow_gust_top
+  min-duration: 3
+  max-duration: 5
+  min-position-radius: 0
+  max-position-radius: 1400
+  position-angle: 0
+  min-velocity: 380
+  max-velocity: 560
+  min-velocity-angle: 330
+  max-velocity-angle: 345
+  acceleration: 0
+  colors: #ffffff00 #f6f9ffe0 #ffffff00
+  colors-stops: 0 0.15 1
+  size: 9 8
+  random-size-multiplier: 0.6 1.3
+  texture: /particles/apteris_dot
+  composition-mode: normal
+
+Particle
+  name: apteris_wind
+  min-duration: 2.5
+  max-duration: 3.5
+  min-position-radius: 0
+  max-position-radius: 1300
+  position-angle: 90
+  min-velocity: 650
+  max-velocity: 850
+  min-velocity-angle: 347
+  max-velocity-angle: 351
+  acceleration: 0
+  colors: #ffffff00 #ffffff66 #ffffff00
+  colors-stops: 0 0.4 1
+  size: 220 5
+  random-size-multiplier: 0.6 1.3
+  texture: /particles/apteris_dot
+  composition-mode: normal
+
+Effect
+  name: apteris-snow
+  description: Neve com vento (fundo dos lobos)
+
+  System
+    position: 0 0
+
+    Emitter
+      position: -900 -40
+      burst-rate: 45
+      burst-count: 1
+      particle-type: apteris_snow
+
+    Emitter
+      position: -40 -40
+      burst-rate: 14
+      burst-count: 1
+      particle-type: apteris_snow_side
+
+Effect
+  name: apteris-snow-gust
+  description: Rajada de vento com neve (fundo dos lobos)
+
+  System
+    position: 0 0
+
+    Emitter
+      position: -30 -60
+      duration: 2
+      burst-rate: 90
+      burst-count: 1
+      particle-type: apteris_snow_gust
+
+    Emitter
+      position: -400 -40
+      duration: 2
+      burst-rate: 55
+      burst-count: 1
+      particle-type: apteris_snow_gust_top
+
+    Emitter
+      position: -200 -40
+      duration: 1.8
+      burst-rate: 12
+      burst-count: 1
+      particle-type: apteris_wind

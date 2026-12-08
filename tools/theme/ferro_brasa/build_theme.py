@@ -425,7 +425,20 @@ def build_login_assets() -> None:
     tex.putalpha(fog)
     save(tex, "data/particles/apteris_fog.png")
     (REPO / "data/particles/apteris_fog.otps").write_text(FOG_OTPS, encoding="utf-8")
-    print("  tela de login: logo, setas, neblina")
+
+    # ponto macio branco (faisca, floco de neve, risco de vento); a cor vem do efeito
+    ds = 32
+    dot = Image.new("L", (ds, ds), 0)
+    for y in range(ds):
+        for x in range(ds):
+            r = (((x + 0.5 - ds / 2) ** 2 + (y + 0.5 - ds / 2) ** 2) ** 0.5) / (ds / 2)
+            dot.putpixel((x, y), int(255 * max(0.0, 1 - r) ** 1.8))
+    dtex = Image.new("RGBA", (ds, ds), (255, 255, 255, 0))
+    dtex.putalpha(dot)
+    save(dtex, "data/particles/apteris_dot.png")
+    for name, text in EFFECT_FILES.items():
+        (REPO / f"data/particles/{name}.otps").write_text(text, encoding="utf-8")
+    print("  tela de login: logo, setas, neblina, faiscas, neve, nevoa verde")
 
 
 # Neblina: nuvens grandes e quase transparentes, atravessando a tela devagar da esquerda
@@ -442,6 +455,7 @@ FOG_OTPS = """Particle
   max-velocity: 22
   min-velocity-angle: -3
   max-velocity-angle: 3
+  acceleration: 0
   colors: #d9cdb800 #d9cdb842 #cfc2ab38 #d9cdb800
   colors-stops: 0 0.2 0.8 1
   size: 760 380
@@ -461,6 +475,7 @@ Particle
   max-velocity: 34
   min-velocity-angle: -2
   max-velocity-angle: 2
+  acceleration: 0
   colors: #c8bba400 #c8bba44c #c8bba400
   colors-stops: 0 0.5 1
   size: 900 300
@@ -511,6 +526,150 @@ Effect
       burst-count: 1
       particle-type: apteris_fog_low
 """
+
+
+# Efeitos proprios de cada fundo de login (loginthemes.lua liga o efeito junto com o fundo).
+# Angulos em graus. Velocidade e aceleracao: 0 = direita, 90 = cima, 270 = baixo (o cliente inverte o y
+# do movimento). Posicao de nascimento no emissor: 0 = direita, 90 = baixo (y da tela).
+def _particle(name: str, **f: str) -> str:
+    lines = [f"Particle\n  name: {name}"]
+    lines += [f"  {k.replace('_', '-')}: {v}" for k, v in f.items()]
+    return "\n".join(lines) + "\n"
+
+
+def _effect(name: str, desc: str, emitters: list[tuple[str, str, float, int]]) -> str:
+    out = f"Effect\n  name: {name}\n  description: {desc}\n\n  System\n    position: 0 0\n"
+    for ptype, pos, rate, count in emitters:
+        out += (f"\n    Emitter\n      position: {pos}\n      burst-rate: {rate}\n"
+                f"      burst-count: {count}\n      particle-type: {ptype}\n")
+    return out
+
+
+# faiscas e brasas subindo (fundo do dragao). Composicao normal: o modo "addition" deste
+# cliente deixa as particulas azuladas.
+EMBERS_OTPS = "\n".join([
+    _particle("apteris_ember", min_duration="4", max_duration="8",
+              min_position_radius="0", max_position_radius="2100", position_angle="0",
+              min_velocity="45", max_velocity="110", min_velocity_angle="70", max_velocity_angle="110",
+              min_acceleration="4", max_acceleration="16", min_acceleration_angle="60", max_acceleration_angle="120",
+              colors="#ffd88000 #ffe08cff #ffb040f0 #f06a24c0 #80200000", colors_stops="0 0.05 0.45 0.8 1",
+              size="11 11", random_size_multiplier="0.5 1.5",
+              texture="/particles/apteris_dot", composition_mode="normal"),
+    _particle("apteris_ember_glow", min_duration="5", max_duration="9",
+              min_position_radius="0", max_position_radius="2100", position_angle="0",
+              min_velocity="25", max_velocity="60", min_velocity_angle="75", max_velocity_angle="105",
+              colors="#ff9a3c00 #ff9a3c70 #e0602040 #80200000", colors_stops="0 0.15 0.7 1",
+              size="22 22", random_size_multiplier="0.7 1.4",
+              texture="/particles/apteris_dot", composition_mode="normal"),
+    _effect("apteris-embers", "Faiscas e brasas subindo (fundo do dragao)", [
+        ("apteris_ember", "-100 200", 8, 1),
+        ("apteris_ember", "-100 350", 8, 1),
+        ("apteris_ember", "-100 500", 8, 1),
+        ("apteris_ember", "-100 650", 8, 1),
+        ("apteris_ember", "-100 800", 8, 1),
+        ("apteris_ember", "-100 950", 8, 1),
+        ("apteris_ember", "-100 1100", 8, 1),
+        ("apteris_ember_glow", "-100 300", 1.5, 1),
+        ("apteris_ember_glow", "-100 550", 1.5, 1),
+        ("apteris_ember_glow", "-100 800", 1.5, 1),
+        ("apteris_ember_glow", "-100 1050", 1.5, 1),
+    ]),
+])
+
+# neve caindo em diagonal com vento (fundo dos lobos), e a rajada que passa de tempos em tempos
+SNOW_OTPS = "\n".join([
+    _particle("apteris_snow", min_duration="10", max_duration="16",
+              min_position_radius="0", max_position_radius="2700", position_angle="0",
+              min_velocity="60", max_velocity="120", min_velocity_angle="282", max_velocity_angle="302", acceleration="0",
+              colors="#ffffff00 #f8faffff #eef3faf0 #ffffff00", colors_stops="0 0.06 0.85 1",
+              size="10 10", random_size_multiplier="0.45 1.3",
+              texture="/particles/apteris_dot", composition_mode="normal"),
+    _particle("apteris_snow_side", min_duration="10", max_duration="16",
+              min_position_radius="0", max_position_radius="1300", position_angle="90",
+              min_velocity="60", max_velocity="120", min_velocity_angle="315", max_velocity_angle="340", acceleration="0",
+              colors="#ffffff00 #f8faffff #eef3faf0 #ffffff00", colors_stops="0 0.06 0.85 1",
+              size="10 10", random_size_multiplier="0.45 1.3",
+              texture="/particles/apteris_dot", composition_mode="normal"),
+    # rajada: muitos flocos rapidos de uma vez, quase na horizontal
+    _particle("apteris_snow_gust", min_duration="3", max_duration="5",
+              min_position_radius="0", max_position_radius="1300", position_angle="90",
+              min_velocity="380", max_velocity="560", min_velocity_angle="338", max_velocity_angle="354", acceleration="0",
+              colors="#ffffff00 #f6f9ffe0 #ffffff00", colors_stops="0 0.15 1",
+              size="9 8", random_size_multiplier="0.6 1.3",
+              texture="/particles/apteris_dot", composition_mode="normal"),
+    _particle("apteris_snow_gust_top", min_duration="3", max_duration="5",
+              min_position_radius="0", max_position_radius="1400", position_angle="0",
+              min_velocity="380", max_velocity="560", min_velocity_angle="330", max_velocity_angle="345", acceleration="0",
+              colors="#ffffff00 #f6f9ffe0 #ffffff00", colors_stops="0 0.15 1",
+              size="9 8", random_size_multiplier="0.6 1.3",
+              texture="/particles/apteris_dot", composition_mode="normal"),
+    # riscos de vento junto com a rajada
+    _particle("apteris_wind", min_duration="2.5", max_duration="3.5",
+              min_position_radius="0", max_position_radius="1300", position_angle="90",
+              min_velocity="650", max_velocity="850", min_velocity_angle="347", max_velocity_angle="351", acceleration="0",
+              colors="#ffffff00 #ffffff66 #ffffff00", colors_stops="0 0.4 1",
+              size="220 5", random_size_multiplier="0.6 1.3",
+              texture="/particles/apteris_dot", composition_mode="normal"),
+    _effect("apteris-snow", "Neve com vento (fundo dos lobos)", [
+        ("apteris_snow", "-900 -40", 45, 1),
+        ("apteris_snow_side", "-40 -40", 14, 1),
+    ]),
+    # rajada: efeito curto que loginthemes.lua soma por cima da neve de tempos em tempos
+    # (emissores com duracao de ~2 s; depois o efeito acaba sozinho)
+    """Effect
+  name: apteris-snow-gust
+  description: Rajada de vento com neve (fundo dos lobos)
+
+  System
+    position: 0 0
+
+    Emitter
+      position: -30 -60
+      duration: 2
+      burst-rate: 90
+      burst-count: 1
+      particle-type: apteris_snow_gust
+
+    Emitter
+      position: -400 -40
+      duration: 2
+      burst-rate: 55
+      burst-count: 1
+      particle-type: apteris_snow_gust_top
+
+    Emitter
+      position: -200 -40
+      duration: 1.8
+      burst-rate: 12
+      burst-count: 1
+      particle-type: apteris_wind
+""",
+])
+
+# nevoa verde densa rolando devagar, mais forte embaixo (fundo do Hellhound)
+GREENFOG_OTPS = "\n".join([
+    _particle("apteris_greenfog_big", min_duration="50", max_duration="75",
+              min_position_radius="0", max_position_radius="2300", min_position_angle="-4", max_position_angle="4",
+              min_velocity="8", max_velocity="18", min_velocity_angle="-3", max_velocity_angle="3", acceleration="0",
+              colors="#4f9a3e00 #5fae4a4c #4a8a3a44 #4f9a3e00", colors_stops="0 0.2 0.8 1",
+              size="780 360", random_size_multiplier="0.7 1.3",
+              texture="/particles/apteris_fog", composition_mode="normal"),
+    _particle("apteris_greenfog_back", min_duration="50", max_duration="75",
+              min_position_radius="0", max_position_radius="2300", min_position_angle="176", max_position_angle="184",
+              min_velocity="6", max_velocity="14", min_velocity_angle="177", max_velocity_angle="183", acceleration="0",
+              colors="#3f8a3400 #4c9c3e50 #3f8a3400", colors_stops="0 0.5 1",
+              size="900 320", random_size_multiplier="0.8 1.2",
+              texture="/particles/apteris_fog", composition_mode="normal"),
+    _effect("apteris-greenfog", "Nevoa verde rolando devagar (fundo do Hellhound)", [
+        ("apteris_greenfog_big", "-500 520", 0.3, 1),
+        ("apteris_greenfog_big", "-500 820", 0.4, 1),
+        ("apteris_greenfog_big", "-600 1100", 0.45, 1),
+        ("apteris_greenfog_back", "2400 950", 0.35, 1),
+        ("apteris_greenfog_back", "2400 680", 0.25, 1),
+    ]),
+])
+
+EFFECT_FILES = {"apteris_embers": EMBERS_OTPS, "apteris_snow": SNOW_OTPS, "apteris_greenfog": GREENFOG_OTPS}
 
 
 # ---------------------------------------------------------------- 3. fontes
@@ -700,7 +859,9 @@ EXTRA_PATCHES: list[tuple[str, str, str]] = [
      "local evenRowColor = showAppearance and '#414141' or '#4f4f4f'",
      "local evenRowColor = showAppearance and '" + FUNDO + "' or '" + INTERNA + "'"),
     # tela de login: neblina no lugar das particulas azuis/laranja, sem alternar efeitos
-    ("modules/client_background/background.otui", "    effect: background-effect", "    effect: apteris-fog"),
+    # reference-pos 0 0: posicoes dos efeitos contadas do canto de cima a esquerda (o padrao e o centro)
+    ("modules/client_background/background.otui", "    effect: background-effect",
+     "    reference-pos: 0 0\n    effect: apteris-fog"),
     ("modules/client_background/background.otui", "  image-smooth: false", "  image-smooth: true"),
     ("modules/client_background/background.lua",
      "particlesWidget:setEffect('background-effect')", "particlesWidget:setEffect('apteris-fog')"),
@@ -714,6 +875,14 @@ EXTRA_PATCHES: list[tuple[str, str, str]] = [
     ("modules/client_bottommenu/bottommenu.otui",
      "    text: OTClient Redemption\n",
      "    text: OTClient Redemption\n    visible: false\n"),
+    # tela de login limpa: o painel de baixo (dica, Event Schedule, Boosted Creature/Boss)
+    # nasce escondido e continua escondido quando a tela de login volta
+    ("modules/client_bottommenu/bottommenu.otui",
+     "  id: bottomMenu\n  size: 1020 116\n",
+     "  id: bottomMenu\n  size: 1020 116\n  visible: false\n"),
+    ("modules/client_bottommenu/bottommenu.lua",
+     "function show()\n    bottomMenu:show()\n    bottomMenu:raise()\n    bottomMenu:focus()\nend",
+     "function show()\n    -- Apteris: painel de baixo fica escondido na tela de login\n    bottomMenu:hide()\nend"),
     # modulo novo com os fundos de login selecionaveis e o logo
     ("modules/client/client.otmod", "    - client_background\n", "    - client_background\n    - client_loginthemes\n"),
 ]
@@ -765,6 +934,7 @@ def restore() -> None:
                            "data/images/healthmana"], cwd=REPO)
     # (modules/client/client.otmod volta ao original, entao client_loginthemes deixa de carregar)
     for rel in ["data/particles/apteris_fog.png", "data/particles/apteris_fog.otps",
+                "data/particles/apteris_dot.png", *[f"data/particles/{n}.otps" for n in EFFECT_FILES],
                 f"{LOGIN_OUT}/logo.png", f"{LOGIN_OUT}/arrow-left.png", f"{LOGIN_OUT}/arrow-right.png"]:
         (REPO / rel).unlink(missing_ok=True)
     for n, _, _ in FONTS:

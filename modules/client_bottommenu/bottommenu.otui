@@ -35,6 +35,7 @@ ShowOffWidget < UIWidget
 Panel
   id: bottomMenu
   size: 1020 116
+  visible: false
   anchors.bottom: parent.bottom
   anchors.horizontalCenter: parent.horizontalCenter
   image-source: /images/ui/panel_top

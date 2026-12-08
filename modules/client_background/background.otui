@@ -24,6 +24,7 @@ Panel
 
   UIParticles
     id: particles
+    reference-pos: 0 0
     effect: apteris-fog
     anchors.fill: parent
     phantom: true

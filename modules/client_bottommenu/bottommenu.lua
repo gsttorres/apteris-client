@@ -103,9 +103,8 @@ function hide()
 end
 
 function show()
-    bottomMenu:show()
-    bottomMenu:raise()
-    bottomMenu:focus()
+    -- Apteris: painel de baixo fica escondido na tela de login
+    bottomMenu:hide()
 end
 
 -- @ Store showoff

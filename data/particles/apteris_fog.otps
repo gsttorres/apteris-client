@@ -10,6 +10,7 @@ Particle
   max-velocity: 22
   min-velocity-angle: -3
   max-velocity-angle: 3
+  acceleration: 0
   colors: #d9cdb800 #d9cdb842 #cfc2ab38 #d9cdb800
   colors-stops: 0 0.2 0.8 1
   size: 760 380
@@ -29,6 +30,7 @@ Particle
   max-velocity: 34
   min-velocity-angle: -2
   max-velocity-angle: 2
+  acceleration: 0
   colors: #c8bba400 #c8bba44c #c8bba400
   colors-stops: 0 0.5 1
   size: 900 300
