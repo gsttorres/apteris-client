@@ -134,3 +134,7 @@ Modulo proprio, carregado pelo `interface.otmod` (patch do script). So age na vi
 - **Janela do cliente encolhe e volta**: o clamp parte sempre da posicao salva, nao da atual; ao
   maximizar de novo cada janela volta para onde estava. Mudancas de tamanho feitas pelo clamp nao
   sao salvas como escolha do jogador.
+- **Status (item 6)**: vida, mana, XP e icones de condicao num conteiner proprio
+  (`apterisStatusPanel`), solto e arrastavel por qualquer ponto; posicao em `ApterisLayout[...].status`.
+  A barra de hotkeys e independente (alca propria). Os icones de condicao vem de `ConditionIcons`
+  (imagens em `/game_healthcircle/images/conditions`).

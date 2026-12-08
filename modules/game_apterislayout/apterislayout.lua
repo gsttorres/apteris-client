@@ -17,6 +17,7 @@ local grip = nil
 local xpBar = nil
 local hpBar = nil
 local mpBar = nil
+local statusPanel = nil
 local floatEvent = nil
 local resetButton = nil
 local saveEvent = nil
@@ -68,6 +69,7 @@ local function save()
   data.spread = true
   data.chat = { x = chat:getX() - rr.x, y = chat:getY() - rr.y, width = chat:getWidth(), height = chat:getHeight() }
   data.bar = { x = bar:getX() - rr.x, y = bar:getY() - rr.y, width = bar:getWidth() }
+  if statusPanel then data.status = { x = statusPanel:getX() - rr.x, y = statusPanel:getY() - rr.y } end
   store(data)
 end
 
@@ -93,6 +95,10 @@ local function clampAll()
   if saved.bar and saved.bar.x then bar:setPosition({ x = rr.x + saved.bar.x, y = rr.y + saved.bar.y }) end
   clamp(chat)
   clamp(bar)
+  if statusPanel then
+    if saved.status and saved.status.x then statusPanel:setPosition({ x = rr.x + saved.status.x, y = rr.y + saved.status.y }) end
+    clamp(statusPanel)
+  end
   for _, child in ipairs(root:getChildren()) do
     if child:getClassName() == 'UIMiniWindow' then
       local pos = savedPosition and savedPosition(child)
@@ -148,21 +154,6 @@ local function updateXp(player, level, percent)
   xpBar:setText(tr('Level') .. ' ' .. level .. '  -  ' .. percent .. '%')
 end
 
-local function makeXp(bar)
-  if xpBar then xpBar:destroy() end
-  xpBar = g_ui.createWidget('ProgressBar', bar:getParent())
-  xpBar:setId('apterisXpBar')
-  xpBar:setOn(true)
-  xpBar:setHeight(13)
-  xpBar:setPhantom(true)
-  xpBar:setBackgroundColor('#b8862f')
-  xpBar:addAnchor(AnchorTop, bar:getId(), AnchorBottom)
-  xpBar:addAnchor(AnchorLeft, bar:getId(), AnchorLeft)
-  xpBar:addAnchor(AnchorRight, bar:getId(), AnchorRight)
-  xpBar:setMarginTop(2)
-  updateXp()
-end
-
 local function updateHealth(player)
   player = player or g_game.getLocalPlayer()
   if not (player and hpBar and mpBar) then return end
@@ -174,29 +165,104 @@ local function updateHealth(player)
   mpBar:setText(mp .. ' / ' .. maxMp)
 end
 
-local function makeHealth(bar)
-  for _, w in ipairs({ hpBar, mpBar }) do w:destroy() end
-  hpBar, mpBar = nil, nil
-  local function new(id, color)
-    local w = g_ui.createWidget('ProgressBar', bar:getParent())
+local function updateStates(player, states)
+  if not (statusPanel and statusPanel.icons) then return end
+  player = player or g_game.getLocalPlayer()
+  if not player then return end
+  states = states or player:getStates() or 0
+  local icons = statusPanel.icons
+  icons:destroyChildren()
+  for _, cond in ipairs(ConditionIcons or {}) do
+    if cond.state and player:hasState(cond.state, states) then
+      local icon = g_ui.createWidget('UIWidget', icons)
+      icon:setSize({ width = 11, height = 11 })
+      if cond.path then
+        -- os icones ficam no modulo game_healthcircle (caminho relativo a ele)
+        icon:setImageSource(cond.path:sub(1, 1) == '/' and cond.path or '/game_healthcircle/' .. cond.path)
+      else
+        icon:setImageSource('/images/game/states/player-state-flags')
+        icon:setImageClip(((cond.clip or 1) - 1) * 9 .. ' 0 9 9')
+      end
+      icon:setTooltip(cond.tooltipBar or cond.name)
+    end
+  end
+end
+
+-- Vida, mana, XP e condicoes num conteiner so, solto e arrastavel.
+-- A barra de hotkeys fica independente dele.
+local STATUS_WIDTH = 360
+local function makeStatus(rr, saved)
+  if statusPanel then statusPanel:destroy() end
+  local root = gi().getRootPanel()
+  local p = g_ui.createWidget('UIWidget', root)
+  statusPanel = p
+  p:setId('apterisStatusPanel')
+  p:setSize({ width = STATUS_WIDTH, height = 6 + 14 + 2 + 14 + 2 + 12 + 2 + 11 + 6 })
+  p:setBackgroundColor('#15100cb0')
+  p:setBorderWidth(1)
+  p:setBorderColor('#5a4630')
+  p:setDraggable(true)
+  p:setTooltip(tr('Drag to move'))
+  local function bar(id, color, height, top)
+    local w = g_ui.createWidget('ProgressBar', p)
     w:setId(id)
     w:setOn(true)
-    w:setHeight(13)
+    w:setHeight(height)
     w:setPhantom(true)
     w:setBackgroundColor(color)
-    w:addAnchor(AnchorTop, 'apterisXpBar', AnchorBottom)
-    w:setMarginTop(2)
+    w:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    w:addAnchor(AnchorRight, 'parent', AnchorRight)
+    w:addAnchor(AnchorTop, 'parent', AnchorTop)
+    w:setMarginLeft(6)
+    w:setMarginRight(6)
+    w:setMarginTop(top)
     return w
   end
-  hpBar = new('apterisHealthBar', '#b0302a')
-  hpBar:addAnchor(AnchorLeft, bar:getId(), AnchorLeft)
-  hpBar:addAnchor(AnchorRight, bar:getId(), AnchorHorizontalCenter)
-  hpBar:setMarginRight(1)
-  mpBar = new('apterisManaBar', '#2f56b0')
-  mpBar:addAnchor(AnchorLeft, bar:getId(), AnchorHorizontalCenter)
-  mpBar:addAnchor(AnchorRight, bar:getId(), AnchorRight)
-  mpBar:setMarginLeft(1)
+  hpBar = bar('apterisHealthBar', '#b0302a', 14, 6)
+  mpBar = bar('apterisManaBar', '#2f56b0', 14, 22)
+  xpBar = bar('apterisXpBar', '#b8862f', 12, 38)
+  local icons = g_ui.createWidget('UIWidget', p)
+  icons:setId('apterisStatusIcons')
+  icons:setPhantom(true)
+  icons:setHeight(11)
+  icons:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+  icons:addAnchor(AnchorRight, 'parent', AnchorRight)
+  icons:addAnchor(AnchorTop, 'parent', AnchorTop)
+  icons:setMarginLeft(6)
+  icons:setMarginTop(52)
+  local layout = UIHorizontalLayout.create(icons)
+  layout:setSpacing(2)
+  icons:setLayout(layout)
+  p.icons = icons
+
+  p.onDragEnter = function(self, mousePos)
+    self.ref = { x = mousePos.x - self:getX(), y = mousePos.y - self:getY() }
+    return true
+  end
+  p.onDragMove = function(self, mousePos)
+    self:setPosition({ x = mousePos.x - self.ref.x, y = mousePos.y - self.ref.y })
+    clamp(self)
+    return true
+  end
+  p.onDragLeave = function()
+    save()
+    return true
+  end
+
+  local st = saved.status
+  if st and st.x then
+    p:setPosition({ x = rr.x + st.x, y = rr.y + st.y })
+  elseif saved.bar and saved.bar.x then
+    -- layout salvo antes do conteiner existir: fica logo abaixo das hotkeys
+    local bar = gi().getBottomActionPanel()
+    p:setPosition({ x = bar:getX() + math.floor((bar:getWidth() - STATUS_WIDTH) / 2), y = bar:getY() + bar:getHeight() + 6 })
+  else
+    p:setPosition({ x = rr.x + math.floor((rr.width - STATUS_WIDTH) / 2), y = rr.y + 8 })
+  end
+  clamp(p)
   updateHealth()
+  updateXp()
+  updateStates()
 end
 
 -- ---------------------------------------------------------------------------
@@ -407,11 +473,10 @@ function apply()
   local freeWidth = rr.width
   bar:setPosition({
     x = rr.x + (b.x or math.floor((freeWidth - bar:getWidth()) / 2)),
-    y = rr.y + (b.y or 40),
+    y = rr.y + (b.y or 82),
   })
   makeGrip(bar)
-  makeXp(bar)
-  makeHealth(bar)
+  makeStatus(rr, saved)
   if not resetButton then
     resetButton = modules.client_topmenu.addTopRightRegularButton('apterisResetLayout',
       tr('Reset layout (chat, hotkeys and windows)'), '/images/topbuttons/buttons', resetLayout)
@@ -451,9 +516,8 @@ function undo()
   if not applied then return end
   applied = false
   if grip then grip:destroy() grip = nil end
-  if xpBar then xpBar:destroy() xpBar = nil end
-  if hpBar then hpBar:destroy() hpBar = nil end
-  if mpBar then mpBar:destroy() mpBar = nil end
+  if statusPanel then statusPanel:destroy() statusPanel = nil end
+  xpBar, hpBar, mpBar = nil, nil, nil
   removeEvent(floatEvent)
   floatEvent = nil
   for _, panel in ipairs(sidePanels()) do panel:show() end
@@ -502,7 +566,7 @@ function init()
     end
   end
   connect(g_game, { onGameEnd = undo })
-  connect(LocalPlayer, { onLevelChange = updateXp, onHealthChange = updateHealth, onManaChange = updateHealth })
+  connect(LocalPlayer, { onLevelChange = updateXp, onHealthChange = updateHealth, onManaChange = updateHealth, onStatesChange = updateStates })
   connect(gi().getBottomPanel(), { onGeometryChange = saveLater })
   connect(g_window, { onResize = clampLater })
   connect(gi().getRootPanel(), { onGeometryChange = clampLater })
@@ -516,7 +580,7 @@ function terminate()
   undo()
   if origApply then gi().applyExtendedViewLayout = origApply end
   disconnect(g_game, { onGameEnd = undo })
-  disconnect(LocalPlayer, { onLevelChange = updateXp, onHealthChange = updateHealth, onManaChange = updateHealth })
+  disconnect(LocalPlayer, { onLevelChange = updateXp, onHealthChange = updateHealth, onManaChange = updateHealth, onStatesChange = updateStates })
   disconnect(gi().getBottomPanel(), { onGeometryChange = saveLater })
   disconnect(g_window, { onResize = clampLater })
   disconnect(gi().getRootPanel(), { onGeometryChange = clampLater })
