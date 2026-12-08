@@ -36,7 +36,7 @@ Panel
     image-source: /images/background/apteris/arrow-left
     anchors.left: parent.left
     margin-left: 18
-    !tooltip: tr('Fundo anterior')
+    !tooltip: tr('Previous background')
     @onClick: modules.client_loginthemes.previousTheme()
 
   LoginThemeArrow
@@ -44,5 +44,5 @@ Panel
     image-source: /images/background/apteris/arrow-right
     anchors.right: parent.right
     margin-right: 18
-    !tooltip: tr('Proximo fundo')
+    !tooltip: tr('Next background')
     @onClick: modules.client_loginthemes.nextTheme()
