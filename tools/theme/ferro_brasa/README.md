@@ -111,3 +111,14 @@ Modulo proprio, carregado pelo `interface.otmod` (patch do script). So age na vi
 - Botao no menu do topo "Reset layout": apaga o `ApterisLayout`, devolve as mini-janelas soltas para
   a coluna da direita e recoloca chat e barra nas posicoes padrao.
 - Ao sair da visao estendida (ou do jogo), tudo volta para o rodape classico.
+
+## Layout em tela cheia (etapa 3): sem colunas
+
+- As colunas laterais ficam escondidas. Layout padrao (primeiro login e "Reset layout"): minimapa em
+  cima a esquerda, inventario em cima a direita, bolsas a esquerda do inventario e as demais
+  mini-janelas empilhadas abaixo, na direita, no primeiro espaco livre.
+- Janela que o jogo abrir depois (bolsa, battle, etc.) e tirada da coluna escondida e solta no
+  primeiro espaco livre da direita (verificacao a cada 300 ms).
+- Vida e mana compactas (vermelho/azul, com numeros) embaixo da barra de XP. A barra larga do topo
+  (`StatsBar`) fica em `hide` enquanto o layout livre esta ativo; a escolha anterior do jogador fica
+  em `apteris_statsbar_prev` e volta no layout classico. O quadro de vida/mana do inventario some.
