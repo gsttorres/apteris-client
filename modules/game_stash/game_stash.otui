@@ -72,13 +72,13 @@ StashWindow < MainWindow
     anchors.bottom: parent.bottom
     padding: 3
     border-width-top: 1
-    border-color-top: #8a6a3f
+    border-color-top: #503e26
     border-width-left: 1
-    border-color-left: #8a6a3f
+    border-color-left: #503e26
     border-width-bottom: 1
-    border-color-bottom: #8a6a3f
+    border-color-bottom: #503e26
     border-width-right: 1
-    border-color-right: #8a6a3f
+    border-color-right: #503e26
     padding: 1 1 1 1
     margin-top: 10
     margin-bottom: 45
@@ -133,7 +133,7 @@ StashWindow < MainWindow
 StashItemBox < UICheckBox
   id: itemBox
   border-width: 1
-  border-color: #8a6a3f
+  border-color: #503e26
   color: #d9c9ad
   text-align: center
 
@@ -148,10 +148,10 @@ StashItemBox < UICheckBox
     margin: 1
 
   $checked:
-    border-color: #c9a063
+    border-color: #6f5838
 
   $hover !checked:
-    border-color: #c9a063
+    border-color: #6f5838
 
   $disabled:
     image-color: #ffffff88

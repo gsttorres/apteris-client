@@ -3,4 +3,4 @@ ImageView < UIImageView
   image-fixed-ratio: true
   draggable: true
   border-width: 2
-  border-color: #8a6a3f
+  border-color: #503e26

@@ -24,13 +24,13 @@ ButtonTibia14 < UIButton
 TreeCategory < UIWidget
   size: 115 22
   border-width-top: 1
-  border-color-top: #8a6a3f
+  border-color-top: #503e26
   border-width-left: 1
-  border-color-left: #8a6a3f
+  border-color-left: #503e26
   border-width-bottom: 1
-  border-color-bottom: #8a6a3f
+  border-color-bottom: #503e26
   border-width-right: 1
-  border-color-right: #8a6a3f
+  border-color-right: #503e26
   phantom: true
 
   UIWidget
@@ -99,25 +99,25 @@ TreeCategory < UIWidget
 TreeSubCategory < TreeCategory
   phantom: true
   border-width-top: 1
-  border-color-top: #8a6a3f
+  border-color-top: #503e26
   border-width-left: 1
-  border-color-left: #8a6a3f
+  border-color-left: #503e26
   border-width-bottom: 1
-  border-color-bottom: #8a6a3f
+  border-color-bottom: #503e26
   border-width-right: 1
-  border-color-right: #8a6a3f
+  border-color-right: #503e26
 
 
 
 SubCategoryContainer < UIWidget
   border-width-top: 1
-  border-color-top: #8a6a3f
+  border-color-top: #503e26
   border-width-left: 1
-  border-color-left: #8a6a3f
+  border-color-left: #503e26
   border-width-bottom: 1
-  border-color-bottom: #8a6a3f
+  border-color-bottom: #503e26
   border-width-right: 1
-  border-color-right: #8a6a3f
+  border-color-right: #503e26
   margin-top: -8
   phantom: true
   visible: false

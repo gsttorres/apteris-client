@@ -6,7 +6,7 @@ NPCOfferLabel < Label
 
 NPCItemBox < UICheckBox
   border-width: 1
-  border-color: #8a6a3f
+  border-color: #503e26
   color: #d9c9ad
   text-align: center
   text-offset: 0 20
@@ -21,10 +21,10 @@ NPCItemBox < UICheckBox
     margin-top: 5
 
   $checked on:
-    border-color: #c9a063
+    border-color: #6f5838
 
   $!checked:
-    border-color: #8a6a3f
+    border-color: #503e26
 
   $!on:
     image-color: #ffffff88

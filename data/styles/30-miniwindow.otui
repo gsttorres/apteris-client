@@ -60,7 +60,7 @@ MiniWindow < UIMiniWindow
     height: 1
     margin-left: 3
     margin-right: 3
-    background-color: #c9a063c0
+    background-color: #6f5838c0
     phantom: true
 
   UIWidget

@@ -97,7 +97,7 @@ MainWindowHigh
       anchors.left: parent.left
       margin-top: -5
       margin-left: 72
-      border-color: #8a6a3f77
+      border-color: #503e2677
       focusable: false
       clipping: false
       layout:
@@ -138,7 +138,7 @@ MainWindowHigh
       id: streakWarning
       text-align: center
       text-wrap: true
-      border-color: #8a6a3f77
+      border-color: #503e2677
       height: 45
       width: 420
       anchors.top: parent.top
@@ -409,7 +409,7 @@ MainWindowHigh
       id: premiumMessage
       text-align: center
       text-wrap: true
-      border-color: #8a6a3f77
+      border-color: #503e2677
       height: 38
       width: 350
       font: $var-cip-font-new

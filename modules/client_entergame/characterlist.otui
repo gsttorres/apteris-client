@@ -12,7 +12,7 @@ CharacterWidget < UIWidget
         if focused then
           self:setBackgroundColor("#4a3a26")
           self:setBorderWidth(1)
-          self:setBorderColor("#8a6a3f")
+          self:setBorderColor("#503e26")
         else
           self:setBackgroundColor(self.rowColor)
           self:setBorderWidth(0)
@@ -184,6 +184,7 @@ CharacterWidget < UIWidget
 
 MainWindow
   id: charactersWindow
+  image-source: /images/ui/apteris_window_login
   !text: tr('Character List')
   visible: false
   @onEnter: CharacterList.doLogin()
@@ -208,13 +209,13 @@ MainWindow
     id: characters
     background-color: #1d1712
     border-width-top: 1
-    border-color-top: #8a6a3f
+    border-color-top: #503e26
     border-width-left: 1
-    border-color-left: #8a6a3f
+    border-color-left: #503e26
     border-width-bottom: 1
-    border-color-bottom: #8a6a3f
+    border-color-bottom: #503e26
     border-width-right: 1
-    border-color-right: #8a6a3f
+    border-color-right: #503e26
     padding: 1 1 1 1
     anchors.top: parent.top
     anchors.left: parent.left
@@ -240,10 +241,10 @@ MainWindow
     anchors.top: characters.top
     height: 19
     border-width: 1
-    border-color-top: #8a6a3f
-    border-color-left: #8a6a3f
-    border-color-right: #8a6a3f
-    border-color-bottom: #8a6a3f
+    border-color-top: #503e26
+    border-color-left: #503e26
+    border-color-right: #503e26
+    border-color-bottom: #503e26
     background-color: #191410
     @onSetup: |
       if not(g_game.getFeature(GameEnterGameShowAppearance)) then
@@ -635,13 +636,13 @@ MainWindow
     margin-bottom: 6
     size: 165 22
     border-width-top: 1
-    border-color-top: #8a6a3f
+    border-color-top: #503e26
     border-width-left: 1
-    border-color-left: #8a6a3f
+    border-color-left: #503e26
     border-width-bottom: 1
-    border-color-bottom: #8a6a3f
+    border-color-bottom: #503e26
     border-width-right: 1
-    border-color-right: #8a6a3f
+    border-color-right: #503e26
     @onSetup: |
       if not(g_game.getFeature(GameEnterGameShowAppearance)) then
         self:setHeight(0)
@@ -670,13 +671,13 @@ MainWindow
     margin-left: 10
     size: 100 22
     border-width-top: 1
-    border-color-top: #8a6a3f
+    border-color-top: #503e26
     border-width-left: 1
-    border-color-left: #8a6a3f
+    border-color-left: #503e26
     border-width-bottom: 1
-    border-color-bottom: #8a6a3f
+    border-color-bottom: #503e26
     border-width-right: 1
-    border-color-right: #8a6a3f
+    border-color-right: #503e26
     padding: 1 1 1 1
     @onSetup: |
       if not(g_game.getFeature(GameEnterGameShowAppearance)) then

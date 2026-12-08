@@ -572,7 +572,7 @@ GoldLabel < FlatPanel
 
 PreyCreatureBox < UICheckBox
   border-width: 1
-  border-color: #c9a063
+  border-color: #6f5838
   padding: 3
   @onClick: modules.game_prey.onItemBoxChecked(self)
 
@@ -584,7 +584,7 @@ PreyCreatureBox < UICheckBox
     margin-top: 3
 
   $checked on:
-    border-color: #c9a063
+    border-color: #6f5838
 
   $!checked:
     border-color: alpha

@@ -28,15 +28,15 @@ ScrollItemButton < UIButton
 SlotImbuing < UIButton
   size: 66 66
   border-width: 1
-  border-color-top: #8a6a3f
-  border-color-left: #8a6a3f
-  border-color-bottom: #8a6a3f
-  border-color-right: #8a6a3f
+  border-color-top: #503e26
+  border-color-left: #503e26
+  border-color-bottom: #503e26
+  border-color-right: #503e26
   $checked:
-    border-color-top: #8a6a3f
-    border-color-left: #8a6a3f
-    border-color-bottom: #8a6a3f
-    border-color-right: #8a6a3f
+    border-color-top: #503e26
+    border-color-left: #503e26
+    border-color-bottom: #503e26
+    border-color-right: #503e26
   UIWidget
     id: resource
     size: 64 64

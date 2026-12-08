@@ -394,6 +394,7 @@ local function tryLogin(charInfo, tries)
                       charInfo.characterName, G.authenticatorToken, G.sessionKey)
 
     loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to game server...'))
+    loadBox:setImageSource('/images/ui/apteris_window_login')
     connect(loadBox, {
         onCancel = function()
             loadBox = nil

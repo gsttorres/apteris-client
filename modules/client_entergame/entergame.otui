@@ -1,4 +1,5 @@
 EnterGameWindow < MainWindow
+  image-source: /images/ui/apteris_window_login
   !text: tr('Enter Game')
   size: 236 316
 

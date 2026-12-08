@@ -451,10 +451,10 @@ MarketMainWindow < Panel
     vertical-scrollbar: categoryScroll
     background-color: #1d1712
     border-width: 1
-    border-color-top: #8a6a3f
-    border-color-left: #8a6a3f
-    border-color-bottom: #8a6a3f
-    border-color-right: #8a6a3f
+    border-color-top: #503e26
+    border-color-left: #503e26
+    border-color-bottom: #503e26
+    border-color-right: #503e26
     text-wrap: true
     @onSetup: |
       g_keyboard.bindKeyPress('Up', function() self:focusPreviousChild(KeyboardFocusReason) self:ensureChildVisible(self:getFocusedChild()) end, self)
@@ -572,10 +572,10 @@ MarketMainWindow < Panel
     vertical-scrollbar: itemListScroll
     background-color: #1d1712
     border-width: 1
-    border-color-top: #8a6a3f
-    border-color-left: #8a6a3f
-    border-color-bottom: #8a6a3f
-    border-color-right: #8a6a3f
+    border-color-top: #503e26
+    border-color-left: #503e26
+    border-color-bottom: #503e26
+    border-color-right: #503e26
     @onSetup: |
       g_keyboard.bindKeyPress('Up', function() focusPrevItemWidget(self) end, self)
       g_keyboard.bindKeyPress('Down', function() focusNextItemWidget(self) end, self)
@@ -675,10 +675,10 @@ MarketMainWindow < Panel
       vertical-scrollbar: detailsListScroll
       background-color: #1d1712
       border-width: 1
-      border-color-top: #8a6a3f
-      border-color-left: #8a6a3f
-      border-color-bottom: #8a6a3f
-      border-color-right: #8a6a3f
+      border-color-top: #503e26
+      border-color-left: #503e26
+      border-color-bottom: #503e26
+      border-color-right: #503e26
       text-wrap: true
 
     VerticalScrollBar
@@ -711,10 +711,10 @@ MarketMainWindow < Panel
       vertical-scrollbar: statisticsListScroll
       background-color: #1d1712
       border-width: 1
-      border-color-top: #8a6a3f
-      border-color-left: #8a6a3f
-      border-color-bottom: #8a6a3f
-      border-color-right: #8a6a3f
+      border-color-top: #503e26
+      border-color-left: #503e26
+      border-color-bottom: #503e26
+      border-color-right: #503e26
       text-wrap: true
 
     VerticalScrollBar
@@ -836,10 +836,10 @@ MarketMainWindow < Panel
       keep-scroll-range: true
       background-color: #1d1712
       border-width: 1
-      border-color-top: #8a6a3f
-      border-color-left: #8a6a3f
-      border-color-bottom: #8a6a3f
-      border-color-right: #8a6a3f
+      border-color-top: #503e26
+      border-color-left: #503e26
+      border-color-bottom: #503e26
+      border-color-right: #503e26
       @onSetup: |
         g_keyboard.bindKeyPress('Up', function() focusPrevSellLabel(self) end, self)
         g_keyboard.bindKeyPress('Down', function() focusNextSellLabel(self) end, self)
@@ -851,7 +851,7 @@ MarketMainWindow < Panel
       anchors.left: sellOffersList.left
       margin-left: 1
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
 
     UIWidget
       id: nameButton
@@ -866,7 +866,7 @@ MarketMainWindow < Panel
       margin-top: 1
       margin-left: 1
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -892,7 +892,7 @@ MarketMainWindow < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -918,7 +918,7 @@ MarketMainWindow < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -944,7 +944,7 @@ MarketMainWindow < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -971,7 +971,7 @@ MarketMainWindow < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -1088,10 +1088,10 @@ MarketMainWindow < Panel
       text-wrap: true
       background-color: #1d1712
       border-width: 1
-      border-color-top: #8a6a3f
-      border-color-left: #8a6a3f
-      border-color-bottom: #8a6a3f
-      border-color-right: #8a6a3f
+      border-color-top: #503e26
+      border-color-left: #503e26
+      border-color-bottom: #503e26
+      border-color-right: #503e26
       @onSetup: |
         g_keyboard.bindKeyPress('Up', function() focusPrevBuyLabel(self) end, self)
         g_keyboard.bindKeyPress('Down', function() focusNextBuyLabel(self) end, self)
@@ -1103,7 +1103,7 @@ MarketMainWindow < Panel
       anchors.left: buyOffersList.left
       margin-left: 1
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
 
     UIWidget
       id: nameButton
@@ -1118,7 +1118,7 @@ MarketMainWindow < Panel
       margin-top: 1
       margin-left: 1
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -1144,7 +1144,7 @@ MarketMainWindow < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -1170,7 +1170,7 @@ MarketMainWindow < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -1196,7 +1196,7 @@ MarketMainWindow < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -1223,7 +1223,7 @@ MarketMainWindow < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -1642,10 +1642,10 @@ MarketHistory < Panel
       keep-scroll-range: true
       background-color: #1d1712
       border-width: 1
-      border-color-top: #8a6a3f
-      border-color-left: #8a6a3f
-      border-color-bottom: #8a6a3f
-      border-color-right: #8a6a3f
+      border-color-top: #503e26
+      border-color-left: #503e26
+      border-color-bottom: #503e26
+      border-color-right: #503e26
 
     UIWidget
       id: sellHolder
@@ -1654,7 +1654,7 @@ MarketHistory < Panel
       anchors.left: sellOffersList.left
       margin-left: 1
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
 
     UIWidget
       id: itemButton
@@ -1669,7 +1669,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 1
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -1696,7 +1696,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -1723,7 +1723,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -1750,7 +1750,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -1778,7 +1778,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -1808,7 +1808,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 152
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       visible: false
@@ -1859,10 +1859,10 @@ MarketHistory < Panel
       keep-scroll-range: true
       background-color: #1d1712
       border-width: 1
-      border-color-top: #8a6a3f
-      border-color-left: #8a6a3f
-      border-color-bottom: #8a6a3f
-      border-color-right: #8a6a3f
+      border-color-top: #503e26
+      border-color-left: #503e26
+      border-color-bottom: #503e26
+      border-color-right: #503e26
 
     UIWidget
       size: 954 17
@@ -1870,7 +1870,7 @@ MarketHistory < Panel
       anchors.left: buyOffersList.left
       margin-left: 1
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
 
     UIWidget
       id: itemButton
@@ -1885,7 +1885,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 1
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -1912,7 +1912,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -1939,7 +1939,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -1966,7 +1966,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -1993,7 +1993,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       $pressed:
@@ -2023,7 +2023,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 152
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
       opacity: 1.0
       visible: false
@@ -2170,10 +2170,10 @@ MarketHistory < Panel
       keep-scroll-range: true
       background-color: #1d1712
       border-width: 1
-      border-color-top: #8a6a3f
-      border-color-left: #8a6a3f
-      border-color-bottom: #8a6a3f
-      border-color-right: #8a6a3f
+      border-color-top: #503e26
+      border-color-left: #503e26
+      border-color-bottom: #503e26
+      border-color-right: #503e26
 
     UIWidget
       id: sellHolder
@@ -2182,7 +2182,7 @@ MarketHistory < Panel
       anchors.left: sellOffersList.left
       margin-left: 1
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
 
     UIWidget
       id: itemButton
@@ -2197,7 +2197,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 1
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
 
     UIWidget
@@ -2220,7 +2220,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
 
     UIWidget
@@ -2243,7 +2243,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
 
     UIWidget
@@ -2266,7 +2266,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
 
     UIWidget
@@ -2289,7 +2289,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
 
     UIWidget
@@ -2312,7 +2312,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
 
     VerticalScrollBar
@@ -2349,10 +2349,10 @@ MarketHistory < Panel
       keep-scroll-range: true
       background-color: #1d1712
       border-width: 1
-      border-color-top: #8a6a3f
-      border-color-left: #8a6a3f
-      border-color-bottom: #8a6a3f
-      border-color-right: #8a6a3f
+      border-color-top: #503e26
+      border-color-left: #503e26
+      border-color-bottom: #503e26
+      border-color-right: #503e26
 
     UIWidget
       id: buyHolder
@@ -2361,7 +2361,7 @@ MarketHistory < Panel
       anchors.left: buyOffersList.left
       margin-left: 1
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
 
     UIWidget
       id: itemButton
@@ -2376,7 +2376,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 1
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
 
     UIWidget
@@ -2399,7 +2399,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
 
     UIWidget
@@ -2422,7 +2422,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
 
     UIWidget
@@ -2445,7 +2445,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
 
     UIWidget
@@ -2468,7 +2468,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
 
     UIWidget
@@ -2491,7 +2491,7 @@ MarketHistory < Panel
       margin-top: 1
       margin-left: 2
       border-width-bottom: 1
-      border-color-bottom: #8a6a3f
+      border-color-bottom: #503e26
       background-color: #191410
 
     VerticalScrollBar

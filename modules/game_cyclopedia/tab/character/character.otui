@@ -599,7 +599,7 @@ UIWidget
       anchors.right: parent.right
       height: 140
       border-width: 1
-      border-color: #8a6a3f77
+      border-color: #503e2677
       background-color: #a0805011
       layout:
         type: grid

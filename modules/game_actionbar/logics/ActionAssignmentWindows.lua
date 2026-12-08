@@ -47,41 +47,77 @@ function assignSpell(button, multiSlotIndex)
     local playerLevel = player:getLevel()
     local spells = modules.gamelib.SpellInfo['Default']
     local defaultIconsFolder = SpelllistSettings['Default'].iconFile
-    local showAllSpells = (playerVocation == 0)
-    for spellName, spellData in pairs(spells) do
-        if showAllSpells or table.contains(spellData.vocations, playerVocation) then
-            local widget = g_ui.createWidget('SpellPreview', spellList)
-            local spellId = spellData.clientId
-            local clip = Spells.getImageClip(spellId)
-            radio:addWidget(widget)
-            widget:setId(spellData.id)
-            widget:setText(spellName .. "\n" .. spellData.words)
-            widget.voc = spellData.vocations
-            widget.param = spellData.parameter
-            widget.source = defaultIconsFolder
-            widget.clip = clip
-            widget.image:setImageSource(widget.source)
-            widget.image:setImageClip(widget.clip)
-            if spellData.level then
-                widget.levelLabel:setVisible(true)
-                widget.levelLabel:setText(string.format("Level: %d", spellData.level))
-                widget.image.gray:setVisible(playerLevel < spellData.level)
-            end
-            local primaryGroup = Spells.getPrimaryGroup(spellData)
-            if primaryGroup ~= -1 then
-                local offSet = (primaryGroup == 2 and 20) or (primaryGroup == 3 and 40) or 0
-                widget.imageGroup:setImageClip(offSet .. " 0 20 20")
-                widget.imageGroup:setVisible(true)
-            end
+    local filterCheckbox = ActionBarController:findWidget("#onlyLearntSpells")
+
+    -- magia "aprendida": se o servidor mandou a lista de magias do personagem no login
+    -- (spellListData), vale ela. Se a lista veio vazia, vale o que da para saber no cliente:
+    -- magia da vocacao do personagem (sem vocacao, todas) e com nivel ja alcancado.
+    local function isLearnt(spellData)
+        if next(spellListData) ~= nil then
+            return spellListData[tostring(spellData.id)] ~= nil
+        end
+        if playerVocation ~= 0 and not table.contains(spellData.vocations, playerVocation) then
+            return false
+        end
+        return not spellData.level or playerLevel >= spellData.level
+    end
+
+    local function addSpellWidget(spellName, spellData)
+        local widget = g_ui.createWidget('SpellPreview', spellList)
+        local spellId = spellData.clientId
+        local clip = Spells.getImageClip(spellId)
+        radio:addWidget(widget)
+        widget:setId(spellData.id)
+        widget:setText(spellName .. "\n" .. spellData.words)
+        widget.voc = spellData.vocations
+        widget.param = spellData.parameter
+        widget.source = defaultIconsFolder
+        widget.clip = clip
+        widget.image:setImageSource(widget.source)
+        widget.image:setImageClip(widget.clip)
+        if spellData.level then
+            widget.levelLabel:setVisible(true)
+            widget.levelLabel:setText(string.format("Level: %d", spellData.level))
+            widget.image.gray:setVisible(playerLevel < spellData.level)
+        end
+        local primaryGroup = Spells.getPrimaryGroup(spellData)
+        if primaryGroup ~= -1 then
+            local offSet = (primaryGroup == 2 and 20) or (primaryGroup == 3 and 40) or 0
+            widget.imageGroup:setImageClip(offSet .. " 0 20 20")
+            widget.imageGroup:setVisible(true)
         end
     end
-    local widgets = spellList:getChildren()
-    table.sort(widgets, function(a, b)
-        return a:getText() < b:getText()
-    end)
-    for i, widget in ipairs(widgets) do
-        spellList:moveChildToIndex(widget, i)
+
+    -- preenche a lista: so as aprendidas com a caixa marcada, todas sem ela
+    local function fillSpells(onlyLearnt)
+        for _, child in pairs(spellList:getChildren()) do
+            radio:removeWidget(child)
+        end
+        spellList:destroyChildren()
+        for spellName, spellData in pairs(spells) do
+            if not onlyLearnt or isLearnt(spellData) then
+                addSpellWidget(spellName, spellData)
+            end
+        end
+        local list = spellList:getChildren()
+        table.sort(list, function(a, b)
+            return a:getText() < b:getText()
+        end)
+        for i, widget in ipairs(list) do
+            spellList:moveChildToIndex(widget, i)
+        end
+        local search = ActionBarController:findWidget("#searchText")
+        if search and search:getText() ~= '' then
+            ActionBarController:onSearchTextChange({ value = search:getText() })
+        end
+        return list
     end
+
+    if filterCheckbox then
+        filterCheckbox:setChecked(true)
+    end
+    fillSpells(true)
+    local widgets = spellList:getChildren()
     local preselectSpellData = nil
     local preselectCastParam = nil
     if multiSlotIndex and button.cache and button.cache.multiActions then
@@ -139,6 +175,23 @@ function assignSpell(button, multiSlotIndex)
     end
     if #widgets > 0 and not preselectSpellData then
         radio:selectWidget(widgets[1])
+    end
+    if filterCheckbox then
+        filterCheckbox.onCheckChange = function(_, checked)
+            local selected = radio:getSelectedWidget()
+            local selectedId = selected and selected:getId()
+            local list = fillSpells(checked)
+            for _, w in ipairs(list) do
+                if w:getId() == selectedId then
+                    radio:selectWidget(w)
+                    spellList:ensureChildVisible(w)
+                    return
+                end
+            end
+            if #list > 0 then
+                radio:selectWidget(list[1])
+            end
+        end
     end
     local function cancelFunc()
         ActionBarController:unloadHtml()

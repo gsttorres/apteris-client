@@ -644,6 +644,7 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
 
     -- Show connecting message immediately
     loadBox = displayCancelBox(tr('Connecting'), tr('Your character list is being loaded. Please wait.'))
+    loadBox:setImageSource('/images/ui/apteris_window_login')
     connect(loadBox, {
         onCancel = function(msgbox)
             loadBox = nil
@@ -711,6 +712,7 @@ function EnterGame.loginSuccess(requestId, jsonSession, jsonWorlds, jsonCharacte
         loadBox:destroy()
     end
     loadBox = displayCancelBox(tr('Connecting'), tr('Your character list is being loaded. Please wait.'))
+    loadBox:setImageSource('/images/ui/apteris_window_login')
 
     connect(loadBox, {
         onCancel = function(msgbox)
@@ -835,6 +837,7 @@ function EnterGame.doLogin()
         protocolLogin.onUpdateNeeded = onUpdateNeeded
 
         loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to login server...'))
+        loadBox:setImageSource('/images/ui/apteris_window_login')
 
         connect(loadBox, {
             onCancel = function(msgbox)

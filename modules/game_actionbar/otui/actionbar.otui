@@ -81,7 +81,7 @@ ActionButton < UIButton
     anchors.fill: parent
     font: verdana-11px-rounded
     color: white
-    border-color: #c9a063
+    border-color: #6f5838
   
   Panel
     id: activeSpell

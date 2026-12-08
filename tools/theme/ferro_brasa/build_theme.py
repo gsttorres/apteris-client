@@ -43,8 +43,9 @@ REPO = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd
 FUNDO = "#15110d"
 PAINEL = "#1e1813"
 INTERNA = "#100c09"
-BORDA = "#8a6a3f"
-FILETE = "#c9a063"
+# bronze e filete da paleta original; nas bordas vao com metade da opacidade sobre o fundo
+BORDA_BASE = "#8a6a3f"
+FILETE_BASE = "#c9a063"
 BRASA = "#e07a2e"
 TEXTO = "#efe3cf"
 TEXTO2 = "#b9a88d"
@@ -57,6 +58,17 @@ def hx(c: str) -> tuple[int, int, int]:
     return int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16)
 
 
+def mix(a: str, b: str, t: float) -> str:
+    """Cor a com opacidade t sobre a cor b."""
+    ca, cb = hx(a), hx(b)
+    return "#%02x%02x%02x" % tuple(round(x * t + y * (1 - t)) for x, y in zip(ca, cb))
+
+
+# bordas douradas com metade da opacidade (pedido do Gu): mais escuras e discretas
+BORDA = mix(BORDA_BASE, FUNDO, 0.5)
+FILETE = mix(FILETE_BASE, FUNDO, 0.5)
+
+
 # luminancia original (0-255) -> cor do tema. Os cinzas do OTClient ficam assim:
 # ~30-50 sombras/area interna, ~60-80 corpo das janelas, ~110-125 chanfro claro.
 RAMP = [
@@ -67,9 +79,9 @@ RAMP = [
     (74, PAINEL),
     (86, "#2a2119"),
     (98, "#5a4529"),
-    (110, BORDA),
+    (110, BORDA_BASE),
     (126, "#a2804c"),
-    (150, FILETE),
+    (150, FILETE_BASE),
     (200, "#e3cfa9"),
     (230, TEXTO),
     (255, "#fff8ec"),
@@ -297,6 +309,31 @@ def build_images() -> None:
     print("  janelas, mini-janelas e botoes redesenhados")
     build_borders()
     build_login_assets()
+    build_side_and_login_windows()
+
+
+def build_side_and_login_windows() -> None:
+    # paineis laterais sem moldura propria: as mini-janelas ja trazem a delas, e dois paineis
+    # encostados nao fazem linha dupla. Opaco, para o cliente nao deixar lixo de imagem.
+    save(Image.new("RGBA", (16, 16), hx(PAINEL) + (255,)), "data/images/ui/apteris_side_panel.png")
+
+    # janela da tela de login: a mesma moldura da janela comum, com o miolo translucido
+    # (barra de titulo ~80%, corpo ~60%), para o fundo e o efeito aparecerem por tras
+    img = Image.open(REPO / "data/images/ui/window.png").convert("RGBA")
+    row = title_row(orig_image("data/images/ui/window.png"))
+    px = img.load()
+    w, h = img.size
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            r, g, b, a = px[x, y]
+            if not a:
+                continue
+            if y in (row, row + 1) or x == 1 or x == w - 2 or y == 1 or y == h - 2:
+                continue  # filete e contorno interno continuam firmes
+            k = 0.8 if y < row else 0.6
+            px[x, y] = (r, g, b, round(a * k))
+    save(img, "data/images/ui/apteris_window_login.png")
+    print("  painel lateral sem moldura, janela translucida do login")
 
 
 # ---------------------------------------------------------------- 2b. bordas completas
@@ -885,9 +922,43 @@ EXTRA_PATCHES: list[tuple[str, str, str]] = [
     ("modules/client_bottommenu/bottommenu.lua",
      "function show()\n    bottomMenu:show()\n    bottomMenu:raise()\n    bottomMenu:focus()\nend",
      "function show()\n    -- Apteris: painel de baixo fica escondido na tela de login\n    bottomMenu:hide()\nend"),
+    # paineis laterais sem moldura (sem linha dupla com as mini-janelas e entre colunas)
+    ("modules/game_interface/gameinterface.otui",
+     "GameSidePanel < UIMiniWindowContainer\n  image-source: /images/ui/2pixel_up_frame_borderimage\n  image-border: 4\n",
+     "GameSidePanel < UIMiniWindowContainer\n  image-source: /images/ui/apteris_side_panel\n  image-border: 0\n"),
+    # tela de login translucida: janela de login, lista de personagens e caixas "Connecting"
+    ("modules/client_entergame/entergame.otui",
+     "EnterGameWindow < MainWindow\n",
+     "EnterGameWindow < MainWindow\n  image-source: /images/ui/apteris_window_login\n"),
+    ("modules/client_entergame/characterlist.otui",
+     "MainWindow\n  id: charactersWindow\n",
+     "MainWindow\n  id: charactersWindow\n  image-source: /images/ui/apteris_window_login\n"),
+    ("modules/client_entergame/entergame.lua",
+     "ALL:    loadBox = displayCancelBox(tr('Connecting'), tr('Your character list is being loaded. Please wait.'))\n",
+     "    loadBox = displayCancelBox(tr('Connecting'), tr('Your character list is being loaded. Please wait.'))\n"
+     "    loadBox:setImageSource('/images/ui/apteris_window_login')\n"),
+    ("modules/client_entergame/entergame.lua",
+     "        loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to login server...'))\n",
+     "        loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to login server...'))\n"
+     "        loadBox:setImageSource('/images/ui/apteris_window_login')\n"),
+    ("modules/client_entergame/characterlist.lua",
+     "    loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to game server...'))\n",
+     "    loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to game server...'))\n"
+     "    loadBox:setImageSource('/images/ui/apteris_window_login')\n"),
     # modulo novo com os fundos de login selecionaveis e o logo
     ("modules/client/client.otmod", "    - client_background\n", "    - client_background\n    - client_loginthemes\n"),
 ]
+
+
+def apply_patches(rel: str, t: str, items: list[tuple[str, str]]) -> str:
+    # texto antigo comecando com "ALL:" troca todas as ocorrencias; senao so a primeira
+    for old, new in items:
+        every = old.startswith("ALL:")
+        old = old[4:] if every else old
+        if old not in t:
+            sys.exit(f"ERRO: ajuste nao encontrado em {rel}:\n{old[:80]}...")
+        t = t.replace(old, new) if every else t.replace(old, new, 1)
+    return t
 
 
 def build_otui() -> None:
@@ -901,10 +972,7 @@ def build_otui() -> None:
         raw = git_bytes(rel).decode("utf-8", errors="surrogateescape")
         crlf = "\r\n" in raw
         t = raw.replace("\r\n", "\n")
-        for old, new in patches.pop(rel, []):
-            if old not in t:
-                sys.exit(f"ERRO: ajuste nao encontrado em {rel}:\n{old[:80]}...")
-            t = t.replace(old, new, 1)
+        t = apply_patches(rel, t, patches.pop(rel, []))
         t = recolor_otui(t)
         if crlf:
             t = t.replace("\n", "\r\n")
@@ -916,10 +984,7 @@ def build_otui() -> None:
         raw = git_bytes(rel).decode("utf-8", errors="surrogateescape")
         crlf = "\r\n" in raw
         t = raw.replace("\r\n", "\n")
-        for old, new in patches.pop(rel):
-            if old not in t:
-                sys.exit(f"ERRO: ajuste nao encontrado em {rel}:\n{old[:80]}...")
-            t = t.replace(old, new, 1)
+        t = apply_patches(rel, t, patches.pop(rel))
         texts[rel] = t.replace("\n", "\r\n") if crlf else t
     if patches:
         sys.exit(f"ERRO: arquivos dos ajustes nao encontrados: {list(patches)}")
@@ -943,6 +1008,8 @@ def restore() -> None:
         for ext in (".png", ".otfont"):
             (REPO / "data/fonts/otfont" / f"{n}{ext}").unlink(missing_ok=True)
     (REPO / "data/images/ui/buttons-brasa.png").unlink(missing_ok=True)
+    for n in ("apteris_side_panel", "apteris_window_login"):
+        (REPO / f"data/images/ui/{n}.png").unlink(missing_ok=True)
     print("arquivos restaurados para", BASE_REF)
 
 

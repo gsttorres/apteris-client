@@ -277,7 +277,7 @@ MainWindow
     padding: 1
     padding-top: 20
     border-width: 1
-    border-color: #8a6a3f
+    border-color: #503e26
     layout:
       type: verticalBox
 
