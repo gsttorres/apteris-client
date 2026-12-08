@@ -81,7 +81,7 @@ SideActionButton < UIButton
     anchors.fill: parent
     font: verdana-11px-rounded
     color: white
-    border-color: #54422b
+    border-color: #c9a063
   Panel
     id: activeSpell
     anchors.fill: parent

@@ -636,10 +636,10 @@ Panel
           margin-right: 1
           height: 16
           background-color: #191410
-          border-color-top: #0e0a08
-          border-color-left: #0e0a08
-          border-color-right: #3a2e21
-          border-color-bottom: #0e0a08
+          border-color-top: #8a6a3f
+          border-color-left: #8a6a3f
+          border-color-right: #8a6a3f
+          border-color-bottom: #8a6a3f
           border-width: 1
           UIWidget
             size: 157 14

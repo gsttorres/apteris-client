@@ -1,0 +1,161 @@
+-- Fundos selecionaveis da tela de login do Apteris + logo.
+--
+-- Cada fundo tem um id fixo. Os marcados com unlocked = true ja vem liberados; os outros
+-- so aparecem depois de liberados com unlock(id) (por exemplo, quando o servidor avisar
+-- que o jogador conquistou o fundo). Fundos liberados e o escolhido ficam salvos nas
+-- configuracoes do cliente (g_settings), entao valem de novo na proxima vez.
+
+local SETTING_SELECTED = 'apteris-login-theme'
+local SETTING_UNLOCKED = 'apteris-login-themes-unlocked'
+
+local THEMES = {
+    { id = 'vigilia-na-neve', image = '/images/background/apteris/logintheme1', unlocked = true },
+    { id = 'covil-do-dragao', image = '/images/background/apteris/logintheme2', unlocked = true },
+    { id = 'guardiao-das-ruinas', image = '/images/background/apteris/logintheme3', unlocked = true },
+}
+
+local overlay
+local currentId
+
+local function findTheme(id)
+    for i, theme in ipairs(THEMES) do
+        if theme.id == id then
+            return theme, i
+        end
+    end
+end
+
+local function savedUnlocks()
+    local set = {}
+    for id in string.gmatch(g_settings.getString(SETTING_UNLOCKED) or '', '[^,]+') do
+        set[id] = true
+    end
+    return set
+end
+
+-- lista dos fundos que o jogador pode escolher, na ordem de THEMES
+function getAvailable()
+    local extra = savedUnlocks()
+    local list = {}
+    for _, theme in ipairs(THEMES) do
+        if theme.unlocked or extra[theme.id] then
+            table.insert(list, theme)
+        end
+    end
+    return list
+end
+
+local function apply(theme)
+    local background = modules.client_background.getBackground()
+    if not background or not theme then
+        return
+    end
+    currentId = theme.id
+    background:setImageSource(theme.image)
+    g_settings.set(SETTING_SELECTED, theme.id)
+    g_settings.save()
+    if overlay then
+        local many = #getAvailable() > 1
+        overlay:getChildById('prevTheme'):setVisible(many)
+        overlay:getChildById('nextTheme'):setVisible(many)
+    end
+end
+
+local function step(delta)
+    local list = getAvailable()
+    if #list == 0 then
+        return
+    end
+    local index = 1
+    for i, theme in ipairs(list) do
+        if theme.id == currentId then
+            index = i
+            break
+        end
+    end
+    index = ((index - 1 + delta) % #list) + 1
+    apply(list[index])
+end
+
+function nextTheme()
+    step(1)
+end
+
+function previousTheme()
+    step(-1)
+end
+
+function selectTheme(id)
+    local theme = findTheme(id)
+    if theme then
+        apply(theme)
+    end
+end
+
+-- cadastra um fundo novo (comeca bloqueado se unlocked nao for true)
+function register(theme)
+    if theme and theme.id and theme.image and not findTheme(theme.id) then
+        table.insert(THEMES, theme)
+    end
+end
+
+-- libera um fundo e guarda nas configuracoes; retorna true se era novo
+function unlock(id)
+    if not findTheme(id) then
+        return false
+    end
+    local extra = savedUnlocks()
+    if extra[id] then
+        return false
+    end
+    extra[id] = true
+    local ids = {}
+    for k in pairs(extra) do
+        table.insert(ids, k)
+    end
+    table.sort(ids)
+    g_settings.set(SETTING_UNLOCKED, table.concat(ids, ','))
+    g_settings.save()
+    if overlay then
+        apply(findTheme(currentId) or getAvailable()[1])
+    end
+    return true
+end
+
+function isUnlocked(id)
+    local theme = findTheme(id)
+    return theme ~= nil and (theme.unlocked or savedUnlocks()[id] == true)
+end
+
+local function resizeLogo()
+    if not overlay then
+        return
+    end
+    local logo = overlay:getChildById('logo')
+    local width = math.max(280, math.min(620, math.floor(overlay:getWidth() * 0.42)))
+    logo:setSize({ width = width, height = math.floor(width / 4) })
+end
+
+function init()
+    local background = modules.client_background.getBackground()
+    if not background then
+        return
+    end
+    overlay = g_ui.loadUI('loginthemes', background)
+    overlay.onGeometryChange = resizeLogo
+    resizeLogo()
+
+    local saved = g_settings.getString(SETTING_SELECTED)
+    local theme = findTheme(saved)
+    if not theme or not isUnlocked(theme.id) then
+        theme = getAvailable()[1]
+    end
+    apply(theme)
+end
+
+function terminate()
+    if overlay then
+        overlay:destroy()
+        overlay = nil
+    end
+end

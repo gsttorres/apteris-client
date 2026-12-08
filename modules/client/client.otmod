@@ -15,6 +15,7 @@ Module
     - client_topmenu
     - client_bottommenu
     - client_background
+    - client_loginthemes
     - client_options
     - client_entergame
     - client_terminal

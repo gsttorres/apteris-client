@@ -1,0 +1,9 @@
+Module
+  name: client_loginthemes
+  description: Fundos selecionaveis e logo da tela de login do Apteris
+  author: Apteris
+  sandboxed: true
+  scripts: [ loginthemes ]
+  dependencies: [ client_background ]
+  @onLoad: init()
+  @onUnload: terminate()

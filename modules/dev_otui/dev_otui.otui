@@ -136,10 +136,10 @@ OtuiLuaReferencesWindow < Window
     border-width-left: 1
     border-width-bottom: 1
     border-width-right: 1
-    border-color-top: #100c09
-    border-color-left: #100c09
-    border-color-bottom: #34291e
-    border-color-right: #34291e
+    border-color-top: #8a6a3f
+    border-color-left: #8a6a3f
+    border-color-bottom: #8a6a3f
+    border-color-right: #8a6a3f
     focusable: false
     vertical-scrollbar: referencesScroll
 
@@ -232,10 +232,10 @@ OtuiGlobalInspectorPanel < UIWidget
     border-width-left: 1
     border-width-bottom: 1
     border-width-right: 1
-    border-color-top: #100c09
-    border-color-left: #100c09
-    border-color-bottom: #34291e
-    border-color-right: #34291e
+    border-color-top: #8a6a3f
+    border-color-left: #8a6a3f
+    border-color-bottom: #8a6a3f
+    border-color-right: #8a6a3f
     phantom: true
 
     UILabel
@@ -287,10 +287,10 @@ OtuiGlobalInspectorPanel < UIWidget
     border-width-left: 1
     border-width-bottom: 1
     border-width-right: 1
-    border-color-top: #100c09
-    border-color-left: #100c09
-    border-color-bottom: #34291e
-    border-color-right: #34291e
+    border-color-top: #8a6a3f
+    border-color-left: #8a6a3f
+    border-color-bottom: #8a6a3f
+    border-color-right: #8a6a3f
     background-color: #1d1712
     focusable: false
     phantom: false

@@ -603,13 +603,13 @@ ProgressBackground < UIWidget
 
 BorderBox < UIWidget
   border-width-top: 1
-  border-color-top: black
+  border-color-top: #8a6a3f
   border-width-left: 1
-  border-color-left: black
+  border-color-left: #8a6a3f
   border-width-bottom: 1
-  border-color-bottom: #3a2e21
+  border-color-bottom: #8a6a3f
   border-width-right: 1
-  border-color-right: #3a2e21
+  border-color-right: #8a6a3f
 SubPanel < UIWidget
   image-source: /images/ui/outfits/minipanel
   image-border: 3
@@ -1354,13 +1354,13 @@ StoreFlatPanel < UIWidget
   image-border: 3
 Box < UIWidget
   border-width-top: 1
-  border-color-top: black
+  border-color-top: #8a6a3f
   border-width-left: 1
-  border-color-left: black
+  border-color-left: #8a6a3f
   border-width-bottom: 1
-  border-color-bottom: gray
+  border-color-bottom: #8a6a3f
   border-width-right: 1
-  border-color-right: gray
+  border-color-right: #8a6a3f
   image-smooth: true
   image-fixed-ratio: false
 RowStore2 < UIWidget

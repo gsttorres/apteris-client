@@ -150,7 +150,7 @@ Window
     id: list
     focusable: false
     border-width: 1
-    border-color: #00000077
+    border-color: #8a6a3f77
     background-color: #a0805011
     anchors.top: fallbackPanel.bottom
     anchors.bottom: parent.bottom
@@ -307,7 +307,7 @@ Window
     padding-bottom: 3
     vertical-scrollbar: ignoreScrollbar
     border-width: 1
-    border-color: #00000077
+    border-color: #8a6a3f77
     background-color: #1e1813
     layout:
       type: grid

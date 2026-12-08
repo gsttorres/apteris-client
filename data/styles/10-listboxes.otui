@@ -1,7 +1,7 @@
 TextList < UIScrollArea
   layout: verticalBox
   border-width: 1
-  border-color: #4a3a26
+  border-color: #8a6a3f
   background-color: #0b0806
   padding: 1
   auto-focus: none
@@ -9,11 +9,11 @@ TextList < UIScrollArea
 HorizontalList < UIScrollArea
   layout: horizontalBox
   border-width: 1
-  border-color: #4a3a26
+  border-color: #8a6a3f
   background-color: #0b0806
 
 VerticalList < UIScrollArea
   layout: verticalBox
   border-width: 1
-  border-color: #130f0c
+  border-color: #8a6a3f
   background-color: #30261c

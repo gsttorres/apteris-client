@@ -4,7 +4,7 @@ TextListQuestLog < Panel
   text-offset: 24 5
   text-align: topLeft
   border-width: 1
-  border-color: #00000077
+  border-color: #8a6a3f77
   height: 425
   image-border: 4
   image-border-top: 23
@@ -35,7 +35,7 @@ MultiLineQuestLog < Panel
   text-offset: 24 5
   text-align: topLeft
   border-width: 1
-  border-color: #00000077
+  border-color: #8a6a3f77
   height: 425
   image-border: 4
   image-border-top: 23

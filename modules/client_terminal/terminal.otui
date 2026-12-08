@@ -81,7 +81,7 @@ UIWindow
   UITextEdit
     id: commandTextEdit
     background: #aaaaaa11
-    border-color: #5c482e88
+    border-color: #c9a06388
     &baseHeight: 12
     anchors.bottom: parent.bottom
     anchors.left: commandSymbolLabel.right

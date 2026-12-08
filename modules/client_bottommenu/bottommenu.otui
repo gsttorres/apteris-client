@@ -48,6 +48,7 @@ Panel
     color: #d9c9adff
     margin-bottom: 110
     text: OTClient Redemption
+    visible: false
     ttf-font: martel
     ttf-font-size: 90
     stroke: 2 black

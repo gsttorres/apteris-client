@@ -40,6 +40,24 @@ rodar várias vezes dá o mesmo resultado. Precisa de Python 3.10+ e Pillow.
 - Estilo novo `ButtonBrasa` (botão principal), usado no "Entrar" do login e no
   "Ok" da lista de personagens.
 
+- Bordas: decisão "borda, não sombra". Molduras com chanfro (`FRAMES` no script),
+  linhas de campo e contornos `border-color*` dos `.otui` viram bronze `#8a6a3f`.
+- Barras de vida/mana do painel direito: trilho escuro com borda de bronze.
+- Barra de atalhos: fundo transparente, mostra o mesmo fundo do painel.
+
+## Tela de login
+
+- Módulo novo `modules/client_loginthemes`: logo do Apteris no topo e setas nas
+  laterais para trocar o fundo. A escolha fica salva (`apteris-login-theme` nas
+  configurações do cliente).
+- Fundos em `data/images/background/apteris/logintheme1..3.png`. Para cadastrar mais,
+  acrescente na lista `THEMES` de `loginthemes.lua` com `unlocked = false`; o jogo
+  libera com `modules.client_loginthemes.unlock('<id>')` (fica salvo em
+  `apteris-login-themes-unlocked`). Falta só o servidor mandar esse aviso.
+- Logo: gerado de `source/logoapteris.png` (fundo preto vira transparente).
+- Neblina: efeito de partícula `apteris-fog` (`data/particles/apteris_fog.otps`),
+  no lugar das bolinhas azuis/laranja.
+
 ## Testar no cliente
 
 `deploy.ps1` copia os arquivos alterados para `D:\Games\Apteris\otclient` e guarda
@@ -49,6 +67,6 @@ os que estavam lá em `_backup_tema_<data>\` (para voltar, copie essa pasta por 
 acrescente ao `otclientrc.lua`:
 
 ```lua
-THEME_PREVIEW_MODE = 'widgets' -- ou 'game' (interface do jogo vazia) ou 'chars' (lista de personagens fictícia)
+THEME_PREVIEW_MODE = 'widgets' -- ou 'game', 'chars' (lista fictícia) ou 'nexttheme' (próximo fundo)
 pcall(dofile, 'theme_preview.lua')
 ```

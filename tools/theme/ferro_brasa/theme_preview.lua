@@ -125,6 +125,19 @@ scheduleEvent(function()
         return
     end
 
+    if mode == 'nexttheme' then
+        -- mesmo efeito de clicar na seta da direita N vezes (THEME_PREVIEW_STEPS)
+        for _ = 1, (THEME_PREVIEW_STEPS or 1) do
+            try(function() modules.client_loginthemes.nextTheme() end)
+        end
+        return
+    end
+
+    if mode == 'selecttheme' then
+        try(function() modules.client_loginthemes.selectTheme(THEME_PREVIEW_ID) end)
+        return
+    end
+
     if mode == 'chars' then
         -- lista de personagens com dados ficticios (nao conecta em nada)
         try(function()

@@ -1,0 +1,48 @@
+LoginThemeArrow < UIButton
+  size: 40 72
+  image-clip: 0 0 40 72
+  anchors.verticalCenter: parent.verticalCenter
+  margin-top: 30
+  opacity: 0.85
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover !disabled:
+    image-clip: 0 72 40 72
+    opacity: 1
+
+  $pressed:
+    image-clip: 0 144 40 72
+
+Panel
+  id: loginThemesOverlay
+  anchors.fill: parent
+  phantom: true
+  focusable: false
+
+  UIWidget
+    id: logo
+    image-source: /images/background/apteris/logo
+    image-fixed-ratio: true
+    image-smooth: true
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 40
+    size: 540 135
+    phantom: true
+
+  LoginThemeArrow
+    id: prevTheme
+    image-source: /images/background/apteris/arrow-left
+    anchors.left: parent.left
+    margin-left: 18
+    !tooltip: tr('Fundo anterior')
+    @onClick: modules.client_loginthemes.previousTheme()
+
+  LoginThemeArrow
+    id: nextTheme
+    image-source: /images/background/apteris/arrow-right
+    anchors.right: parent.right
+    margin-right: 18
+    !tooltip: tr('Proximo fundo')
+    @onClick: modules.client_loginthemes.nextTheme()

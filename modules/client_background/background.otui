@@ -1,7 +1,7 @@
 Panel
   id: background
   image-source: /images/background
-  image-smooth: false
+  image-smooth: true
   image-fixed-ratio: true
   anchors.top: parent.top
   anchors.left: parent.left
@@ -24,6 +24,6 @@ Panel
 
   UIParticles
     id: particles
-    effect: background-effect
+    effect: apteris-fog
     anchors.fill: parent
     phantom: true

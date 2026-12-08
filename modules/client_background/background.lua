@@ -93,14 +93,15 @@ function startBackgroundEffectLoop()
         end
 
         if toggleState then
-            particlesWidget:setEffect('background-effect')
+            particlesWidget:setEffect('apteris-fog')
         else
-            particlesWidget:setEffect('background2-effect')
+            particlesWidget:setEffect('apteris-fog')
         end
         toggleState = not toggleState
 
         -- repeat every 5 seconds (adjust the time you want)
-        bgEffectEvent = scheduleEvent(switchEffect, timeLoopBackgroundEffect)
+        -- Apteris: a neblina roda continua; trocar o efeito reiniciaria as nuvens
+        -- bgEffectEvent = scheduleEvent(switchEffect, timeLoopBackgroundEffect)
     end
 
     -- start the first effect change

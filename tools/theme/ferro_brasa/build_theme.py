@@ -30,7 +30,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 # Commit com a arte original (cinza) do cliente. Nao trocar por nome de branch:
 # depois do merge a branch ja teria o tema aplicado.
@@ -292,10 +292,225 @@ def build_images() -> None:
     save(stack(["idle", "hover", "pressed"], 22, 23), "data/images/ui/button_rounded.png")
     save(stack(["idle", "hover", "on"], 22, 23), "data/images/ui/tabbutton_rounded.png")
     te = Image.new("RGBA", (32, 32), hx(INTERNA) + (255,))
-    ImageDraw.Draw(te).rectangle((0, 0, 31, 31), outline=hx("#5a4529") + (255,))
-    ImageDraw.Draw(te).line([(1, 31), (30, 31)], fill=hx(BORDA) + (255,))
+    ImageDraw.Draw(te).rectangle((0, 0, 31, 31), outline=hx(BORDA) + (255,))
     save(te, "data/images/ui/textedit.png")
     print("  janelas, mini-janelas e botoes redesenhados")
+    build_borders()
+    build_login_assets()
+
+
+# ---------------------------------------------------------------- 2b. bordas completas
+# Decisao: borda, nao sombra. Molduras com chanfro (claro de um lado, escuro do outro)
+# viram 1 px de bronze em volta + o resto da espessura no tom do miolo.
+# (arquivo, espessura do chanfro original, altura de cada estado numa folha de estados ou None)
+FRAMES = [
+    ("1pixel-down-frame", 1, None), ("1pixel_down_frame", 1, None),
+    ("2pixel-up-frame-borderimage", 2, None), ("2pixel_up_frame_borderimage", 2, None),
+    ("2pixel_up_frame_borderimage_dark", 2, None), ("2pixel_up_frame_borderimage_dark_reversed", 2, None),
+    ("t2pixel-up-frame-borderimage", 2, None), ("t2pixel-up-frame-borderimage_2", 2, None),
+    ("3pixel-frame-borderimage", 3, None), ("3pixel_frame_borderimage", 3, None),
+    ("widget-borderimage", 3, None), ("widget_border", 2, None),
+    ("panel_flat", 1, None), ("panel_lightflat", 1, None), ("menubox", 1, None),
+    ("panel_side", 1, None), ("panel_top", 2, None),
+    ("combobox_square", 1, 20), ("combobox_new", 1, 20), ("combobox_rounded", 1, 23),
+]
+# linhas soltas usadas para montar molduras de campos (TextQtEdit): todas em bronze
+LINES = ["vertical_line_dark", "vertical_line_bright", "horizontal_line_dark", "horizontal_line_bright"]
+
+
+def flat_frame(img: Image.Image, k: int, box) -> None:
+    px = img.load()
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+    fill = px[cx, cy]
+    for r in range(k):
+        col = hx(BORDA) if r == 0 else fill[:3]
+        for x in range(x0 + r, x1 - r + 1):
+            for y in (y0 + r, y1 - r):
+                if px[x, y][3]:
+                    px[x, y] = (*col, 255)
+        for y in range(y0 + r, y1 - r + 1):
+            for x in (x0 + r, x1 - r):
+                if px[x, y][3]:
+                    px[x, y] = (*col, 255)
+
+
+def build_borders() -> None:
+    for name, k, cell in FRAMES:
+        rel = f"data/images/ui/{name}.png"
+        img = Image.open(REPO / rel).convert("RGBA")
+        w, h = img.size
+        boxes = [(0, y, w - 1, y + cell - 1) for y in range(0, h - cell + 1, cell)] if cell else [(0, 0, w - 1, h - 1)]
+        for box in boxes:
+            flat_frame(img, k, box)
+        save(img, rel)
+    for name in LINES:
+        rel = f"data/images/ui/{name}.png"
+        img = Image.open(REPO / rel).convert("RGBA")
+        img.paste(Image.new("RGBA", img.size, hx(BORDA) + (255,)), (0, 0), img)
+        save(img, rel)
+
+    # trilho das barras de vida e mana: miolo escuro + borda de bronze (sem a caixa azulada)
+    tr = Image.new("RGBA", (94, 11), (0, 0, 0, 0))
+    d = ImageDraw.Draw(tr)
+    d.rectangle((0, 0, 93, 10), fill=hx(INTERNA) + (255,), outline=hx(BORDA) + (255,))
+    p = tr.load()
+    for c in ((0, 0), (93, 0), (0, 10), (93, 10)):
+        p[c] = (0, 0, 0, 0)
+    save(tr, "data/images/healthmana/hitpoints_manapoints_bar_border.png")
+
+    # fundo da barra de atalhos: transparente, para mostrar o mesmo fundo do painel
+    for name in ["actionbar_background-light", "actionbar_background"]:
+        rel = f"data/images/ui/actionbar/{name}.png"
+        w, h = Image.open(REPO / rel).size
+        save(Image.new("RGBA", (w, h), (0, 0, 0, 0)), rel)
+    print(f"  bordas completas: {len(FRAMES)} molduras, {len(LINES)} linhas, barras de vida/mana, barra de atalhos")
+
+
+# ---------------------------------------------------------------- 2c. tela de login
+LOGIN_SRC = HERE / "source"
+LOGIN_OUT = "data/images/background/apteris"
+
+
+def build_login_assets() -> None:
+    # logo: arte em fundo preto -> preto vira transparencia, recorta e reduz
+    logo = Image.open(LOGIN_SRC / "logoapteris.png").convert("RGB")
+    r, g, b = logo.split()
+    brightest = ImageChops.lighter(ImageChops.lighter(r, g), b)
+    alpha = Image.eval(brightest, lambda v: 0 if v < 12 else min(255, (v - 12) * 5))
+    logo = logo.convert("RGBA")
+    logo.putalpha(alpha)
+    logo = logo.crop(alpha.getbbox())
+    logo.thumbnail((900, 900), Image.LANCZOS)
+    save(logo, f"{LOGIN_OUT}/logo.png")
+
+    # setas laterais (3 estados empilhados: normal, passando o mouse, clicando)
+    w, h = 40, 72
+    sheet = Image.new("RGBA", (w, h * 3), (0, 0, 0, 0))
+    for i, (fill, line) in enumerate([("#15110dc0", BORDA), ("#1e1813e0", FILETE), ("#100c09f0", BRASA)]):
+        cell = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(cell)
+        fc = hx(fill[:7]) + (int(fill[7:], 16),)
+        d.rounded_rectangle((0, 0, w - 1, h - 1), radius=4, fill=fc, outline=hx(line) + (255,))
+        pts = [(26, 18), (13, 36), (26, 54)]
+        d.line(pts, fill=hx(line) + (255,), width=4, joint="curve")
+        sheet.paste(cell, (0, i * h))
+    save(sheet, f"{LOGIN_OUT}/arrow-left.png")
+    save(sheet.transpose(Image.FLIP_LEFT_RIGHT), f"{LOGIN_OUT}/arrow-right.png")
+
+    # textura da neblina: nuvem macia, branca (a cor vem do efeito de particula)
+    import random
+    rnd = random.Random(7)
+    fw, fh = 256, 128
+    fog = Image.new("L", (fw, fh), 0)
+    d = ImageDraw.Draw(fog)
+    for _ in range(60):
+        cx, cy = rnd.gauss(fw / 2, fw / 6), rnd.gauss(fh / 2, fh / 7)
+        rx, ry = rnd.uniform(18, 48), rnd.uniform(12, 30)
+        d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=min(255, fog.getpixel((int(max(0, min(fw - 1, cx))), int(max(0, min(fh - 1, cy))))) + 40))
+    from PIL import ImageFilter
+    fog = fog.filter(ImageFilter.GaussianBlur(14))
+    # ruido de baixa frequencia para a nuvem nao ficar lisa demais
+    noise = Image.new("L", (16, 8))
+    noise.putdata([rnd.randint(90, 255) for _ in range(16 * 8)])
+    noise = noise.resize((fw, fh), Image.BICUBIC).filter(ImageFilter.GaussianBlur(6))
+    fog = ImageChops.multiply(fog, noise)
+    fog = Image.eval(fog, lambda v: min(255, int(v * 1.6)))
+    # some nas bordas para nao aparecer o retangulo
+    mask = Image.new("L", (fw, fh), 0)
+    ImageDraw.Draw(mask).ellipse((10, 8, fw - 10, fh - 8), fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(16))
+    fog = ImageChops.multiply(fog, mask)
+    tex = Image.new("RGBA", (fw, fh), (255, 255, 255, 0))
+    tex.putalpha(fog)
+    save(tex, "data/particles/apteris_fog.png")
+    (REPO / "data/particles/apteris_fog.otps").write_text(FOG_OTPS, encoding="utf-8")
+    print("  tela de login: logo, setas, neblina")
+
+
+# Neblina: nuvens grandes e quase transparentes, atravessando a tela devagar da esquerda
+# para a direita. Cada emissor cobre uma faixa da tela; ao iniciar ja nascem espalhadas.
+FOG_OTPS = """Particle
+  name: apteris_fog_big
+  min-duration: 55
+  max-duration: 80
+  min-position-radius: 0
+  max-position-radius: 2200
+  min-position-angle: -4
+  max-position-angle: 4
+  min-velocity: 10
+  max-velocity: 22
+  min-velocity-angle: -3
+  max-velocity-angle: 3
+  colors: #d9cdb800 #d9cdb842 #cfc2ab38 #d9cdb800
+  colors-stops: 0 0.2 0.8 1
+  size: 760 380
+  random-size-multiplier: 0.7 1.3
+  texture: /particles/apteris_fog
+  composition-mode: normal
+
+Particle
+  name: apteris_fog_low
+  min-duration: 40
+  max-duration: 60
+  min-position-radius: 0
+  max-position-radius: 2200
+  min-position-angle: -3
+  max-position-angle: 3
+  min-velocity: 18
+  max-velocity: 34
+  min-velocity-angle: -2
+  max-velocity-angle: 2
+  colors: #c8bba400 #c8bba44c #c8bba400
+  colors-stops: 0 0.5 1
+  size: 900 300
+  random-size-multiplier: 0.8 1.2
+  texture: /particles/apteris_fog
+  composition-mode: normal
+
+Effect
+  name: apteris-fog
+  description: Neblina suave da tela de login do Apteris
+
+  System
+    position: 0 0
+
+    Emitter
+      position: -500 150
+      burst-rate: 0.35
+      burst-count: 1
+      particle-type: apteris_fog_big
+
+    Emitter
+      position: -500 450
+      burst-rate: 0.35
+      burst-count: 1
+      particle-type: apteris_fog_big
+
+    Emitter
+      position: -500 800
+      burst-rate: 0.35
+      burst-count: 1
+      particle-type: apteris_fog_big
+
+    Emitter
+      position: -600 1150
+      burst-rate: 0.3
+      burst-count: 1
+      particle-type: apteris_fog_big
+
+    Emitter
+      position: -600 650
+      burst-rate: 0.25
+      burst-count: 1
+      particle-type: apteris_fog_low
+
+    Emitter
+      position: -600 1000
+      burst-rate: 0.3
+      burst-count: 1
+      particle-type: apteris_fog_low
+"""
 
 
 # ---------------------------------------------------------------- 3. fontes
@@ -381,8 +596,11 @@ def swap_hex(m: re.Match, prop: str) -> str:
         if l < 8:  # preto puro continua preto (sombras, contornos)
             return m.group(0)
         new = text_color(l)
-    elif prop in ("background-color", "selection-background-color","border-color", "border-color-top", "border-color-bottom",
-                  "border-color-left", "border-color-right"):
+    elif prop.startswith("border-color"):
+        # borda, nao sombra: todo contorno cinza/preto vira bronze (os claros, filete)
+        new = FILETE if l >= 150 else BORDA
+        return new + (m.group(2) or "")
+    elif prop in ("background-color", "selection-background-color"):
         if l < 8:
             return m.group(0)
         new = "#%02x%02x%02x" % BG_LUT[l]
@@ -409,7 +627,10 @@ def recolor_otui(text: str) -> str:
         # trechos de Lua dentro do .otui (self:setBackgroundColor("#565656") etc.)
         line = LUA_CALL.sub(_lua_call, line)
         m = PROP.match(line.rstrip("\r\n"))
-        if m and "#" in m.group(4):
+        if m and m.group(2).lower().startswith("border-color") and m.group(4).strip().lower() in ("black", "gray", "grey"):
+            nl = line[len(line.rstrip("\r\n")):]
+            line = m.group(1) + m.group(2) + m.group(3) + BORDA + nl
+        elif m and "#" in m.group(4):
             prop = m.group(2).lower()
             val = HEX.sub(lambda mm: swap_hex(mm, prop), m.group(4))
             nl = line[len(line.rstrip("\r\n")):]
@@ -446,10 +667,10 @@ PATCHES += [
     # listas: area interna escura com borda de bronze escuro
     ("data/styles/10-listboxes.otui",
      "TextList < UIScrollArea\n  layout: verticalBox\n  border-width: 1\n  border-color: #272727\n  background-color: #636363",
-     "TextList < UIScrollArea\n  layout: verticalBox\n  border-width: 1\n  border-color: #4a3a26\n  background-color: " + INTERNA),
+     "TextList < UIScrollArea\n  layout: verticalBox\n  border-width: 1\n  border-color: " + BORDA + "\n  background-color: " + INTERNA),
     ("data/styles/10-listboxes.otui",
      "HorizontalList < UIScrollArea\n  layout: horizontalBox\n  border-width: 1\n  border-color: #272727\n  background-color: #636363",
-     "HorizontalList < UIScrollArea\n  layout: horizontalBox\n  border-width: 1\n  border-color: #4a3a26\n  background-color: " + INTERNA),
+     "HorizontalList < UIScrollArea\n  layout: horizontalBox\n  border-width: 1\n  border-color: " + BORDA + "\n  background-color: " + INTERNA),
     ("data/styles/0-vars.otui", "&var-textlist-selected: #585858", "&var-textlist-selected: #4a3a26"),
 ]
 EXTRA_PATCHES: list[tuple[str, str, str]] = [
@@ -478,6 +699,23 @@ EXTRA_PATCHES: list[tuple[str, str, str]] = [
     ("modules/client_entergame/characterlist.lua",
      "local evenRowColor = showAppearance and '#414141' or '#4f4f4f'",
      "local evenRowColor = showAppearance and '" + FUNDO + "' or '" + INTERNA + "'"),
+    # tela de login: neblina no lugar das particulas azuis/laranja, sem alternar efeitos
+    ("modules/client_background/background.otui", "    effect: background-effect", "    effect: apteris-fog"),
+    ("modules/client_background/background.otui", "  image-smooth: false", "  image-smooth: true"),
+    ("modules/client_background/background.lua",
+     "particlesWidget:setEffect('background-effect')", "particlesWidget:setEffect('apteris-fog')"),
+    ("modules/client_background/background.lua",
+     "particlesWidget:setEffect('background2-effect')", "particlesWidget:setEffect('apteris-fog')"),
+    ("modules/client_background/background.lua",
+     "        bgEffectEvent = scheduleEvent(switchEffect, timeLoopBackgroundEffect)",
+     "        -- Apteris: a neblina roda continua; trocar o efeito reiniciaria as nuvens\n"
+     "        -- bgEffectEvent = scheduleEvent(switchEffect, timeLoopBackgroundEffect)"),
+    # some o letreiro "OTClient Redemption": o logo do Apteris fica no topo
+    ("modules/client_bottommenu/bottommenu.otui",
+     "    text: OTClient Redemption\n",
+     "    text: OTClient Redemption\n    visible: false\n"),
+    # modulo novo com os fundos de login selecionaveis e o logo
+    ("modules/client/client.otmod", "    - client_background\n", "    - client_background\n    - client_loginthemes\n"),
 ]
 
 
@@ -502,8 +740,8 @@ def build_otui() -> None:
         texts[rel] = t
         if t != raw:
             changed += 1
-    # ajustes em arquivos .lua (cores fixas no codigo): so o ajuste, sem troca automatica
-    for rel in [r for r in patches if r.endswith(".lua")]:
+    # ajustes em .lua/.otmod (cores fixas no codigo, carga de modulos): so o ajuste, sem troca automatica
+    for rel in [r for r in patches if not r.endswith(".otui")]:
         raw = git_bytes(rel).decode("utf-8", errors="surrogateescape")
         crlf = "\r\n" in raw
         t = raw.replace("\r\n", "\n")
@@ -523,7 +761,12 @@ def build_otui() -> None:
 
 
 def restore() -> None:
-    subprocess.check_call(["git", "checkout", BASE_REF, "--", *IMAGE_DIRS, *IMAGE_FILES, *OTUI_DIRS], cwd=REPO)
+    subprocess.check_call(["git", "checkout", BASE_REF, "--", *IMAGE_DIRS, *IMAGE_FILES, *OTUI_DIRS,
+                           "data/images/healthmana"], cwd=REPO)
+    # (modules/client/client.otmod volta ao original, entao client_loginthemes deixa de carregar)
+    for rel in ["data/particles/apteris_fog.png", "data/particles/apteris_fog.otps",
+                f"{LOGIN_OUT}/logo.png", f"{LOGIN_OUT}/arrow-left.png", f"{LOGIN_OUT}/arrow-right.png"]:
+        (REPO / rel).unlink(missing_ok=True)
     for n, _, _ in FONTS:
         for ext in (".png", ".otfont"):
             (REPO / "data/fonts/otfont" / f"{n}{ext}").unlink(missing_ok=True)

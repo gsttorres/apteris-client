@@ -78,7 +78,7 @@ UIWidget
     padding-top: 1
     margin-left: 1
     border-width-right: 1
-    border-color-right: #14100c
+    border-color-right: #8a6a3f
     width: 36
     image-source: /images/ui/actionbar/actionbar_background-light
     image-border: 1
@@ -94,7 +94,7 @@ UIWidget
     anchors.top: gameLeftActionPanel.bottom
     anchors.left: gameLeftActionPanel.left
     border-width-right: 1
-    border-color-right: #14100c
+    border-color-right: #8a6a3f
     image-source: /images/ui/actionbar/actionbar_background-light
     Button
       id: leftLock
@@ -116,7 +116,7 @@ UIWidget
     margin-right: 1
     margin-top: 1
     border-width-left: 1
-    border-color-left: #3a2e21
+    border-color-left: #8a6a3f
     width: 36
     image-source: /images/ui/actionbar/actionbar_background-light
     image-border: 1
@@ -133,7 +133,7 @@ UIWidget
     anchors.top: gameRightActionPanel.bottom
     anchors.right: gameRightActionPanel.right
     border-width-left: 1
-    border-color-left: #3a2e21
+    border-color-left: #8a6a3f
     image-source: /images/ui/actionbar/actionbar_background-light
 
     Button
@@ -166,7 +166,7 @@ UIWidget
     anchors.left: gameBottomActionPanel.right
     margin-left: 1
     border-width-top: 1
-    border-color-top: #14100c
+    border-color-top: #8a6a3f
     image-source: /images/ui/actionbar/background-dark
 
     Button

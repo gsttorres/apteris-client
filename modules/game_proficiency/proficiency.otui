@@ -15,7 +15,7 @@ ItemBox < UIButton
 
   $focus:
     border-width: 1
-    border-color: #a08050
+    border-color: #c9a063
 
   UIItem
     id: item
@@ -204,7 +204,7 @@ BonusDetailPanel < UIWidget
   size: 108 77
   background-color: #1d1712
   border-width: 1
-  border-color: #2e241b
+  border-color: #8a6a3f
 
   UIWidget
     id: bonusName
@@ -480,7 +480,7 @@ MainWindow
         margin-top: 3
         background-color: #1d1712
         border-width: 1
-        border-color: #2e241b
+        border-color: #8a6a3f
         layout:
           type: grid
           cell-size: 108 77

@@ -22,7 +22,7 @@ MiningWindow < MainWindow
     margin-top: 10
     background-color: #14100d
     border-width: 1
-    border-color: #000000
+    border-color: #8a6a3f
     focusable: false
     phantom: false
 

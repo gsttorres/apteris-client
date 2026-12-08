@@ -155,9 +155,9 @@ UIWidget
     size: 200 120
     background-color: #1e1813
     border-width: 1
-    border-color-bottom: #3a2e21
-    border-color-right: #3a2e21
-    border-color-top: #0e0a08
+    border-color-bottom: #8a6a3f
+    border-color-right: #8a6a3f
+    border-color-top: #8a6a3f
     UIScrollArea
       id: List
       anchors.fill: ItemListBase
@@ -345,9 +345,9 @@ UIWidget
       height: 140
       background-color: #1e1813
       border-width: 1
-      border-color-bottom: #3a2e21
-      border-color-right: #3a2e21
-      border-color-top: #0e0a08
+      border-color-bottom: #8a6a3f
+      border-color-right: #8a6a3f
+      border-color-top: #8a6a3f
       UIScrollArea
         id: List
         vertical-scrollbar: ListScrollbar
@@ -378,9 +378,9 @@ UIWidget
       height: 100
       background-color: #1e1813
       border-width: 1
-      border-color-bottom: #3a2e21
-      border-color-right: #3a2e21
-      border-color-top: #0e0a08
+      border-color-bottom: #8a6a3f
+      border-color-right: #8a6a3f
+      border-color-top: #8a6a3f
       UIScrollArea
         id: List
         vertical-scrollbar: ListScrollbar
@@ -416,9 +416,9 @@ UIWidget
       height: 100
       background-color: #1e1813
       border-width: 1
-      border-color-bottom: #3a2e21
-      border-color-right: #3a2e21
-      border-color-top: #0e0a08
+      border-color-bottom: #8a6a3f
+      border-color-right: #8a6a3f
+      border-color-top: #8a6a3f
       UIScrollArea
         id: List
         vertical-scrollbar: ListScrollbar
