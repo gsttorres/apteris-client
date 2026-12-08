@@ -686,7 +686,11 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
     math.randomseed(os.time())
     G.requestId = math.random(1)
 
-    local http = LoginHttp.create()
+    -- Apteris: guardar a referencia. O pedido roda numa thread que usa o objeto (this cru);
+    -- so com o 'local' o coletor de lixo do Lua podia liberar o objeto antes da resposta
+    -- chegar, dando lista de personagens vazia (erro de JSON) ou corrupcao de heap (crash).
+    EnterGame.httpRequest = LoginHttp.create()
+    local http = EnterGame.httpRequest
     http:httpLogin(host, path, G.port, G.account, G.password, G.requestId, httpLogin, G.authenticatorToken)
 end
 
