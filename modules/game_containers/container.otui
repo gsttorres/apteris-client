@@ -24,7 +24,7 @@ ContainerWindow < MiniWindow
     margin-right: 50
     font: verdana-11px-monochrome
     height: 13
-    color: #9d9d9dff
+    color: #b9a88dff
 
   UIItem
     id: containerItemWidget
@@ -140,10 +140,10 @@ ContainersSubMenuOption < ThickCheckBox
   padding: 3 6
 
   $hover:
-    background-color: #ffffff1a
+    background-color: #a080501a
 
   $disabled:
-    color: #c0c0c0ff
+    color: #d9c9adff
 
 ContainersListOption < UIButton
   text-align: left
@@ -154,10 +154,10 @@ ContainersListOption < UIButton
   margin-left: 5
 
   $hover:
-    background-color: #ffffff1a
+    background-color: #a080501a
 
   $disabled:
-    color: #c0c0c0ff
+    color: #d9c9adff
 
 ContainersSubMenu < PopupMenu
   id: containersSubMenu

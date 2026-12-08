@@ -4,8 +4,8 @@ RVListLabel < Label
   focusable: true
 
   $focus:
-    background-color: #ffffff22
-    color: #ffffff
+    background-color: #a0805022
+    color: #efe3cf
 
 RVLabel < Label
   anchors.left: parent.left

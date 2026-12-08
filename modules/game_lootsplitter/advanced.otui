@@ -27,7 +27,7 @@ PlayerOptionInfo < Panel
     !text: tr('Remove Player')
     font: Verdana Bold-11px
     text-auto-resize: true
-    color: #C0C0C0
+    color: #d9c9ad
     image-source: /images/ui/checkbox
     image-clip: 0 0 12 12
 

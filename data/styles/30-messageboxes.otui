@@ -42,7 +42,7 @@ MessageBoxWindow < UIMessageBox
     text-wrap: true
     text-auto-resize: true
     overflow-wrap: anywhere
-    color: #c0c0c0ff
+    color: #d9c9adff
     margin-left: 15
     margin-top: 32
 
@@ -107,7 +107,7 @@ MessageBoxShopWindow < UIMessageBox
     text-wrap: true
     text-auto-resize: true
     overflow-wrap: anywhere
-    color: #c0c0c0ff
+    color: #d9c9adff
     margin-left: 15
     margin-top: 32
 

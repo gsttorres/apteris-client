@@ -3,17 +3,17 @@ ArchiveSpellLabel < UIWidget
   height: 20
   text-align: left
   text-offset: 5 3
-  color: #C0C0C0
+  color: #d9c9ad
   background-color: alpha
   focusable: true
   phantom: false
 
   $focus:
-    background-color: #ffffff22
-    color: #F6F6F6
+    background-color: #a0805022
+    color: #efe3cf
 
   $hover !focus:
-    background-color: #ffffff11
+    background-color: #a0805011
 
 ArchiveDetailRow < Panel
   height: 18
@@ -24,7 +24,7 @@ ArchiveDetailRow < Panel
     anchors.top: parent.top
     width: 110
     font: verdana-11px-antialised
-    color: #909090
+    color: #b9a88d
 
   Label
     id: value
@@ -32,7 +32,7 @@ ArchiveDetailRow < Panel
     anchors.right: parent.right
     anchors.top: parent.top
     font: verdana-11px-antialised
-    color: #C0C0C0
+    color: #d9c9ad
 
 UIWidget
   id: Cat5
@@ -100,7 +100,7 @@ UIWidget
         margin-left: 10
         margin-top: 1
         font: Verdana Bold-11px
-        color: #F6F6F6
+        color: #efe3cf
 
       Label
         id: FormulaLabel
@@ -110,7 +110,7 @@ UIWidget
         margin-left: 10
         margin-top: 3
         font: verdana-11px-antialised
-        color: #C0C0C0
+        color: #d9c9ad
 
       Panel
         id: DetailRows

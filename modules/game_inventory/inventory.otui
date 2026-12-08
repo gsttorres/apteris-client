@@ -242,7 +242,7 @@ PhantomMiniWindow
       anchors.right: standPosture.right
       anchors.bottom: parent.bottom
       font: cipsoftFont
-      color: #ffffffff
+      color: #efe3cfff
       size: 44 13
       @onClick: |
         g_game.stop()
@@ -349,7 +349,7 @@ PhantomMiniWindow
         font: cipsoftFont
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        color: #c0c0c0ff
+        color: #d9c9adff
         margin-top: 1
 
       Label
@@ -359,7 +359,7 @@ PhantomMiniWindow
         text-align: center
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        color: #c0c0c0ff
+        color: #d9c9adff
 
     UIWidget
       id: capacityPanel
@@ -378,7 +378,7 @@ PhantomMiniWindow
         font: cipsoftFont
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        color: #c0c0c0ff
+        color: #d9c9adff
         margin-top: 1
 
       Label
@@ -388,7 +388,7 @@ PhantomMiniWindow
         text-align: center
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        color: #c0c0c0ff
+        color: #d9c9adff
 
   UIWidget
     id: offPanel
@@ -426,7 +426,7 @@ PhantomMiniWindow
         font: cipsoftFont
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        color: #c0c0c0ff
+        color: #d9c9adff
         margin-top: 1
         height: 10
 
@@ -438,7 +438,7 @@ PhantomMiniWindow
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         margin-top: 8
-        color: #c0c0c0ff
+        color: #d9c9adff
 
       Label
         !text: tr('Soul')
@@ -446,7 +446,7 @@ PhantomMiniWindow
         font: cipsoftFont
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        color: #c0c0c0ff
+        color: #d9c9adff
         margin-bottom: 8
         height: 10
 
@@ -458,7 +458,7 @@ PhantomMiniWindow
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         margin-bottom: -2
-        color: #c0c0c0ff
+        color: #d9c9adff
 
     TopToggleButton
       id: attack
@@ -599,7 +599,7 @@ PhantomMiniWindow
       margin-right: 7
       anchors.bottom: icons.bottom
       font: cipsoftFont
-      color: #ffffffff
+      color: #efe3cfff
       size: 44 13
       @onClick: |
         g_game.stop()

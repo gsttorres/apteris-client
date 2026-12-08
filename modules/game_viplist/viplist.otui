@@ -18,7 +18,7 @@ VipGroupList < UIWidget
     id: group
     anchors.top: parent.top
     anchors.left: parent.left
-    color: #f7f7f7
+    color: #efe3cf
     text-align: topLeft
     !text: tr('No Group')
     text-auto-resize: true
@@ -67,7 +67,7 @@ MiniWindow
     font: verdana-11px-monochrome
     height: 13
     !text: tr('VIP')
-    color: #9d9d9dff
+    color: #b9a88dff
 
   MiniWindowContents
     padding-left: 5

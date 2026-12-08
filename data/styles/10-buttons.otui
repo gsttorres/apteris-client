@@ -1,6 +1,6 @@
 Button < UIButton
   font: cipsoftFont
-  color: #ffffffff
+  color: #efe3cfff
   size: 43 20
   text-offset: 0 2
   image-source: /images/ui/buttons
@@ -26,9 +26,16 @@ Button < UIButton
     text-offset: 1 1
 
   $disabled:
-    color: #dfdfdf88
+    color: #efe3cf88
     opacity: 0.8
     change-cursor-image: false
+
+ButtonBrasa < Button
+  color: #fff4e6
+  image-source: /images/ui/buttons-brasa
+
+  $disabled:
+    color: #fff4e688
 
 TabButton < UIButton
   size: 22 23
@@ -38,13 +45,13 @@ TabButton < UIButton
   image-border: 3
   text-offset: 0 1
   icon-color: #dfdfdf
-  color: #dfdfdf
+  color: #efe3cf
   change-cursor-image: true
   cursor: pointer
 
   $hover !on:
     image-clip: 0 23 22 23
-    color: #dfdfdf
+    color: #efe3cf
 
   $disabled:
     image-color: #dfdfdf66
@@ -53,7 +60,7 @@ TabButton < UIButton
 
   $on:
     image-clip: 0 46 22 23
-    color: #dfdfdf
+    color: #efe3cf
 
 NextButton < UIButton
   size: 12 21
@@ -117,7 +124,7 @@ TextButton < UIButton
   image-clip: 0 0 22 23
   image-border: 3
   text-offset: 0 1
-  color: #e0e0e0
+  color: #efe3cf
 
 ImageButton < UIButton
   size: 22 23
@@ -125,7 +132,7 @@ ImageButton < UIButton
   image-clip: 0 0 22 23
   image-border: 3
   text-offset: 0 1
-  color: #e0e0e0
+  color: #efe3cf
 
 PreviousConsoleQtButton < UIButton
   size: 18 16
@@ -220,14 +227,14 @@ QtButton < UIButton
   image-border: 3
   padding: 5 10 5 10
   opacity: 1.0
-  color: #ffffffff
+  color: #efe3cfff
 
   $pressed:
     image-clip: 0 46 22 23
     text-offset: 1 1
 
   $disabled:
-    color: #dfdfdf88
+    color: #efe3cf88
     opacity: 0.8
 
 BigPremiumButton < UIButton
@@ -240,7 +247,7 @@ BigPremiumButton < UIButton
   $!on:
     image-clip: 0 74 128 37
   $disabled:
-    color: #dfdfdf88
+    color: #efe3cf88
     opacity: 0.8
 
 MiniPremiumButton < UIButton

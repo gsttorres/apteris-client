@@ -45,7 +45,7 @@ NewMainWindow
   anchors.horizontalCenter: parent.horizontalCenter
   !text: tr('Set DPS Target')
   font: Verdana Bold-11px
-  color: #909090
+  color: #b9a88d
   size: 360 134
   @onEscape: self:hide()
 

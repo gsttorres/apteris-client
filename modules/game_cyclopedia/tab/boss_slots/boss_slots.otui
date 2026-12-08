@@ -11,7 +11,7 @@ UIWidget
     height: 50
     image-source: /images/ui/window_new
     image-border: 10
-    color: #929292
+    color: #b9a88d
     text-offset: 0 3
     text-align: top
     !text: tr('Progress')
@@ -22,7 +22,7 @@ UIWidget
       margin-left: 10
       margin-bottom: 10
       !text: tr('Boss Points')
-      color: #C0C0C0
+      color: #d9c9ad
       text-auto-resize: true
     ProgressBackground
       id: PointsBar
@@ -78,7 +78,7 @@ UIWidget
     anchors.right: RightBase.left
     anchors.top: RightBase.top
     !text: tr('Boosted Boss: The Source Of Co...')
-    color: #C0C0C0
+    color: #d9c9ad
     margin-left: 5
   UIWidget
     id: PedestalBase
@@ -110,7 +110,7 @@ UIWidget
     margin-bottom: 3
     text-auto-resize: true
     !text: tr('Total Kills')
-    color: #BEBEBE
+    color: #d9c9ad
   Label
     id: MainLabel
     anchors.centerIn: parent
@@ -118,4 +118,4 @@ UIWidget
     text-auto-resize: true
     text-align: center
     !text: tr('')
-    color: #C2C2C2
+    color: #d9c9ad

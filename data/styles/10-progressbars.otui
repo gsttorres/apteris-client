@@ -1,6 +1,6 @@
 ProgressBar < UIProgressBar
   height: 16
-  background-color: red
+  background-color: #e07a2e
   image-source: /images/ui/progressbar
   image-border: 2
   font: verdana-11px-rounded

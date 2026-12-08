@@ -49,7 +49,7 @@ SoundDebugMeter < Panel
     anchors.top: parent.top
     height: 14
     font: verdana-11px-rounded
-    color: #f2f4f8
+    color: #efe3cf
     text-align: center
     text-auto-resize: false
 
@@ -97,7 +97,7 @@ SoundDebugMeter < Panel
     margin-top: 3
     height: 14
     font: terminus-10px
-    color: #f0f3f7
+    color: #efe3cf
     text-align: center
     text-auto-resize: false
 
@@ -138,7 +138,7 @@ SoundDebugSourceRow < Panel
       anchors.centerIn: parent
       height: 14
       font: verdana-11px-rounded
-      color: #f6f8fb
+      color: #efe3cf
       text-align: center
       text-auto-resize: true
 
@@ -152,7 +152,7 @@ SoundDebugSourceRow < Panel
     margin-top: 3
     height: 14
     font: verdana-11px-rounded
-    color: #f0f2f5
+    color: #efe3cf
     text-wrap: false
     text-auto-resize: false
 
@@ -175,7 +175,7 @@ SoundDebugSourceRow < Panel
     anchors.top: parent.top
     anchors.bottom: parent.bottom
     width: 10
-    background-color: #05090d
+    background-color: #090706
 
     Panel
       id: levelFill
@@ -208,7 +208,7 @@ SoundDebugItemCard < Panel
     margin-top: 4
     height: 14
     font: terminus-10px
-    color: #f0f2f4
+    color: #efe3cf
     text-align: center
     text-wrap: false
     text-auto-resize: false
@@ -257,7 +257,7 @@ SoundDebugEventRow < Panel
       anchors.centerIn: parent
       height: 14
       font: verdana-11px-rounded
-      color: #f6f8fb
+      color: #efe3cf
       text-align: center
       text-auto-resize: true
 
@@ -271,7 +271,7 @@ SoundDebugEventRow < Panel
     margin-top: 4
     height: 14
     font: verdana-11px-rounded
-    color: #f0f2f5
+    color: #efe3cf
     text-wrap: false
     text-auto-resize: false
 
@@ -314,7 +314,7 @@ SoundDebugMarker < Panel
     id: core
     size: 6 6
     anchors.centerIn: parent
-    background-color: #f3fbff
+    background-color: #9b7c4d
     phantom: true
 
   Label

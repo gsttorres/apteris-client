@@ -4,7 +4,7 @@
 
 PlayerNameLabel < Label
   font: verdana-11px-rounded
-  color: #ffffff
+  color: #efe3cf
   text-auto-resize: true
   
   -- Example: Apply shader directly (if engine supports it)
@@ -20,12 +20,12 @@ HighlightedText < Label
 
 ImportantText < Label
   font: verdana-11px-rounded
-  color: #ffffff
+  color: #efe3cf
   -- text-shader: Text - Outline + Shadow
 
 GoldenText < Label
   font: verdana-11px-rounded
-  color: #ffffff
+  color: #efe3cf
   -- text-shader: Text - Gold Outline
 
 -- Until OTUI integration is complete, use Lua to apply shaders:

@@ -14,7 +14,7 @@ SpecialConditionLabelSettings < UIWidget
     anchors.left: icon.right
     anchors.verticalCenter: parent.verticalCenter
     margin-left: 10
-    color: #dfdfdf
+    color: #efe3cf
 
   CheckBox
     id: showInHudCheckBox
@@ -73,7 +73,7 @@ OptionsCategory < UIWidget
       text-align: center
       text-auto-resize: true
       !text: tr('General Stats')
-      color: #ffffff
+      color: #efe3cf
       font: cipsoftFont
       $checked:
         text-offset: 12 10
@@ -93,7 +93,7 @@ OptionCheckBox < QtCheckBox
   anchors.left: parent.left
   anchors.right: parent.right
   anchors.top: parent.top
-  color: #c0c0c0ff
+  color: #d9c9adff
   @onCheckChange: modules.client_options.setOption(self:getId(), self:isChecked())
 
 OptionCheckBoxMarked < OptionCheckBox
@@ -111,7 +111,7 @@ OptionScaleScroll < Label
   anchors.top: parent.top
   text-align: left
   text-offset: 18 0
-  color: #c0c0c0ff
+  color: #d9c9adff
 
   HorizontalQtScrollBar
     id: valueBar
@@ -129,7 +129,7 @@ OptionLabelMarked < Label
   anchors.top: parent.top
   text-align: left
   text-offset: 18 0
-  color: #c0c0c0ff
+  color: #d9c9adff
 
   UIWidget
     id: toolTipWidget
@@ -145,7 +145,7 @@ OptionScaleScrollMarked < Label
   anchors.top: parent.top
   text-align: left
   text-offset: 18 0
-  color: #c0c0c0ff
+  color: #d9c9adff
 
   UIWidget
     id: toolTipWidget
@@ -241,9 +241,9 @@ MainWindow
     border-width-left: 1
     border-color-left: black
     border-width-bottom: 1
-    border-color-bottom: #747474
+    border-color-bottom: #3a2e21
     border-width-right: 1
-    border-color-right: #747474
+    border-color-right: #3a2e21
     padding: 1 1 1 1
 
     CheckBox
@@ -253,7 +253,7 @@ MainWindow
       margin-left: 3  
       !text: tr('Show Advanced Options')
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       @onCheckChange: onShowAdvancedOptions(self, self:isChecked())
 
   QtButton

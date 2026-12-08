@@ -6,7 +6,7 @@ HotkeyListLabel < UILabel
   phantom: false
 
   $focus:
-    background-color: #ffffff22
+    background-color: #a0805022
 
 MainWindow
   id: hotkeysWindow

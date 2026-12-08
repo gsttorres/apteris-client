@@ -20,7 +20,7 @@ ShowOffWidget < UIWidget
     anchors.top: parent.top
     anchors.bottom: parent.bottom
     margin-left: 2
-    color: #c0c0c0ff
+    color: #d9c9adff
     multiline: true
     text-wrap: true
     text-auto-resize: true
@@ -30,7 +30,7 @@ ShowOffWidget < UIWidget
     cursor-visible: false
     change-cursor-image: false
     selection-color: #f4f4f4ff
-    selection-background-color: #808080ff
+    selection-background-color: #413324ff
 
 Panel
   id: bottomMenu
@@ -45,7 +45,7 @@ Panel
     anchors.horizontalCenter: parent.horizontalCenter
     text-align: center
     text-auto-resize: true
-    color: #c0c0c0ff
+    color: #d9c9adff
     margin-bottom: 110
     text: OTClient Redemption
     ttf-font: martel

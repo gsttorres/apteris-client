@@ -12,11 +12,11 @@ ServerWidget < UIWidget
   @onSetup: self:updateOnStates()
 
   $focus:
-    background-color: #ffffff22
+    background-color: #a0805022
 
   Label
     id: details
-    color: #aaaaaa
+    color: #d9c9ad
     anchors.top: parent.top
     anchors.left: parent.left
     font: verdana-11px-monochrome
@@ -26,12 +26,12 @@ ServerWidget < UIWidget
     text-overflow-length: 38
 
     $on:
-      color: #ffffff
+      color: #efe3cf
 
   Label
     id: protocol
-    color: #ffffff
-    color: #aaaaaa
+    color: #efe3cf
+    color: #d9c9ad
     anchors.top: parent.top
     anchors.right: next.left
     margin-right: 5
@@ -41,7 +41,7 @@ ServerWidget < UIWidget
     &baseText: '(%s)'
 
     $on:
-      color: #ffffff
+      color: #efe3cf
 
   Button
     id: remove

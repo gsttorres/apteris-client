@@ -9,7 +9,7 @@ OtuiInspectorSection < UILabel
 OtuiInspectorEmpty < UILabel
   height: 32
   font: verdana-11px-monochrome
-  color: #a0a0a0
+  color: #b9a88d
   text-wrap: true
   text-offset: 1 1
   phantom: true
@@ -25,7 +25,7 @@ OtuiInspectorField < UIWidget
     anchors.top: parent.top
     anchors.left: parent.left
     font: verdana-11px-monochrome
-    color: #a0a0a0
+    color: #b9a88d
     text-offset: 1 1
     phantom: true
 
@@ -36,7 +36,7 @@ OtuiInspectorField < UIWidget
     anchors.left: fieldKey.right
     anchors.right: parent.right
     font: verdana-11px-monochrome
-    color: #dfdfdf
+    color: #efe3cf
     text-offset: 1 1
     phantom: true
 
@@ -74,7 +74,7 @@ OtuiLuaReferenceRow < UIWidget
     anchors.left: parent.left
     anchors.right: parent.right
     font: verdana-11px-monochrome
-    color: #dfdfdf
+    color: #efe3cf
     text-offset: 10 1
     phantom: true
 
@@ -85,7 +85,7 @@ OtuiLuaReferenceRow < UIWidget
     anchors.right: parent.right
     height: 24
     font: terminus-10px
-    color: #bdbdbd
+    color: #d9c9ad
     text-wrap: true
     text-offset: 18 0
     phantom: true
@@ -93,7 +93,7 @@ OtuiLuaReferenceRow < UIWidget
 OtuiLuaReferenceEmpty < UILabel
   height: 34
   font: verdana-11px-monochrome
-  color: #a0a0a0
+  color: #b9a88d
   text-wrap: true
   text-offset: 1 1
   phantom: true
@@ -115,7 +115,7 @@ OtuiLuaReferencesWindow < Window
     anchors.right: parent.right
     margin-top: 22
     font: verdana-11px-rounded
-    color: #a0a0a0
+    color: #b9a88d
     text-wrap: true
     text-align: center
     text-offset: 1 1
@@ -131,15 +131,15 @@ OtuiLuaReferencesWindow < Window
     margin-right: 14
     margin-bottom: 8
     padding: 4
-    background-color: #404040
+    background-color: #1d1712
     border-width-top: 1
     border-width-left: 1
     border-width-bottom: 1
     border-width-right: 1
-    border-color-top: #1b1b1a
-    border-color-left: #1b1b1a
-    border-color-bottom: #6b6b6b
-    border-color-right: #6b6b6b
+    border-color-top: #100c09
+    border-color-left: #100c09
+    border-color-bottom: #34291e
+    border-color-right: #34291e
     focusable: false
     vertical-scrollbar: referencesScroll
 
@@ -187,7 +187,7 @@ OtuiGlobalInspectorPanel < UIWidget
     anchors.left: parent.left
     anchors.right: parent.right
     font: cipsoftFont
-    color: #dfdfdf
+    color: #efe3cf
     text-align: center
     text-offset: 0 2
     phantom: true
@@ -201,7 +201,7 @@ OtuiGlobalInspectorPanel < UIWidget
     anchors.right: parent.right
     margin-top: 1
     font: verdana-11px-rounded
-    color: #a0a0a0
+    color: #b9a88d
     text-align: center
     text-offset: 1 0
     phantom: true
@@ -227,15 +227,15 @@ OtuiGlobalInspectorPanel < UIWidget
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 2
-    background-color: #404040
+    background-color: #1d1712
     border-width-top: 1
     border-width-left: 1
     border-width-bottom: 1
     border-width-right: 1
-    border-color-top: #1b1b1a
-    border-color-left: #1b1b1a
-    border-color-bottom: #6b6b6b
-    border-color-right: #6b6b6b
+    border-color-top: #100c09
+    border-color-left: #100c09
+    border-color-bottom: #34291e
+    border-color-right: #34291e
     phantom: true
 
     UILabel
@@ -243,7 +243,7 @@ OtuiGlobalInspectorPanel < UIWidget
       anchors.fill: parent
       margin: 5
       font: verdana-11px-monochrome
-      color: #dfdfdf
+      color: #efe3cf
       text-wrap: true
       text-offset: 1 1
       phantom: true
@@ -287,11 +287,11 @@ OtuiGlobalInspectorPanel < UIWidget
     border-width-left: 1
     border-width-bottom: 1
     border-width-right: 1
-    border-color-top: #1b1b1a
-    border-color-left: #1b1b1a
-    border-color-bottom: #6b6b6b
-    border-color-right: #6b6b6b
-    background-color: #404040
+    border-color-top: #100c09
+    border-color-left: #100c09
+    border-color-bottom: #34291e
+    border-color-right: #34291e
+    background-color: #1d1712
     focusable: false
     phantom: false
     vertical-scrollbar: inspectorScroll
@@ -325,27 +325,27 @@ OtuiGlobalInspectorPanel < UIWidget
 OtuiTreeItem < UILabel
   height: 14
   font: verdana-11px-monochrome
-  color: #c0c0c0
+  color: #d9c9ad
   background-color: alpha
   text-offset: 2 0
   focusable: true
   phantom: false
 
   $focus:
-    background-color: #585858
-    color: #ffffff
+    background-color: #292019
+    color: #efe3cf
 
 OtuiSectionLabel < UILabel
   height: 12
   font: verdana-11px-monochrome
-  color: #8f8f8f
+  color: #b9a88d
   margin-top: 5
 
 OtuiStateCheck < CheckBox
   width: 90
   height: 14
   font: verdana-11px-monochrome
-  color: #c0c0c0
+  color: #d9c9ad
 
 # One row of the property panel: name, editable value and a remove button.
 #

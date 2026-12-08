@@ -12,7 +12,7 @@ UIWidget
     !text: tr('Search')
     font: small-9px
     text-offset: 0 -1
-    color: #C0C0C0
+    color: #d9c9ad
     @onClick:  modules.game_cyclopedia.Cyclopedia.BestiarySearch(self:getText())
   TextEdit
     id: SearchEdit
@@ -21,9 +21,9 @@ UIWidget
     anchors.bottom: SearchButton.bottom
     margin-bottom: 1
     placeholder: Type to search
-    placeholder-color: #6E706F
+    placeholder-color: #8c7a61
     font: verdana-11px-monochrome
-    color: #C0C0C0
+    color: #d9c9ad
     padding-top: 1
     shader: Map - Party
     @onTextChange: modules.game_cyclopedia.Cyclopedia.BestiarySearchText(self:getText())
@@ -35,7 +35,7 @@ UIWidget
     size: 50 20
     text-align: center
     !text: tr('1 / 1')
-    color: #C2C2C2
+    color: #d9c9ad
   Button
     id: NextPageButton
     size: 20 20
@@ -109,7 +109,7 @@ UIWidget
       !text: tr('Creature Name')
       text-align: top
       text-offset: 0 4
-      color: #919191
+      color: #b9a88d
       UIWidget
         id: AnimusMastery
         anchors.top: parent.top
@@ -133,7 +133,7 @@ UIWidget
           anchors.horizontalCenter: parent.horizontalCenter
           !text: tr('Track Kills')
           text-auto-resize: true
-          color: #C7C7C7
+          color: #d9c9ad
           @onCheckChange: modules.game_cyclopedia.Cyclopedia.onBestiaryTrackCheckChange(self)
         UICreature
           id: Sprite
@@ -213,7 +213,7 @@ UIWidget
 
         margin-bottom: 2
         !text: tr('Total Kills')
-        color: #C7C7C7
+        color: #d9c9ad
       UIWidget
         id: StarBase
         anchors.left: ProgressBorder1.left
@@ -264,7 +264,7 @@ UIWidget
         margin-left: 5
         text-auto-resize: true
         !text: tr('?')
-        color: #C7C7C7
+        color: #d9c9ad
       UIWidget
         id: CharmBase
         anchors.bottom: LeftBase.bottom
@@ -281,7 +281,7 @@ UIWidget
         !text: tr('Select')
         //font: verdana-bold-8px-antialiased
         text-offset: 0 -1
-        color: #C0C0C0
+        color: #d9c9ad
       ComboBox
         id: CharmSelector
         anchors.left: SelectButton.left
@@ -320,7 +320,7 @@ UIWidget
         margin-bottom: 3
         text-auto-resize: true
         !text: tr('Charm Selection:')
-        color: #C7C7C7
+        color: #d9c9ad
       VerticalSeparator
         id: IconsSep
         anchors.horizontalCenter: ProgressBorder2.horizontalCenter
@@ -343,7 +343,7 @@ UIWidget
         margin-bottom: 1
         text-auto-resize: true
         !text: tr('?')
-        color: #C7C7C7
+        color: #d9c9ad
       UIWidget
         id: Icon2
         anchors.top: Icon1.bottom
@@ -359,7 +359,7 @@ UIWidget
         margin-bottom: 1
         text-auto-resize: true
         !text: tr('?')
-        color: #C7C7C7
+        color: #d9c9ad
       UIWidget
         id: Icon3
         anchors.top: Icon2.bottom
@@ -375,7 +375,7 @@ UIWidget
         margin-bottom: 1
         text-auto-resize: true
         !text: tr('?')
-        color: #C7C7C7
+        color: #d9c9ad
       UIWidget
         id: Icon4
         anchors.top: Icon3.bottom
@@ -391,7 +391,7 @@ UIWidget
         margin-bottom: 1
         text-auto-resize: true
         !text: tr('?')
-        color: #C7C7C7
+        color: #d9c9ad
       UIWidget
         id: Icon5
         anchors.top: Icon4.bottom
@@ -407,7 +407,7 @@ UIWidget
         margin-bottom: 1
         text-auto-resize: true
         !text: tr('?')
-        color: #C7C7C7
+        color: #d9c9ad
       UIWidget
         id: LocationField
         anchors.left: BalanceBase.right
@@ -437,7 +437,7 @@ UIWidget
             text-align: left
             text-wrap: true
             !text: '?'
-            color: #C7C7C7
+            color: #d9c9ad
         VerticalScrollBar
           id: TextlistScrollBar
           anchors.top: parent.top
@@ -455,7 +455,7 @@ UIWidget
         margin-bottom: 3
         text-auto-resize: true
         !text: tr('Location(s)') .. ':'
-        color: #C7C7C7
+        color: #d9c9ad
       UIWidget
         id: PhysicalResist
         image-source: /game_cyclopedia/images/bestiary/icons/monster-icon-physical-resist

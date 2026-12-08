@@ -3,16 +3,16 @@ ComboBoxPopupScrollMenuButton < UIButton
   font: Verdana Bold-11px
   text-align: left
   text-offset: 4 0
-  color: #c0c0c0
+  color: #d9c9ad
   background-color: alpha
   margin: 1
 
   $hover !disabled:
-    color: #f4f4f4
-    background-color: #86868750
+    color: #efe3cf
+    background-color: #45362550
 
   $disabled:
-    color: #dfdfdf88
+    color: #efe3cf88
 
 ComboBoxPopupScrollMenu < UIPopupScrollMenu
   image-source: /images/ui/combobox_square
@@ -24,16 +24,16 @@ ComboBoxPopupMenuButton < UIButton
   font: Verdana Bold-11px
   text-align: left
   text-offset: 4 0
-  color: #c0c0c0
+  color: #d9c9ad
   background-color: alpha
   margin: 1
 
   $hover !disabled:
-    color: #f4f4f4
-    background-color: #86868750
+    color: #efe3cf
+    background-color: #45362550
 
   $disabled:
-    color: #dfdfdf88
+    color: #efe3cf88
 
 ComboBoxPopupMenu < UIPopupMenu
   image-source: /images/ui/combobox_square
@@ -42,7 +42,7 @@ ComboBoxPopupMenu < UIPopupMenu
 
 ComboBox < UIComboBox
   font: Verdana Bold-11px
-  color: #c0c0c0
+  color: #d9c9ad
   text-offset: -15 2
   size: 91 20
   image-source: /images/ui/combobox_square
@@ -57,7 +57,7 @@ ComboBox < UIComboBox
     image-clip: 0 40 91 20
 
   $disabled:
-    color: #dfdfdf88
+    color: #efe3cf88
     opacity: 0.8
   
   $checked:
@@ -68,15 +68,15 @@ ComboBoxRoundedPopupScrollMenuButton < UIButton
   font: verdana-11px-antialised
   text-align: left
   text-offset: 4 0
-  color: #dfdfdf
+  color: #efe3cf
   background-color: alpha
 
   $hover !disabled:
-    color: #ffffff
+    color: #efe3cf
     background-color: #355d89
 
   $disabled:
-    color: #dfdfdf88
+    color: #efe3cf88
 
 ComboBoxRoundedPopupScrollMenu < UIPopupScrollMenu
   image-source: /images/ui/combobox_rounded
@@ -88,15 +88,15 @@ ComboBoxRoundedPopupMenuButton < UIButton
   font: verdana-11px-antialised
   text-align: left
   text-offset: 4 0
-  color: #dfdfdf
+  color: #efe3cf
   background-color: alpha
 
   $hover !disabled:
-    color: #ffffff
+    color: #efe3cf
     background-color: #355d89
 
   $disabled:
-    color: #dfdfdf88
+    color: #efe3cf88
 
 ComboBoxRoundedPopupMenu < UIPopupMenu
   image-source: /images/ui/combobox_rounded
@@ -112,16 +112,16 @@ QtComboBoxPopupScrollMenuButton < UIButton
   font: verdana-11px-antialised
   text-align: left
   text-offset: 4 0
-  color: #dfdfdf
+  color: #efe3cf
   background-color: alpha
   margin: 1
 
   $hover !disabled:
-    color: #dfdfdf
+    color: #efe3cf
     background-color: #355d89
 
   $disabled:
-    color: #dfdfdf88
+    color: #efe3cf88
 
 QtComboBoxPopupScrollMenu < UIPopupScrollMenu
   image-source: /images/ui/combobox_square
@@ -132,20 +132,20 @@ QtComboBoxPopupMenuButton < UIButton
   height: 20
   text-align: left
   text-offset: 5 0
-  color: #c0c0c0ff
-  background-color: #ffffff00
+  color: #d9c9adff
+  background-color: #a0805000
 
   $hover !disabled:
-    color: #f4f4f4ff
-    background-color: #ffffff1b
+    color: #efe3cfff
+    background-color: #a080501b
 
   $!hover !disabled:
-    color: #c0c0c0ff
-    background-color: #ffffff00
+    color: #d9c9adff
+    background-color: #a0805000
 
   $disabled:
-    color: #888888ff
-    background-color: #ffffff00
+    color: #b9a88dff
+    background-color: #a0805000
 
 QtComboBoxPopupMenu < UIPopupMenu
   image-source: /images/ui/combobox_new
@@ -153,7 +153,7 @@ QtComboBoxPopupMenu < UIPopupMenu
   image-border: 2
 
 QtComboBox < UIComboBox
-  color: #c0c0c0ff
+  color: #d9c9adff
   size: 91 20
   text-offset: -11 0
   text-align: center

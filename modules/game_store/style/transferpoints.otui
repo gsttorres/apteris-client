@@ -37,7 +37,7 @@ StoreWindow
   TextEdit
     id: transferPointsText
     size: 150 16
-    color: #c0c0c0
+    color: #d9c9ad
     anchors.verticalCenter: recipient.verticalCenter
     anchors.right: parent.right
     margin: 7
@@ -59,7 +59,7 @@ StoreWindow
     anchors.top: prev.top
     anchors.left: prev.right
     margin-left: 7
-    color: #c0c0c0
+    color: #d9c9ad
     font: verdana-11px-monochrome
     text-auto-resize: true
 
@@ -73,7 +73,7 @@ StoreWindow
     anchors.top: prev.bottom
     anchors.left: parent.left
     margin-top: 10
-    color: #c0c0c0
+    color: #d9c9ad
     font: verdana-11px-monochrome
     text: Amount to gift:
     margin-left: 10
@@ -82,7 +82,7 @@ StoreWindow
     anchors.top: prev.top
     anchors.left: prev.right
     margin-left: 7
-    color: #c0c0c0
+    color: #d9c9ad
     font: verdana-11px-monochrome
     text-auto-resize: true
 
@@ -123,7 +123,7 @@ StoreWindow
     !text: tr('Cancel')
     font: cipsoftFont
     size: 43 20
-    color: #ffffff
+    color: #efe3cf
 
   StoreButton
     id: buttonOk
@@ -134,4 +134,4 @@ StoreWindow
     !text: tr('Gift')
     font: cipsoftFont
     size: 43 20
-    color: #ffffff
+    color: #efe3cf

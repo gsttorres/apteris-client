@@ -113,7 +113,7 @@ NewMainWindow
       margin-top: 3
       text-auto-resize: true
       font: verdana-11px-antialised
-      color: #dfdfdf
+      color: #efe3cf
 
   Panel
     id: lesserFragmentPanel
@@ -142,7 +142,7 @@ NewMainWindow
       margin-top: 3
       text-auto-resize: true
       font: verdana-11px-antialised
-      color: #dfdfdf
+      color: #efe3cf
 
   Panel
     id: greaterFragmentPanel
@@ -171,7 +171,7 @@ NewMainWindow
       margin-top: 3
       text-auto-resize: true
       font: verdana-11px-antialised
-      color: #dfdfdf
+      color: #efe3cf
 
   Button
     id: hotCopy
@@ -197,7 +197,7 @@ NewMainWindow
     !text: tr('Current Preset: Default-Preset')
     text-auto-resize: true
     font: verdana-11px-antialised
-    color: #dfdfdf
+    color: #efe3cf
 
   Button
     id: close

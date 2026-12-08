@@ -21,7 +21,7 @@ BossInfo < UIWidget
     margin-left: 5
     !text: tr('Test Boss Name')
     font: Verdana Bold-11px
-    color: #f4f4f4
+    color: #efe3cf
     text-auto-resize: true
     phantom: true
 
@@ -34,7 +34,7 @@ BossInfo < UIWidget
     margin-left: 5
     !text: tr('No Cooldown')
     font: Verdana Bold-11px
-    color: #c0c0c0
+    color: #d9c9ad
     text-auto-resize: true
     phantom: true
 
@@ -78,7 +78,7 @@ MiniWindow
     margin-right: 50
     font: verdana-11px-monochrome
     height: 13
-    color: #9d9d9dff
+    color: #b9a88dff
     !text: tr('Boss Cooldowns')
 
   ScrollablePanel

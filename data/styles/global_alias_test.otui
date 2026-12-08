@@ -1,6 +1,6 @@
 &primaryColor: #33AAFF
 &secondaryColor: $primaryColor
-&lightText: '#FFFFFF'
+&lightText: '#efe3cf'
 
 TestGlobalStyle < UIWidget
   color: $lightText

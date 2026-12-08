@@ -18,7 +18,7 @@ MiniPanel < Panel
   padding-bottom: 6
   padding-top: 25
   padding-right: 6
-  color: #929292
+  color: #b9a88d
 
 RotateButton < UIButton
   anchors.bottom: parent.bottom
@@ -131,7 +131,7 @@ SelectionButton < Panel
 OutfitWindow < MainWindow
   size: 735 575
   text: Customise Character
-  color: #929292
+  color: #b9a88d
   @onEnter: modules.game_outfit.accept()
   @onEscape: modules.game_outfit.destroy()
 
@@ -479,12 +479,12 @@ OutfitWindow < MainWindow
           text: Preset:
           text-offset: 15 0
           width: 84
-          color: #c0c0c0
+          color: #d9c9ad
           image-source: /images/ui/checkboxcircle
           image-clip: 0 0 12 12
 
           $hover !disabled:
-            color: #C0C0C0
+            color: #d9c9ad
         
         FlatPanel
           id: name
@@ -507,12 +507,12 @@ OutfitWindow < MainWindow
           size: 12 12
           font: Verdana Bold-11px
           width: 84
-          color: #c0c0c0
+          color: #d9c9ad
           image-source: /images/ui/checkboxcircle
           image-clip: 0 0 12 12
 
           $hover !disabled:
-            color: #C0C0C0
+            color: #d9c9ad
         
         FlatPanel
           id: name
@@ -534,12 +534,12 @@ OutfitWindow < MainWindow
           font: Verdana Bold-11px
           text: Mount:
           width: 84
-          color: #c0c0c0
+          color: #d9c9ad
           image-source: /images/ui/checkboxcircle
           image-clip: 0 0 12 12
 
           $hover !disabled:
-            color: #C0C0C0
+            color: #d9c9ad
         
         FlatPanel
           id: name
@@ -570,12 +570,12 @@ OutfitWindow < MainWindow
             if not g_game.getFeature(GamePlayerFamiliars) then
               self:hide()
             end
-          color: #c0c0c0
+          color: #d9c9ad
           image-source: /images/ui/checkboxcircle
           image-clip: 0 0 12 12
 
           $hover !disabled:
-            color: #C0C0C0
+            color: #d9c9ad
 
         FlatPanel
           id: name
@@ -601,12 +601,12 @@ OutfitWindow < MainWindow
           font: Verdana Bold-11px
           text: Wings:
           width: 84
-          color: #c0c0c0
+          color: #d9c9ad
           image-source: /images/ui/checkboxcircle
           image-clip: 0 0 12 12
 
           $hover !disabled:
-            color: #C0C0C0
+            color: #d9c9ad
         
         FlatPanel
           id: name
@@ -628,12 +628,12 @@ OutfitWindow < MainWindow
           font: Verdana Bold-11px
           text: Aura:
           width: 84
-          color: #c0c0c0
+          color: #d9c9ad
           image-source: /images/ui/checkboxcircle
           image-clip: 0 0 12 12
 
           $hover !disabled:
-            color: #C0C0C0
+            color: #d9c9ad
         
         FlatPanel
           id: name
@@ -655,12 +655,12 @@ OutfitWindow < MainWindow
           font: Verdana Bold-11px
           text: Shader:
           width: 84
-          color: #c0c0c0
+          color: #d9c9ad
           image-source: /images/ui/checkboxcircle
           image-clip: 0 0 12 12
 
           $hover !disabled:
-            color: #C0C0C0
+            color: #d9c9ad
         
         FlatPanel
           id: name
@@ -682,12 +682,12 @@ OutfitWindow < MainWindow
           font: Verdana Bold-11px
           text: Health Bar:
           width: 84
-          color: #c0c0c0
+          color: #d9c9ad
           image-source: /images/ui/checkboxcircle
           image-clip: 0 0 12 12
 
           $hover !disabled:
-            color: #C0C0C0
+            color: #d9c9ad
         
         FlatPanel
           id: name
@@ -709,12 +709,12 @@ OutfitWindow < MainWindow
           font: Verdana Bold-11px
           text: Effects:
           width: 84
-          color: #c0c0c0
+          color: #d9c9ad
           image-source: /images/ui/checkboxcircle
           image-clip: 0 0 12 12
 
           $hover !disabled:
-            color: #C0C0C0
+            color: #d9c9ad
         
         FlatPanel
           id: name
@@ -736,12 +736,12 @@ OutfitWindow < MainWindow
           font: Verdana Bold-11px
           text: title :
           width: 84
-          color: #c0c0c0
+          color: #d9c9ad
           image-source: /images/ui/checkboxcircle
           image-clip: 0 0 12 12
 
           $hover !disabled:
-            color: #C0C0C0
+            color: #d9c9ad
         
         FlatPanel
           id: name
@@ -856,7 +856,7 @@ OutfitWindow < MainWindow
       anchors.left: prev.right
       anchors.right: parent.right
       placeholder: Search by name
-      placeholder-color: #c0c0c0c0
+      placeholder-color: #d9c9adc0
 
   ScrollablePanel
     id: presetsList

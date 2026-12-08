@@ -35,7 +35,7 @@ UIWindow
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: parent.right
-    background-color: #ffffff11
+    background-color: #a0805011
     text-align: left
     text-offset: 4 0
     height: 18
@@ -81,7 +81,7 @@ UIWindow
   UITextEdit
     id: commandTextEdit
     background: #aaaaaa11
-    border-color: #aaaaaa88
+    border-color: #5c482e88
     &baseHeight: 12
     anchors.bottom: parent.bottom
     anchors.left: commandSymbolLabel.right

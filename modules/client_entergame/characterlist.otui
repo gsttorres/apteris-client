@@ -10,9 +10,9 @@ CharacterWidget < UIWidget
       end
       if self.rowColor then
         if focused then
-          self:setBackgroundColor("#696767")
+          self:setBackgroundColor("#4a3a26")
           self:setBorderWidth(1)
-          self:setBorderColor("#696767")
+          self:setBorderColor("#8a6a3f")
         else
           self:setBackgroundColor(self.rowColor)
           self:setBorderWidth(0)
@@ -46,7 +46,7 @@ CharacterWidget < UIWidget
 
   Label
     id: name
-    color: #bbbbbb
+    color: #d9c9ad
     anchors.top: parent.top
     anchors.left: parent.left
     font: verdana-11px-monochrome
@@ -59,7 +59,7 @@ CharacterWidget < UIWidget
       end
 
     $on:
-      color: #ffffff
+      color: #efe3cf
 
   Label
     id: mainCharacter
@@ -124,7 +124,7 @@ CharacterWidget < UIWidget
 
   Label
     id: level
-    color: #bbbbbb
+    color: #d9c9ad
     anchors.top: parent.top
     anchors.left: parent.left
     margin-left: 350
@@ -138,11 +138,11 @@ CharacterWidget < UIWidget
       end
 
     $on:
-      color: #ffffff
+      color: #efe3cf
 
   Label
     id: vocation
-    color: #bbbbbb
+    color: #d9c9ad
     anchors.top: parent.top
     anchors.left: parent.left
     margin-left: 410
@@ -156,11 +156,11 @@ CharacterWidget < UIWidget
       end
 
     $on:
-      color: #ffffff
+      color: #efe3cf
 
   Label
     id: worldName
-    color: #bbbbbb
+    color: #d9c9ad
     anchors.top: parent.top
     font: verdana-11px-monochrome
     text-auto-resize: true
@@ -180,7 +180,7 @@ CharacterWidget < UIWidget
       end
 
     $on:
-      color: #ffffff
+      color: #efe3cf
 
 MainWindow
   id: charactersWindow
@@ -195,7 +195,7 @@ MainWindow
       if g_game.getFeature(GameEnterGameShowAppearance) then
         self:setSize({width = 745, height = 430})
         self:setText(tr('Select Character'))
-        self:setColor("#c0c0c0")
+        self:setColor("#f2d9a8")
       else
         self:setSize({width = 350, height = 400})
         self:setText(tr('Character List'))
@@ -206,15 +206,15 @@ MainWindow
 
   TextList
     id: characters
-    background-color: #404040
+    background-color: #1d1712
     border-width-top: 1
     border-color-top: black
     border-width-left: 1
     border-color-left: black
     border-width-bottom: 1
-    border-color-bottom: #747474
+    border-color-bottom: #3a2e21
     border-width-right: 1
-    border-color-right: #747474
+    border-color-right: #3a2e21
     padding: 1 1 1 1
     anchors.top: parent.top
     anchors.left: parent.left
@@ -227,10 +227,10 @@ MainWindow
     auto-focus: first
     @onSetup: |
       if g_game.getFeature(GameEnterGameShowAppearance) then
-        self:setBackgroundColor("#404040")
+        self:setBackgroundColor("#1d1712")
         self:setPaddingTop(20)
       else
-        self:setBackgroundColor("#565656")
+        self:setBackgroundColor("#0b0806")
       end
 
   UIWidget
@@ -240,11 +240,11 @@ MainWindow
     anchors.top: characters.top
     height: 19
     border-width: 1
-    border-color-top: #1B1B1A
-    border-color-left: #1B1B1A
-    border-color-right: #6b6b6b
-    border-color-bottom: #6b6b6b
-    background-color: #363636
+    border-color-top: #100c09
+    border-color-left: #100c09
+    border-color-right: #34291e
+    border-color-bottom: #34291e
+    background-color: #191410
     @onSetup: |
       if not(g_game.getFeature(GameEnterGameShowAppearance)) then
         self:hide()
@@ -259,14 +259,14 @@ MainWindow
       !text: tr('Character')
       text-offset: -30 0
       font: verdana-11px-monochrome
-      color: #c0c0c0
+      color: #d9c9ad
       image-source: /images/game/entergame/sort-button
       image-clip: 0 0 7 4
       image-size: 7 4
       image-offset: 242 5
       @onClick: onSortButtonClick(self, 1)
       $pressed:
-        color: #9d9d9d
+        color: #b9a88d
         image-clip: 0 4 7 4
       $checked:
         image-clip: 0 4 7 4
@@ -285,14 +285,14 @@ MainWindow
       !text: tr('Status')
       text-offset: -20 0
       font: verdana-11px-monochrome
-      color: #c0c0c0
+      color: #d9c9ad
       image-source: /images/game/entergame/sort-button
       image-clip: 0 0 7 4
       image-size: 7 4
       image-offset: 92 5
       @onClick: onSortButtonClick(self, 2)
       $pressed:
-        color: #9d9d9d
+        color: #b9a88d
         image-clip: 0 4 7 4
       $checked:
         image-clip: 0 4 7 4
@@ -311,14 +311,14 @@ MainWindow
       !text: tr('Level')
       text-offset: -8 0
       font: verdana-11px-monochrome
-      color: #c0c0c0
+      color: #d9c9ad
       image-source: /images/game/entergame/sort-button
       image-clip: 0 0 7 4
       image-size: 7 4
       image-offset: 52 5
       @onClick: onSortButtonClick(self, 3)
       $pressed:
-        color: #9d9d9d
+        color: #b9a88d
         image-clip: 0 4 7 4
       $checked:
         image-clip: 0 4 7 4
@@ -337,14 +337,14 @@ MainWindow
       !text: tr('Vocation')
       text-offset: -10 0
       font: verdana-11px-monochrome
-      color: #c0c0c0
+      color: #d9c9ad
       image-source: /images/game/entergame/sort-button
       image-clip: 0 0 7 4
       image-size: 7 4
       image-offset: 82 5
       @onClick: onSortButtonClick(self, 4)
       $pressed:
-        color: #9d9d9d
+        color: #b9a88d
         image-clip: 0 4 7 4
       $checked:
         image-clip: 0 4 7 4
@@ -363,14 +363,14 @@ MainWindow
       !text: tr('World')
       text-offset: -85 0
       font: verdana-11px-monochrome
-      color: #c0c0c0
+      color: #d9c9ad
       image-source: /images/game/entergame/sort-button
       image-clip: 0 0 7 4
       image-size: 7 4
       image-offset: 212 5
       @onClick: onSortButtonClick(self, 5)
       $pressed:
-        color: #9d9d9d
+        color: #b9a88d
         image-clip: 0 4 7 4
       $checked:
         image-clip: 0 4 7 4
@@ -523,7 +523,7 @@ MainWindow
       margin-top: 2
       padding-left: 6
       padding-right: 6
-      color: #cfcfcf
+      color: #efe3cf
       font: verdana-11px-monochrome
       text-auto-resize: true
 
@@ -550,7 +550,7 @@ MainWindow
         anchors.horizontalCenter: parent.horizontalCenter
         margin-top: 2
         font: verdana-11px-monochrome
-        color: #d7d7d7
+        color: #efe3cf
         width: 160
         text-wrap: true
         text-align: center
@@ -579,7 +579,7 @@ MainWindow
         margin-top: 2
         text-auto-resize: true
         font: verdana-11px-monochrome
-        color: #d7d7d7
+        color: #efe3cf
 
     UIWidget
       id: premiumBenefitVip
@@ -608,7 +608,7 @@ MainWindow
         text-align: center
         text-vertical-auto-resize: true
         font: verdana-11px-monochrome
-        color: #d7d7d7
+        color: #efe3cf
 
     Label
       id: premiumBenefitsFooter
@@ -618,7 +618,7 @@ MainWindow
       margin-left: 8
       text-auto-resize: true
       font: verdana-11px-monochrome
-      color: #d7d7d7
+      color: #efe3cf
 
     HorizontalSeparator
       anchors.left: parent.left
@@ -639,9 +639,9 @@ MainWindow
     border-width-left: 1
     border-color-left: black
     border-width-bottom: 1
-    border-color-bottom: #747474
+    border-color-bottom: #3a2e21
     border-width-right: 1
-    border-color-right: #747474
+    border-color-right: #3a2e21
     @onSetup: |
       if not(g_game.getFeature(GameEnterGameShowAppearance)) then
         self:setHeight(0)
@@ -659,7 +659,7 @@ MainWindow
       checked: true
       !text: tr('Show Hidden Characters')
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       @onCheckChange: onShowHiddenCharacters(self, self:isChecked())
 
 
@@ -674,9 +674,9 @@ MainWindow
     border-width-left: 1
     border-color-left: black
     border-width-bottom: 1
-    border-color-bottom: #747474
+    border-color-bottom: #3a2e21
     border-width-right: 1
-    border-color-right: #747474
+    border-color-right: #3a2e21
     padding: 1 1 1 1
     @onSetup: |
       if not(g_game.getFeature(GameEnterGameShowAppearance)) then
@@ -692,7 +692,7 @@ MainWindow
       margin-left: 6      
       !text: tr('Show Outfit')
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       @onCheckChange: onShowOutfits(self, self:isChecked())
 
   Button
@@ -711,7 +711,7 @@ MainWindow
     $on:
       image-color: green
 
-  Button
+  ButtonBrasa
     id: buttonOk
     !text: tr('Ok')
     width: 64

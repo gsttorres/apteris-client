@@ -12,17 +12,17 @@ KeybindsTableRow < UITableRow
   layout: horizontalBox
 
   $focus:
-    background-color: #585858
+    background-color: #292019
 
 KeybindsTableColumn < Label
-  color: #c0c0c0
+  color: #d9c9ad
   text-align: left
   focusable: false
   text-offset: 2 0
   font: verdana-11px-monochrome
 
 EditableKeybindsTableColumn < Label
-  color: #c0c0c0
+  color: #d9c9ad
   text-align: left
   focusable: false
   text-offset: 2 0
@@ -39,7 +39,7 @@ EditableKeybindsTableColumn < Label
     visible: false
 
 EditableHotkeysTableColumn < Label
-  color: #c0c0c0
+  color: #d9c9ad
   text-align: left
   focusable: false
   text-offset: 18 0
@@ -72,7 +72,7 @@ KeybindsTableHeaderColumn < UITableHeaderColumn
   text-offset: 2 0
   text-align: left
   height: 14
-  color: #c0c0c0
+  color: #d9c9ad
   background: #363636
 
 UIWidget

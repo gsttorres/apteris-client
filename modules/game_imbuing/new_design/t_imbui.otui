@@ -28,15 +28,15 @@ ScrollItemButton < UIButton
 SlotImbuing < UIButton
   size: 66 66
   border-width: 1
-  border-color-top: #797979
-  border-color-left: #797979
-  border-color-bottom: #2e2e2e
-  border-color-right: #2e2e2e
+  border-color-top: #3e3022
+  border-color-left: #3e3022
+  border-color-bottom: #15110d
+  border-color-right: #15110d
   $checked:
-    border-color-top: #181818
-    border-color-left: #181818
-    border-color-bottom: #727272
-    border-color-right: #727272
+    border-color-top: #100c09
+    border-color-left: #100c09
+    border-color-bottom: #392c20
+    border-color-right: #392c20
   UIWidget
     id: resource
     size: 64 64
@@ -87,7 +87,7 @@ SelectItemOrScroll < UIWidget
       margin-top: 2
       !text: tr('Pick Item or Imbue a Blank Scroll')
       font: verdana-11px-rounded
-      color: #AAAAAA
+      color: #d9c9ad
       text-auto-resize: true
     Panel
       id: itemOrScrollContent
@@ -122,7 +122,7 @@ SelectImbue < UIWidget
       margin-top: 2
       !text: tr('Pick Item or Imbue a Blank Scroll')
       font: verdana-11px-rounded
-      color: #AAAAAA
+      color: #d9c9ad
       text-auto-resize: true
     Panel
       id: itemOrScrollContent
@@ -196,7 +196,7 @@ SelectImbue < UIWidget
       margin-top: 2
       !text: tr('Select Quality and Imbuement')
       font: verdana-11px-rounded
-      color: #AAAAAA
+      color: #d9c9ad
       text-auto-resize: true
     Panel
       id: qualityAndImbuementContent
@@ -295,7 +295,7 @@ SelectImbue < UIWidget
       margin-top: 2
       !text: tr('Imbue Empty Slot with "Imbuement Name"')
       font: verdana-11px-rounded
-      color: #AAAAAA
+      color: #d9c9ad
       text-auto-resize: true
     Panel
       id: imbuementReqContent
@@ -402,7 +402,7 @@ ClearImbue < UIWidget
       margin-top: 2
       !text: tr('Pick Item or Imbue a Blank Scroll')
       font: verdana-11px-rounded
-      color: #AAAAAA
+      color: #d9c9ad
       text-auto-resize: true
     Panel
       id: itemOrScrollContent
@@ -475,7 +475,7 @@ ClearImbue < UIWidget
       margin-top: 2
       !text: tr('Selected Imbuement')
       font: verdana-11px-rounded
-      color: #AAAAAA
+      color: #d9c9ad
       text-auto-resize: true
     Panel
       id: selectedImbuementContent
@@ -521,7 +521,7 @@ ClearImbue < UIWidget
       margin-top: 2
       !text: tr('Clear Imbuement "Imbuement Name"')
       font: verdana-11px-rounded
-      color: #AAAAAA
+      color: #d9c9ad
       text-auto-resize: true
     Panel
       id: imbuementReqContent
@@ -615,7 +615,7 @@ ScrollImbue < UIWidget
       margin-top: 2
       !text: tr('Pick Item or Imbue a Blank Scroll')
       font: verdana-11px-rounded
-      color: #AAAAAA
+      color: #d9c9ad
       text-auto-resize: true
     Panel
       id: itemOrScrollContent
@@ -663,7 +663,7 @@ ScrollImbue < UIWidget
       margin-top: 2
       !text: tr('Select an Imbuement')
       font: verdana-11px-rounded
-      color: #AAAAAA
+      color: #d9c9ad
       text-auto-resize: true
     Panel
       id: qualityAndImbuementContent
@@ -744,7 +744,7 @@ ScrollImbue < UIWidget
       margin-top: 2
       !text: tr('Imbue Blank Scroll with "Imbuement Name"')
       font: verdana-11px-rounded
-      color: #AAAAAA
+      color: #d9c9ad
       text-auto-resize: true
     Panel
       id: imbuementReqContent

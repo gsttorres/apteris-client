@@ -173,7 +173,7 @@ MiniWindow
     margin-right: 50
     font: verdana-11px-monochrome
     height: 13
-    color: #ffffffe7
+    color: #efe3cfe7
     !text: tr('Battle List')
 
   Panel
@@ -266,7 +266,7 @@ MiniWindow
     margin-right: 3
     margin-top: 0
     height: 2
-    color: #cccccc
+    color: #efe3cf
 
   MiniWindowContents
     id: contentsPanel
@@ -312,10 +312,10 @@ BattleListMenuOption < ThickCheckBox
   padding: 3 6
 
   $hover:
-    background-color: #ffffff1a
+    background-color: #a080501a
 
   $disabled:
-    color: #c0c0c0ff
+    color: #d9c9adff
 
 BattleListMenuButton < UIButton
   text-align: left
@@ -326,10 +326,10 @@ BattleListMenuButton < UIButton
   margin-left: 5
 
   $hover:
-    background-color: #ffffff1a
+    background-color: #a080501a
 
   $disabled:
-    color: #c0c0c0ff
+    color: #d9c9adff
 
 BattleListSubMenu < PopupMenu
   id: battleListSubMenu

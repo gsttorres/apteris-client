@@ -29,7 +29,7 @@ MiniWindow
     margin-right: 50
     font: verdana-11px-monochrome
     height: 13
-    color: #9d9d9dff
+    color: #b9a88dff
     !text: tr('Analytics Selector')
 
   MiniWindowContents

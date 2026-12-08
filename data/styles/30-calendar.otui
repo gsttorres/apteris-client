@@ -4,7 +4,7 @@ BordedMiniWidget < UIWidget
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: parent.right
-    background-color: #2a2a2aff
+    background-color: #14100cff
     phantom: true
 
   UIWidget
@@ -12,7 +12,7 @@ BordedMiniWidget < UIWidget
     anchors.bottom: parent.bottom
     anchors.left: parent.left
     anchors.right: parent.right
-    background-color: #646464ff
+    background-color: #30261cff
     phantom: true
 
   UIWidget
@@ -20,7 +20,7 @@ BordedMiniWidget < UIWidget
     anchors.top: parent.top
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    background-color: #646464ff
+    background-color: #30261cff
     phantom: true
 
   UIWidget
@@ -28,7 +28,7 @@ BordedMiniWidget < UIWidget
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.bottom: parent.bottom
-    background-color: #2a2a2aff
+    background-color: #14100cff
     phantom: true
 
 CalendarEvent < UIWidget
@@ -51,21 +51,21 @@ CalendarDay < UICalendar
   UIWidget
     id: fill
     anchors.fill: parent
-    background-color: #484848ff
+    background-color: #211b15ff
     phantom: true
 
     $on:
-      background-color: #484848ff
+      background-color: #211b15ff
 
     $!on:
-      background-color: #414141ff
+      background-color: #1e1813ff
 
   UIWidget
     height: 2
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: parent.right
-    background-color: #646464ff
+    background-color: #30261cff
     phantom: true
 
   UIWidget
@@ -73,7 +73,7 @@ CalendarDay < UICalendar
     anchors.bottom: parent.bottom
     anchors.left: parent.left
     anchors.right: parent.right
-    background-color: #2a2a2aff
+    background-color: #14100cff
     phantom: true
 
   UIWidget
@@ -81,7 +81,7 @@ CalendarDay < UICalendar
     anchors.top: parent.top
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    background-color: #2a2a2aff
+    background-color: #14100cff
     phantom: true
 
   UIWidget
@@ -90,7 +90,7 @@ CalendarDay < UICalendar
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.bottom: parent.bottom
-    background-color: #646464ff
+    background-color: #30261cff
     phantom: true
 
   UIWidget
@@ -159,28 +159,28 @@ CalendarTopMark < UICalendar
   height: 14
   text-align: top
   text-offset: 0 -2
-  background-color: #363636ff
+  background-color: #191410ff
 
   UIWidget
     height: 1
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: parent.right
-    background-color: #2a2a2aff
+    background-color: #14100cff
 
   UIWidget
     height: 1
     anchors.bottom: parent.bottom
     anchors.left: parent.left
     anchors.right: parent.right
-    background-color: #2a2a2aff
+    background-color: #14100cff
 
   UIWidget
     width: 1
     anchors.top: parent.top
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    background-color: #2a2a2aff
+    background-color: #14100cff
 
   UIWidget
     id: brightColumn
@@ -188,7 +188,7 @@ CalendarTopMark < UICalendar
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.bottom: parent.bottom
-    background-color: #646464ff
+    background-color: #30261cff
     opacity: 1
     $on:
       opacity: 1

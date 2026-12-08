@@ -1,9 +1,9 @@
 VipGroupBox < CheckBox
   !text: tr('Empty')
-  color: #f4ecec
+  color: #efe3cf
   text-offset: 15 -1
   $hover !disabled:
-    color: #9a9999
+    color: #b9a88d
   
 IconButton < CheckBox
   size: 20 20

@@ -7,7 +7,7 @@ Item < UIItem
   color: white
 
   $disabled:
-    color: #646464
+    color: #8c7a61
 
   UIWidget
     id: tier

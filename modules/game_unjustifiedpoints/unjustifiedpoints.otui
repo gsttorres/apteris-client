@@ -67,7 +67,7 @@ MiniWindow
     margin-right: 50
     font: verdana-11px-monochrome
     height: 13
-    color: #9d9d9dff
+    color: #b9a88dff
 
   MiniWindowContents
     id: contentsPanel
@@ -90,7 +90,7 @@ MiniWindow
       margin-left: 5
       phantom: false
       !tooltip: tr('Open PvP Situations')
-      color: #b9b7b7ff
+      color: #d9c9adff
 
     SkullWidget
       id: currentSkullWidget
@@ -104,7 +104,7 @@ MiniWindow
       anchors.left: openPvpSituationsLabel.left
       font: verdana-11px-monochrome
       phantom: false
-      color: #b9b7b7ff
+      color: #d9c9adff
       margin-top: 5
 
     SkullProgressBarBackground

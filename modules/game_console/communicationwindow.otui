@@ -6,8 +6,8 @@ IgnoreListLabel < Label
   phantom: false
 
   $focus:
-    background-color: #ffffff22
-    color: #ffffff
+    background-color: #a0805022
+    color: #efe3cf
 
 WhiteListLabel < Label
   font: verdana-11px-monochrome
@@ -17,8 +17,8 @@ WhiteListLabel < Label
   phantom: false
 
   $focus:
-    background-color: #ffffff22
-    color: #ffffff
+    background-color: #a0805022
+    color: #efe3cf
 
 
 MainWindow

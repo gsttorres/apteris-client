@@ -7,7 +7,7 @@ UIWidget
     !text: 'Sound Device'
     anchors.left: parent.left
     margin-left: 2
-    color: #c0c0c0ff
+    color: #d9c9adff
     anchors.top: parent.top
 
   QtComboBox

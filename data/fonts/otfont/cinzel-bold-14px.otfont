@@ -1,0 +1,7 @@
+Font
+  name: cinzel-bold-14px
+  texture: cinzel-bold-14px
+  height: 21
+  glyph-size: 21 21
+  space-width: 4
+  spacing: 1 0

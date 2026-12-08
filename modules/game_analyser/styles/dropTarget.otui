@@ -3,7 +3,7 @@ NewMainWindow
   anchors.horizontalCenter: parent.horizontalCenter
   !text: tr('Drop Tracker Configuration')
   font: Verdana Bold-11px
-  color: #909090
+  color: #b9a88d
   size: 360 199
   @onClose:
   @onEscape: self:hide()

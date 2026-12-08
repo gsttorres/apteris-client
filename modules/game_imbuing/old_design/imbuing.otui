@@ -377,7 +377,7 @@ MainWindow
   id: imbuingWindow
   !text: tr('Imbue Item')
   size: 572 520
-  background-color: #AAAAAA
+  background-color: #5c482e
   @onEscape: modules.game_imbuing.hide()
 
   ItemInformation

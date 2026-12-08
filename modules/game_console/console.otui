@@ -102,7 +102,7 @@ ConsoleLabel < UITextEdit
   text-wrap: true
   text-auto-resize: true
   selection-color: #f4f4f4ff
-  selection-background-color: #808080ff
+  selection-background-color: #413324ff
   change-cursor-image: false
   cursor-visible: false
   editable: false
@@ -117,7 +117,7 @@ ConsolePhantomLabel < UILabel
   text-wrap: true
   text-auto-resize: true
   selection-color: #111416
-  selection-background-color: #999999
+  selection-background-color: #513f29
 
 ConsoleTabBar < MoveableTabBar
   height: 28
@@ -157,7 +157,7 @@ ConsoleTabBarButton < UIButton
   size: 96 18
   image-source: /images/ui/console_button
   image-clip: 0 18 96 18
-  color: #7f7f7fff
+  color: #8c7a61ff
   text-offset: 0 -1
   font: verdana-11px-rounded
   anchors.top: parent.top
@@ -170,11 +170,11 @@ ConsoleTabBarButton < UIButton
 
   $checked:
     image-clip: 0 0 96 18
-    color: #ffffffff
+    color: #efe3cfff
 
   $on !checked:
     image-clip: 0 18 96 18
-    color: #7f7f7fff
+    color: #8c7a61ff
 
 Panel
   id: consolePanel
@@ -423,7 +423,7 @@ Panel
     size: 96 18
     image-clip: 0 0 96 18
     icon: /images/game/console/readOnly
-    color: #dfdfdfff
+    color: #efe3cfff
     font: verdana-11px-rounded
     padding: 5
     tab-spacing: 0
@@ -432,11 +432,11 @@ Panel
     padding-right: 20
     $checked:
       image-clip: 0 0 96 18
-      color: #dfdfdfff
+      color: #efe3cfff
 
     $on !checked:
       image-clip: 0 0 96 18
-      color: #dfdfdfff
+      color: #efe3cfff
 
   UIButton
     id: sayModeButton
@@ -469,7 +469,7 @@ Panel
     max-length: 255
     height: 18
     placeholder:  "Type here to chat"
-    placeholder-color: #707070
+    placeholder-color: #8c7a61
     @onTextChange: onTextChange(self:getText())
 
   TopToggleButton
@@ -479,7 +479,7 @@ Panel
     margin-bottom: 3
     margin-right: 3
     size: 64 18
-    color: #ffffffff
+    color: #efe3cfff
     font: cipsoftFont
     !text: tr('Chat Off')
     &isChecked: false

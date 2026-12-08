@@ -22,7 +22,7 @@ ShopCategory < FlatPanel
     anchors.fill: prev
     text-offset: 24 0
     text-align: left
-    color: #C0C0C0
+    color: #d9c9ad
 
   UIWidget
     id: expandArrow
@@ -67,7 +67,7 @@ ShopSubCategory < UIWidget
     anchors.fill: prev
     text-offset: 24 0
     text-align: left
-    color: #C0C0C0
+    color: #d9c9ad
 
   UIWidget
     id: selectArrow
@@ -81,7 +81,7 @@ ShopSubCategory < UIWidget
 HistoryLabel < Label
   anchors.top: parent.top
   anchors.bottom: parent.bottom
-  color: #C0C0C0
+  color: #d9c9ad
   text-offset: 3 0
 
 HistoryWidget < UIWidget
@@ -89,16 +89,16 @@ HistoryWidget < UIWidget
   background-color: alpha
   focusable: false
   $hover:
-    background-color: #555555
+    background-color: #281f18
   $pressed:
-    background-color: #272727
+    background-color: #130f0c
 
   $alternate:
-    background-color: #383838
+    background-color: #1a1510
   $alternate hover:
-    background-color: #2e2e2e
+    background-color: #15110d
   $alternate pressed:
-    background-color: #1d1d1d
+    background-color: #110d0a
 
   HistoryLabel
     id: date
@@ -172,7 +172,7 @@ OfferBuyPrice < FlatPanel
   height: 21
   text: 0
   text-align: center
-  color: #C0C0C0
+  color: #d9c9ad
   icon: images/coin
   icon-size: 12 12
   icon-offset-x: 88
@@ -187,7 +187,7 @@ OfferDescriptionLabel < Label
   text-align: topLeft
   text-wrap: true
   text-vertical-auto-resize: true
-  color: #C0C0C0
+  color: #d9c9ad
 
 ShopBalanceWidget < FlatPanel
   image-color: #A0A0A0
@@ -200,7 +200,7 @@ ShopBalanceWidget < FlatPanel
     margin-right: 20
     text-align: right
     text: 0
-    color: #C0C0C0
+    color: #d9c9ad
 
   UIWidget
     id: coin
@@ -222,7 +222,7 @@ ShopBalanceSecondWidget < FlatPanel
     margin-right: 20
     text-align: right
     text: 0
-    color: #C0C0C0
+    color: #d9c9ad
 
   UIWidget
     anchors.right: parent.right
@@ -236,7 +236,7 @@ OfferPriceLabel < Label
   margin-right: 6
   margin-bottom: 2
   text-align: right
-  color: #C0C0C0
+  color: #d9c9ad
   visible: false
 
 OfferWidget < FlatPanel
@@ -323,13 +323,13 @@ OfferWidget < FlatPanel
     margin: 8
     text-align: topLeft
     text-wrap: true
-    color: #C0C0C0
+    color: #d9c9ad
 
 MainWindow
   id: shopWindow
   !text: 'Store'
   size: 776 533
-  color: #909090
+  color: #b9a88d
   @onEscape: modules.game_shop.hide()
   @onEnter: modules.game_shop.onSearch()
 
@@ -353,8 +353,8 @@ MainWindow
     margin: 7
     margin-right: 29
     placeholder: Type to search
-    placeholder-color: #667070
-    color: #C0C0C0
+    placeholder-color: #8c7a61
+    color: #d9c9ad
     @onTextChange: modules.game_shop.onTypeSearch(self)
 
   Button
@@ -388,7 +388,7 @@ MainWindow
     width: 64
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    color: #C0C0C0
+    color: #d9c9ad
     focusable: false
     @onClick: modules.game_shop.hide()
 
@@ -399,7 +399,7 @@ MainWindow
     anchors.top: prev.top
     anchors.right: prev.left
     margin-right: 5
-    color: #C0C0C0
+    color: #d9c9ad
     focusable: false
     @onClick: modules.game_shop.showHistory()
 
@@ -422,7 +422,7 @@ MainWindow
     text: Get
     text-align: left
     text-offset: 16 0
-    color: #C0C0C0
+    color: #d9c9ad
     image-color: #89ff89
     icon: images/coin
     icon-size: 12 12
@@ -525,7 +525,7 @@ MainWindow
       anchors.left: prevPageButton.right
       anchors.right: nextPageButton.left
       text-align: center
-      color: #C0C0C0
+      color: #d9c9ad
       text: Page 1/1
 
   FlatPanel
@@ -573,7 +573,7 @@ MainWindow
         anchors.fill: parent
         text-align: top
         margin-top: 3
-        color: #C0C0C0
+        color: #d9c9ad
 
       FlatPanel
         id: imagePanel

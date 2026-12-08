@@ -13,7 +13,7 @@ DescriptionLine < UIWidget
   Label
     id: text
     font: verdana-11px-antialised
-    color: #dfdfdf
+    color: #efe3cf
     text-wrap: true
     text-auto-resize: true
     anchors.left: parent.left
@@ -29,7 +29,7 @@ historyData2 < UIWidget
     id: date
     width: 148
     text-align: left
-    color: #dfdfdfcf
+    color: #efe3cfcf
     phantom: false
     margin-left: 4
 
@@ -126,7 +126,7 @@ StoreLightFlatPanel < UIWidget
 
 StoreButton < UIButton
   font: verdana-11px-antialised
-  color: #dfdfdfff
+  color: #efe3cfff
   size: 106 23
   text-offset: 0 0
   image-source:  /game_store/images/button
@@ -144,7 +144,7 @@ StoreButton < UIButton
     text-offset: 1 1
 
   $disabled:
-    color: #dfdfdf88
+    color: #efe3cf88
     opacity: 0.8
 
 StoreWindow < UIWindow
@@ -152,7 +152,7 @@ StoreWindow < UIWindow
   font: verdana-11px-antialised
   size: 200 200
   opacity: 1
-  color: #dfdfdf
+  color: #efe3cf
   text-offset: 0 6
   text-align: top
   image-source:   /game_store/images/window
@@ -164,14 +164,14 @@ StoreWindow < UIWindow
   padding-bottom: 16
 
   $disabled:
-    color: #dfdfdf88
+    color: #efe3cf88
 
   $dragging:
     opacity: 0.8
 
 StoreFlatLabel < UILabel
   font: verdana-11px-antialised
-  color: #dfdfdf
+  color: #efe3cf
   size: 86 20
   text-offset: 3 3
   image-source:  /game_store/images/panel_flat
@@ -179,7 +179,7 @@ StoreFlatLabel < UILabel
   clipping: true
 
   $disabled:
-    color: #dfdfdf88
+    color: #efe3cf88
 
 storeCategory < UIWidget
   size: 180 22
@@ -222,7 +222,7 @@ storeCategory < UIWidget
       text-align: center
       text-auto-resize: true
       !text: tr('General Stats')
-      color: #ffffff
+      color: #efe3cf
       font: cipsoftFont
       $checked:
         text-offset: 12 10
@@ -293,7 +293,7 @@ confirmarSHOP < UIMessageBox
     text-wrap: true
     text-auto-resize: true
     text-offset: 5 0
-    color: #c0c0c0ff
+    color: #d9c9adff
     margin-top: 32
     text-align: center
 
@@ -352,6 +352,6 @@ BorderBox < UIWidget
   border-width-left: 1
   border-color-left: black
   border-width-bottom: 1
-  border-color-bottom: #747474
+  border-color-bottom: #3a2e21
   border-width-right: 1
-  border-color-right: #747474
+  border-color-right: #3a2e21

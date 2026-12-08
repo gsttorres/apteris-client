@@ -35,7 +35,7 @@ MiniWindow
     margin-right: 50
     font: verdana-11px-monochrome
     height: 13
-    color: #9d9d9dff
+    color: #b9a88dff
     !text: tr('Supply Analyser')
 
   ScrollablePanel
@@ -49,7 +49,7 @@ MiniWindow
       anchors.top: parent.top
       anchors.left: parent.left
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     UIWidget
@@ -67,7 +67,7 @@ MiniWindow
       anchors.right: prev.left
       margin-right: 4
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     Label
@@ -77,7 +77,7 @@ MiniWindow
       anchors.left: parent.left
       margin-top: 5
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     UIWidget
@@ -95,7 +95,7 @@ MiniWindow
       anchors.right: prev.left
       margin-right: 4
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     HorizontalSeparator
@@ -133,7 +133,7 @@ MiniWindow
       anchors.left: parent.left
       margin-top: 5
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     UIWidget
@@ -152,7 +152,7 @@ MiniWindow
       anchors.right: prev.left
       margin-right: 4
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     UIWidget
@@ -194,7 +194,7 @@ MiniWindow
     UIGraph
       id: graphPanel
       capacity: 3600
-      background-color: #383636
+      background-color: #191410
       color: red
       size: 129 83
       anchors.top: prev.top

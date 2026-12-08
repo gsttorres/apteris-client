@@ -13,7 +13,7 @@ SkillNameLabel < GameLabel
   anchors.left: parent.left
   anchors.top: parent.top
   anchors.bottom: parent.bottom
-  color: #C0C0C0
+  color: #d9c9ad
 
 SkillValueLabel < GameLabel
   id: value
@@ -23,7 +23,7 @@ SkillValueLabel < GameLabel
   anchors.top: parent.top
   anchors.bottom: parent.bottom
   anchors.left: prev.left
-  color: #C0C0C0
+  color: #d9c9ad
 
 ImageSkill < UIWidget
   id: icon
@@ -113,7 +113,7 @@ MiniWindow
     font: verdana-11px-monochrome
     height: 13
     !text: tr('Skills')
-    color: #9d9d9dff
+    color: #b9a88dff
 
   MiniWindowContents
     padding-left: 5
@@ -619,10 +619,10 @@ SkillsSubMenuOption < ThickCheckBox
   padding: 3 6
 
   $hover:
-    background-color: #ffffff1a
+    background-color: #a080501a
 
   $disabled:
-    color: #c0c0c0ff
+    color: #d9c9adff
 
 SkillsListOption < UIButton
   text-align: left
@@ -633,10 +633,10 @@ SkillsListOption < UIButton
   margin-left: 5
 
   $hover:
-    background-color: #ffffff1a
+    background-color: #a080501a
 
   $disabled:
-    color: #c0c0c0ff
+    color: #d9c9adff
 
 SkillsListSubMenu < PopupMenu
   id: skillsListSubMenu

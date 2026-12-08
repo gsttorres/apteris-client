@@ -133,7 +133,7 @@ UIWidget
           margin-left: 5
           height: 17
           placeholder: Type to search
-          placeholder-color: #6E706F
+          placeholder-color: #8c7a61
           @onTextChange: modules.game_cyclopedia.Cyclopedia.onSearchTextChange(self:getText(), self:getParent():getParent())
 
         UIWidget
@@ -177,9 +177,9 @@ UIWidget
             cell-spacing: 2
             flow: true
           CharmCreatureName
-            background-color: #484848
+            background-color: #211b15
           CharmCreatureName
-            background-color: #414141
+            background-color: #1e1813
         VerticalQtScrollBar
           id: CreatureListScrollbar
           anchors.top: parent.top
@@ -254,7 +254,7 @@ UIWidget
         margin-right: 4
         !text: tr('0')
         text-auto-resize: true
-        color: #BDBDBD
+        color: #d9c9ad
 
   QtPanel
     id: mainPanelCharmsType
@@ -335,9 +335,9 @@ UIWidget
         padding: 1
         width: 10
         focusable: true
-        background-color: #404040
+        background-color: #1d1712
         border-width: 1
-        border-color: #272727
+        border-color: #130f0c
         padding: 1
         auto-focus: first
         layout:

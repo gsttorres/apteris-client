@@ -14,7 +14,7 @@ FloatingInputWindow
     !text: tr('Add to VIP list')
     text-align: center
     font: verdana-11px-antialised
-    color: #909090
+    color: #b9a88d
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: parent.right
@@ -69,7 +69,7 @@ FloatingInputWindow
     !text: tr('Cancel')
     font: cipsoftFont
     size: 43 20
-    color: #ffffff
+    color: #efe3cf
     @onClick: modules.game_viplist.destroyAddWindow()
 
   StoreButton
@@ -82,5 +82,5 @@ FloatingInputWindow
     !text: tr('Ok')
     font: cipsoftFont
     size: 43 20
-    color: #ffffff
+    color: #efe3cf
     @onClick: modules.game_viplist.addVip()

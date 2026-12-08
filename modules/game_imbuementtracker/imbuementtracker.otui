@@ -7,10 +7,10 @@ ImbuementTrackerMenuOption < ThickCheckBox
   padding: 3 6
 
   $hover:
-    background-color: #ffffff1a
+    background-color: #a080501a
 
   $disabled:
-    color: #c0c0c0ff
+    color: #d9c9adff
 
 ImbuementTrackerMenu < PopupMenu
   id: imbuementTrackerMenu
@@ -102,7 +102,7 @@ ImbuementTracker < MiniWindow
     font: verdana-11px-monochrome
     height: 13
     !text: tr('Imbuements')
-    color: #9d9d9dff
+    color: #b9a88dff
 
   MiniWindowContents
     id: contentsPanel

@@ -72,7 +72,7 @@ UIWidget
       margin-left: 5
       text-auto-resize: true
       !text: tr('Prowess')
-      color: #BCBCBC
+      color: #d9c9ad
     Label
       id: Text2
       anchors.top: Info2.top
@@ -80,7 +80,7 @@ UIWidget
       margin-left: 5
       text-auto-resize: true
       !text: tr('Expertise')
-      color: #BCBCBC
+      color: #d9c9ad
     Label
       id: Text3
       anchors.top: Info3.top
@@ -88,7 +88,7 @@ UIWidget
       margin-left: 5
       text-auto-resize: true
       !text: tr('Mastery')
-      color: #BCBCBC
+      color: #d9c9ad
   UIWidget
     id: FilterBase
     anchors.left: StarBase.right
@@ -102,7 +102,7 @@ UIWidget
     !text: tr('Filter')
     text-align: top
     text-offset: 0 4
-    color: #919191
+    color: #b9a88d
     CheckBox
       id: BaneCheck
       anchors.top: parent.top
@@ -230,7 +230,7 @@ UIWidget
     margin-bottom: 5
     size: 150 20
     placeholder: Type to search
-    placeholder-color: #6E706F
+    placeholder-color: #8c7a61
     @onTextChange: modules.game_cyclopedia.Cyclopedia.BosstiarySearchText(self:getText())
   UIWidget
     id: SearchClearButton
@@ -250,7 +250,7 @@ UIWidget
     size: 60 20
     text-align: center
     !text: tr('1 / 1')
-    color: #C2C2C2
+    color: #d9c9ad
   Button
     id: NextPageButton
     anchors.left: PageValue.right

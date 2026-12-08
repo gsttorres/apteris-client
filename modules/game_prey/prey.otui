@@ -160,7 +160,7 @@ NoCreaturePanel < Panel
     anchors.left: parent.left
     anchors.right: parent.right
     height: 20
-    background-color: #262626
+    background-color: #130f0c
     border: 1 black
     id: noBonusIcon
     @onHoverChange: modules.game_prey.onHover(self)
@@ -367,7 +367,7 @@ InactivePreyPanel < Panel
       font: verdana-11px-rounded
       text-align: center
       !text: tr('No creature selected')
-      color: #cfcfcf
+      color: #efe3cf
 
     UICreature
       id: creature
@@ -413,7 +413,7 @@ InactivePreyPanel < Panel
       padding-left: 4
       padding-right: 18
       placeholder: Type to search
-      placeholder-color: #6e706f
+      placeholder-color: #8c7a61
       @onTextChange: modules.game_prey.onRaceSearchTextChanged(self)
 
     UIWidget
@@ -572,7 +572,7 @@ GoldLabel < FlatPanel
 
 PreyCreatureBox < UICheckBox
   border-width: 1
-  border-color: #ffffff
+  border-color: #a08050
   padding: 3
   @onClick: modules.game_prey.onItemBoxChecked(self)
 
@@ -584,14 +584,14 @@ PreyCreatureBox < UICheckBox
     margin-top: 3
 
   $checked on:
-    border-color: #ffffff
+    border-color: #a08050
 
   $!checked:
     border-color: alpha
 
   $!on:
     image-color: #ffffff88
-    color: #aaaaaa88
+    color: #d9c9ad88
 
 PreyCreatureListItem < UICheckBox
   height: 22
@@ -600,7 +600,7 @@ PreyCreatureListItem < UICheckBox
   focusable: false
   text-align: left
   font: verdana-11px-rounded
-  color: #c0c0c0
+  color: #d9c9ad
   border-width: 1
   border-color: alpha
   background-color: alpha
@@ -612,7 +612,7 @@ PreyCreatureListItem < UICheckBox
   $checked on:
     background-color: #1c4d75ff
     border-color: #6fb1e9ff
-    color: #ffffff
+    color: #efe3cf
 
   $!checked:
     border-color: alpha
@@ -808,7 +808,7 @@ PreyTracker < MiniWindow
     margin-right: 50
     font: verdana-11px-monochrome
     height: 13
-    color: #9d9d9dff
+    color: #b9a88dff
 
   MiniWindowContents
     id: contentsPanel

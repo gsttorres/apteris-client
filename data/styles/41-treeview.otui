@@ -7,7 +7,7 @@ ButtonTibia14 < UIButton
   image-border: 3
   padding: 5 10 5 10
   opacity: 1.0
-  color: #b9b9b9ff
+  color: #d9c9adff
 
   $on:
     margin-top: -1
@@ -28,9 +28,9 @@ TreeCategory < UIWidget
   border-width-left: 1
   border-color-left: black
   border-width-bottom: 1
-  border-color-bottom: #747474
+  border-color-bottom: #3a2e21
   border-width-right: 1
-  border-color-right: #747474
+  border-color-right: #3a2e21
   phantom: true
 
   UIWidget
@@ -67,7 +67,7 @@ TreeCategory < UIWidget
       margin-left: -12
       text-align: left
       !text: tr('General Stats')
-      color: #ffffff
+      color: #efe3cf
       phantom: true
 
       font: cipsoftFont
@@ -103,9 +103,9 @@ TreeSubCategory < TreeCategory
   border-width-left: 1
   border-color-left: black
   border-width-bottom: 1
-  border-color-bottom: #747474
+  border-color-bottom: #3a2e21
   border-width-right: 1
-  border-color-right: #747474
+  border-color-right: #3a2e21
 
 
 
@@ -115,9 +115,9 @@ SubCategoryContainer < UIWidget
   border-width-left: 1
   border-color-left: black
   border-width-bottom: 1
-  border-color-bottom: #747474
+  border-color-bottom: #3a2e21
   border-width-right: 1
-  border-color-right: #747474
+  border-color-right: #3a2e21
   margin-top: -8
   phantom: true
   visible: false

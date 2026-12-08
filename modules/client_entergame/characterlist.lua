@@ -777,8 +777,8 @@ function CharacterList.rebuildCharactersList()
 
     local showAppearance = shouldShowAppearance()
     local showOutfits = showAppearance and getShowOutfits()
-    local oddRowColor = showAppearance and '#484848' or '#565656'
-    local evenRowColor = showAppearance and '#414141' or '#4f4f4f'
+    local oddRowColor = showAppearance and '#1e1813' or '#221b15'
+    local evenRowColor = showAppearance and '#15110d' or '#100c09'
     local focused = characterList:getFocusedChild()
     local focusName = focused and focused.characterName or g_settings.get('last-used-character')
     local focusWorld = focused and focused.worldName or g_settings.get('last-used-world')

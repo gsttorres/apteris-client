@@ -19,7 +19,7 @@ Panel
     text-auto-resize: true
     width: 120
     padding: 2
-    color: #ffffff
+    color: #efe3cf
     font: verdana-11px-monochrome
 
   UIParticles

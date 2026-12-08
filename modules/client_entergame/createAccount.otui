@@ -14,7 +14,7 @@ WorldWidget < UIWidget
 
   Label
     id: details
-    color: #aaaaaa
+    color: #d9c9ad
     anchors.top: parent.top
     anchors.left: parent.left
     font: verdana-11px-monochrome
@@ -23,7 +23,7 @@ WorldWidget < UIWidget
     text-offset: 2 0
 
     $on:
-      color: #ffffff
+      color: #efe3cf
 
 PanelCreateYourAccount < Panel
   id: searchTemplate
@@ -306,10 +306,10 @@ MainWindow
         text-offset: 1 1
 
       $disabled:
-        color: #dfdfdf88
+        color: #efe3cf88
         opacity: 0.8
       $!disabled:
-        color: #ffffff
+        color: #efe3cf
         opacity: 1
     HorizontalSeparator
       margin-top: 5
@@ -362,32 +362,32 @@ MainWindow
       Panel
         id: textEditEmail
 
-        background-color: #C0C0C0
+        background-color: #6d5535
         border: 1 black
         visible: false
         height: 20
         visible:false
-        color: #3F3F3F
+        color: #5e5040
         text-vertical-auto-resize: true
         text-wrap:true
       Panel
         id: textEditRepeatPassword
-        background-color: #C0C0C0
+        background-color: #6d5535
         border: 1 black
         height: 20
         margin-top: 46
         visible:false
-        color: #3F3F3F
+        color: #5e5040
         text-vertical-auto-resize: true
         text-wrap:true
       Panel
         id: textEditCharacter
         &test: panelCharacterName
-        background-color: #C0C0C0
+        background-color: #6d5535
         border: 1 black
         margin-top: 125
         visible:false
-        color: #3F3F3F
+        color: #5e5040
         text-vertical-auto-resize: true
         text-wrap:true
 
@@ -399,7 +399,7 @@ MainWindow
       margin-top: 20
       size: 260 100
       layout: verticalBox
-      background-color: #C0C0C0
+      background-color: #6d5535
       border: 1 black
       visible: false
       Panel
@@ -407,7 +407,7 @@ MainWindow
         layout: horizontalBox
         Label
           text-auto-resize: true
-          color: #3F3F3F
+          color: #5e5040
           text: Password Requirements
           text-offset: 5 5
       Panel
@@ -427,7 +427,7 @@ MainWindow
 
         Label
           text-auto-resize: true
-          color: #3F3F3F
+          color: #5e5040
           text: 10 - 29 Characters
           text-offset: 10 2
 
@@ -448,7 +448,7 @@ MainWindow
 
         Label
           text-auto-resize: true
-          color: #3F3F3F
+          color: #5e5040
           text: No invalid Character
           text-offset: 10 2
 
@@ -469,7 +469,7 @@ MainWindow
 
         Label
           text-auto-resize: true
-          color: #3F3F3F
+          color: #5e5040
           text: At least one lower case letter (a-z)
           text-offset: 10 2
       Panel
@@ -489,7 +489,7 @@ MainWindow
 
         Label
           text-auto-resize: true
-          color: #3F3F3F
+          color: #5e5040
           text: At least one upper case letter (A-Z)
           text-offset: 10 2
       Panel
@@ -509,7 +509,7 @@ MainWindow
 
         Label
           text-auto-resize: true
-          color: #3F3F3F
+          color: #5e5040
           text: At least one number(0-9)
           text-offset: 10 2
   Panel
@@ -570,7 +570,7 @@ MainWindow
 
       TextList
         id: textListAllWorlds
-        background-color: #404040
+        background-color: #1d1712
         anchors.top: prev.bottom
         anchors.left: parent.left
         anchors.bottom: parent.bottom
@@ -588,7 +588,7 @@ MainWindow
       MiniPanel
         id: worldInfo
         text: World Name
-        background-color: #404040
+        background-color: #1d1712
         anchors.top: panelSelectworldAndPvp.bottom
         anchors.left: textListAllWorlds.right
         anchors.right: parent.right
@@ -604,13 +604,13 @@ MainWindow
 
           Label
             width: 110
-            color: #dfdfdf
+            color: #efe3cf
             text: Player Online:
 
           Label
             id: PlayersOnline
             text-auto-resize: true
-            color: #dfdfdf
+            color: #efe3cf
 
         Panel
           height: 14
@@ -619,13 +619,13 @@ MainWindow
 
           Label
             width: 110
-            color: #dfdfdf
+            color: #efe3cf
             text: PvP Type:
 
           Label
             id: PvPType
             text-auto-resize: true
-            color: #dfdfdf
+            color: #efe3cf
 
         Panel
           height: 14
@@ -634,13 +634,13 @@ MainWindow
 
           Label
             width: 110
-            color: #dfdfdf
+            color: #efe3cf
             text: World Locations:
 
           Label
             id: Region
             text-auto-resize: true
-            color: #dfdfdf
+            color: #efe3cf
 
         Panel
           height: 14
@@ -649,13 +649,13 @@ MainWindow
 
           Label
             width: 110
-            color: #dfdfdf
+            color: #efe3cf
             text: Creation Date
 
           Label
             id: CreationDate
             text-auto-resize: true
-            color: #dfdfdf
+            color: #efe3cf
 
         Panel
           height: 14
@@ -664,13 +664,13 @@ MainWindow
 
           Label
             width: 110
-            color: #dfdfdf
+            color: #efe3cf
             text: BattleEye Status:
 
           Label
             id: BattlEyeActivationTimestamp
             text-auto-resize: true
-            color: #dfdfdf
+            color: #efe3cf
 
         Panel
           height: 14
@@ -679,13 +679,13 @@ MainWindow
 
           Label
             width: 110
-            color: #dfdfdf
+            color: #efe3cf
             text: Premium Only:
 
           Label
             id: PremiumOnly
             text-auto-resize: true
-            color: #dfdfdf
+            color: #efe3cf
 
         Panel
           height: 14
@@ -694,13 +694,13 @@ MainWindow
 
           Label
             width: 110
-            color: #dfdfdf
+            color: #efe3cf
             text: Transfer Type:
 
           Label
             id: TransferType
             text-auto-resize: true
-            color: #dfdfdf
+            color: #efe3cf
 
     HorizontalSeparator
       id:separadorThee

@@ -54,7 +54,7 @@ UIWidget
       !text: 'Floor View Mode:'
       anchors.left: parent.left
       margin-left: 18
-      color: #c0c0c0ff
+      color: #d9c9adff
       anchors.verticalCenter: parent.verticalCenter
 
     QtComboBox

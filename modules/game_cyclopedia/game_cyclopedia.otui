@@ -10,15 +10,15 @@ MainWindow
     anchors.top: parent.top
     anchors.left: parent.left
     size: 668 36
-    background-color: #404040
+    background-color: #1d1712
     border-width-top: 1
     border-color-top: black
     border-width-left: 1
     border-color-left: black
     border-width-bottom: 1
-    border-color-bottom: #747474
+    border-color-bottom: #3a2e21
     border-width-right: 1
-    border-color-right: #747474
+    border-color-right: #3a2e21
 
     UIButton
       id: items
@@ -236,7 +236,7 @@ MainWindow
     !text: tr('Close')
     //font: verdana-bold-8px-antialiased
     text-offset: 0 -1
-    color: #C0C0C0
+    color: #d9c9ad
     @onClick: toggle()
   Button
     id: BackButton
@@ -247,7 +247,7 @@ MainWindow
     !text: tr('Back')
     //font: verdana-bold-8px-antialiased
     text-offset: 0 -1
-    color: #C0C0C0
+    color: #d9c9ad
     enabled: false
     @onClick: toggleBack()
   HorizontalSeparator
@@ -276,7 +276,7 @@ MainWindow
       margin-right: 4
       !text: tr('0')
       text-auto-resize: true
-      color: #BDBDBD
+      color: #d9c9ad
   UIWidget
     id: CharmsBase
     anchors.bottom: parent.bottom
@@ -298,7 +298,7 @@ MainWindow
       margin-right: 4
       !text: tr('0')
       text-auto-resize: true
-      color: #BDBDBD
+      color: #d9c9ad
 
   UIWidget
     id: CharmsBase1410
@@ -323,7 +323,7 @@ MainWindow
       margin-right: 4
       !text: tr('0 / 0')
       text-auto-resize: true
-      color: #BDBDBD
+      color: #d9c9ad
   Button
     id: BestiaryTrackerButton
     size: 90 20
@@ -334,4 +334,4 @@ MainWindow
     font: small-9px
     @onClick: modules.game_cyclopedia.Cyclopedia.toggleBestiaryTracker()
     text-offset: 0 -1
-    color: #C0C0C0
+    color: #d9c9ad

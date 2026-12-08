@@ -64,7 +64,7 @@ CreatureButton < UICreatureButton
     id: label
     anchors.left: emblem.right
     anchors.top: creature.top
-    color: #888888
+    color: #b9a88d
     margin-left: 2
     phantom: true
     text-auto-resize: true

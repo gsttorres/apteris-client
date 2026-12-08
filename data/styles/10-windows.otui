@@ -1,9 +1,9 @@
 Window < UIWindow
-  font: verdana-11px-antialised
+  font: cinzel-bold-14px
   size: 200 200
   opacity: 1
-  color: #dfdfdf
-  text-offset: 0 6
+  color: #f2d9a8
+  text-offset: 0 5
   text-align: top
   image-source: /images/ui/window
   image-border: 6
@@ -15,7 +15,7 @@ Window < UIWindow
   display-sound: 2785
 
   $disabled:
-    color: #dfdfdf88
+    color: #efe3cf88
 
   $dragging:
     opacity: 0.8
@@ -50,9 +50,9 @@ UpdaterMainWindow < StaticWindow
   padding-bottom: 3
 
 NewWindow < UIWindow
-  font: Verdana Bold-11px
+  font: cinzel-bold-12px
   size: 200 200
-  color: #909090
+  color: #f2d9a8
   text-offset: -2 1
   image-source: /images/ui/popupwindow
   image-border: 4
@@ -80,7 +80,7 @@ NewStaticMainWindow < NewStaticWindow
 WindowCyclopedia < UIWindow
   font: Verdana Bold-11px
   size: 200 200
-  color: #909090
+  color: #b9a88d
   text-offset: -2 1
   image-source: /images/ui/popupwindow
   image-border: 4
@@ -93,7 +93,7 @@ WindowCyclopedia < UIWindow
 WindowPodium < UIWindow
   font: Verdana Bold-11px
   size: 200 200
-  color: #909090
+  color: #b9a88d
   text-offset: -2 1
   image-source: /images/ui/popupwindow
   image-border: 4
@@ -103,7 +103,7 @@ ActionAssignWindow < MainWindow
   id: assignWindow
   size: 400 215
   font: Verdana Bold-11px
-  color: #909090
+  color: #b9a88d
 
   Label
     id: chatMode
@@ -114,7 +114,7 @@ ActionAssignWindow < MainWindow
     text-auto-resize: true
     text: Mode: "Chat On"
     font: Verdana Bold-11px
-    color: #c0c0c0
+    color: #d9c9ad
 
   FlatLabel
     id: display
@@ -125,7 +125,7 @@ ActionAssignWindow < MainWindow
     margin-top: 10
     text-align: center
     font: Verdana Bold-11px
-    color: #c0c0c0
+    color: #d9c9ad
 
   Label
     id: desc
@@ -138,7 +138,7 @@ ActionAssignWindow < MainWindow
     text-wrap: true
     text: Click "Ok" to assign the hotkey. Click "Clear" to remove the hotkey from "
     font: Verdana Bold-11px
-    color: #c0c0c0
+    color: #d9c9ad
 
   Label
     id: warning
@@ -198,7 +198,7 @@ WindowPanel < Panel
 TransparentWindow < UIWindow
   font: verdana-11px-antialised
   size: 200 200
-  color: #8f8f8f
+  color: #b9a88d
   text-offset: 0 2
   text-align: top
 
@@ -227,7 +227,7 @@ RulesWindow < NewHeadlessWindow
       text-align: center
       padding: 1
       focusable: false
-      background-color: #484848
+      background-color: #211b15
     
     HorizontalSeparator
       id: separator
@@ -259,5 +259,5 @@ RulesWindow < NewHeadlessWindow
       !tooltip: tr('I have read and I agree to the Extended Terms and Conditions.')
       margin-bottom: 5
       font: Verdana Bold-11px
-      color: #c0c0c0
+      color: #d9c9ad
       text-auto-resize: true

@@ -7,7 +7,7 @@ NPCOfferLabel < Label
 NPCItemBox < UICheckBox
   border-width: 1
   border-color: #000000
-  color: #aaaaaa
+  color: #d9c9ad
   text-align: center
   text-offset: 0 20
   @onCheckChange: modules.game_npctrade.onItemBoxChecked(self)
@@ -21,14 +21,14 @@ NPCItemBox < UICheckBox
     margin-top: 5
 
   $checked on:
-    border-color: #ffffff
+    border-color: #a08050
 
   $!checked:
     border-color: #000000
 
   $!on:
     image-color: #ffffff88
-    color: #aaaaaa88
+    color: #d9c9ad88
 
 MainWindow
   id: npcWindow

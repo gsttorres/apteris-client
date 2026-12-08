@@ -18,7 +18,7 @@ TextListQuestLog < Panel
     padding: 1
     width: 10
     focusable: true
-    background-color: #404040
+    background-color: #1d1712
     auto-focus: first
 
   VerticalQtScrollBar
@@ -50,7 +50,7 @@ MultiLineQuestLog < Panel
     width: 10
     focusable: false
     text-wrap: true
-    background-color: #404040
+    background-color: #1d1712
 
 
   VerticalQtScrollBar
@@ -69,7 +69,7 @@ TextEditQuestLog < Panel
     margin-left: 5
     height: 17
     placeholder: Type to search
-    placeholder-color: #6E706F
+    placeholder-color: #8c7a61
     @onTextChange : onSearchTextChange(self:getText())
 
   UIWidget
@@ -90,14 +90,14 @@ TextEditQuestLog < Panel
       image-color: gray
 
 QuestLogLabel < UIWidget
-  color: #C0C0C0
+  color: #d9c9ad
   text-align: left
   text-offset: 15 0
   focusable: true
   icon-align: left
 
   $checked:
-    color: #F6F6F6
+    color: #efe3cf
   CheckBoxButton
     id: iconShow
     anchors.right: parent.right
@@ -144,7 +144,7 @@ QuestLogTracker < MiniWindow
     margin-right: 50
     font: verdana-11px-monochrome
     height: 13
-    color: #9d9d9dff
+    color: #b9a88dff
 
   UIButton
     id: menuButton
@@ -212,10 +212,10 @@ ButtonTrackerMenuOption < UIButton
   padding: 3 6
 
   $hover:
-    background-color: #ffffff1a
+    background-color: #a080501a
 
   $disabled:
-    color: #c0c0c0ff
+    color: #d9c9adff
 
 QuestTrackerLabel < Panel
   height: 20
@@ -231,12 +231,12 @@ QuestTrackerLabel < Panel
     text-align: left
     text-wrap: true
     text-auto-resize: true
-    color: #cccccc
+    color: #efe3cf
     &onMousePress: modules.game_questlog.onQuestTrackerDescriptionClick
     
     $hover:
-      color: #ffffff
-      background-color: #ffffff11
+      color: #efe3cf
+      background-color: #a0805011
   HorizontalSeparator
     margin-top: 3
 

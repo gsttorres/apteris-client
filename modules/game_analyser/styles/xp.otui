@@ -27,7 +27,7 @@ MiniWindow
     margin-right: 50
     font: verdana-11px-monochrome
     height: 13
-    color: #9d9d9dff
+    color: #b9a88dff
     !text: tr('XP Analyser')
 
   ScrollablePanel
@@ -47,7 +47,7 @@ MiniWindow
       anchors.top: topParent.bottom
       anchors.left: parent.left
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     Label
@@ -56,7 +56,7 @@ MiniWindow
       anchors.top: topParent.top
       anchors.right: parent.right
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     Label
@@ -66,7 +66,7 @@ MiniWindow
       anchors.left: parent.left
       margin-top: 5
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     Label
@@ -75,7 +75,7 @@ MiniWindow
       anchors.top: prev.top
       anchors.right: parent.right
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     Label
@@ -85,7 +85,7 @@ MiniWindow
       anchors.left: parent.left
       margin-top: 5
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     Label
@@ -94,7 +94,7 @@ MiniWindow
       anchors.top: prev.top
       anchors.right: parent.right
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     Label
@@ -104,7 +104,7 @@ MiniWindow
       anchors.left: parent.left
       margin-top: 5
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     Label
@@ -113,7 +113,7 @@ MiniWindow
       anchors.top: prev.top
       anchors.right: parent.right
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     Label
@@ -123,7 +123,7 @@ MiniWindow
       anchors.left: parent.left
       margin-top: 5
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     Label
@@ -132,7 +132,7 @@ MiniWindow
       anchors.top: prev.top
       anchors.right: parent.right
       text-auto-resize: true
-      color: #c0c0c0
+      color: #d9c9ad
       font: Verdana Bold-11px
 
     ProgressBar
@@ -191,7 +191,7 @@ MiniWindow
     UIGraph
       id: graphPanel
       capacity: 3600
-      background-color: #383636
+      background-color: #191410
       color: red
       size: 129 83
       anchors.top: prev.top
