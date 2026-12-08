@@ -494,7 +494,7 @@ return {
     },
     -- Apteris: o quadro de vida/mana da coluna (no layout livre, uma janela solta)
     showSidebarStatusBars             = {
-        value = false,
+        value = true,
         action = function(value)
             if modules.game_apterislayout and modules.game_apterislayout.setSidebarStatusVisible then
                 modules.game_apterislayout.setSidebarStatusVisible(value)

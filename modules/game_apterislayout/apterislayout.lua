@@ -12,6 +12,7 @@ local CHAT_DEFAULT = { width = 560, height = 190 }
 local CHAT_ALPHA = '#ffffffa0'
 
 local applied = false
+local applyEvent = nil
 local xpBar = nil
 local hpBar = nil
 local mpBar = nil
@@ -931,6 +932,8 @@ end
 
 function undo()
   removeEvent(saveEvent)
+  removeEvent(applyEvent)
+  applyEvent = nil
   if not applied then return end
   applied = false
   giveZoomKeys()
@@ -947,7 +950,7 @@ function undo()
   floatEvent = nil
   for _, panel in ipairs(sidePanels()) do panel:show() end
   local health = gi().getRootPanel():recursiveGetChildById('mainhealthmanapanel')
-  if health then health:setVisible(option('showSidebarStatusBars', false) and true or false) end
+  if health then health:setVisible(option('showSidebarStatusBars', true) and true or false) end
   classicStatsBar(option('showCustomStatusBars', true))
   sidebarOptionRow(true)
   if resetButton then resetButton:destroy() resetButton = nil end
@@ -957,30 +960,76 @@ function undo()
   if splitter then splitter:show() end
 end
 
+-- devolve as mini-janelas soltas para a coluna da direita e grava isso no CharMiniWindows
+-- (senao o cliente as recoloca soltas no proximo login, ou o "Restaurar" as poe no lugar antigo)
+local FIXED_PANELS = { mainmappanel = true, maininventorypanel = true, mainhealthmanapanel = true, mainoptionspanel = true }
+local function dockWindows()
+  local right = gi().getRightPanel()
+  local root = gi().getRootPanel()
+  local mainRight = root:recursiveGetChildById('gameMainRightPanel')
+  for _, child in ipairs(root:getChildren()) do
+    if child:getClassName() == 'UIMiniWindow' then
+      local id = child:getId()
+      local target = nil
+      if FIXED_PANELS[id] then
+        target = mainRight -- paineis fixos da coluna (vida/mana, botoes) voltam para o lugar deles
+      elseif child.free or child:getChildById('closeButton') then
+        target = right
+      end
+      if target then
+        child.free = nil
+        root:removeChild(child)
+        target:addChild(child)
+        if child.saveParent then child:saveParent(target) end
+      end
+    end
+  end
+end
+
 function resetLayout()
   store(nil)
   if not applied then return end
   -- tudo volta para a coluna e e espalhado de novo no padrao
   undo()
-  local right = gi().getRightPanel()
-  local root = gi().getRootPanel()
-  for _, child in ipairs(root:getChildren()) do
-    if child:getClassName() == 'UIMiniWindow' and child:isVisible() then
-      root:removeChild(child)
-      right:addChild(child)
-    end
-  end
+  dockWindows()
   apply()
+end
+
+local function freeViewMode()
+  return gi().currentViewMode == 2
 end
 
 function init()
   origApply = gi().applyExtendedViewLayout
   gi().applyExtendedViewLayout = function(extendedView)
-    if not extendedView then undo() end
+    removeEvent(applyEvent)
+    applyEvent = nil
+    if not extendedView and applied then
+      undo()
+      dockWindows()
+    end
+    -- ao trocar de modo as colunas mudam de altura e o container fecha as janelas que
+    -- "nao cabem"; guardamos as abertas para reabri-las soltas depois
+    local opened = {}
+    if extendedView and not applied then
+      for _, panel in ipairs(sidePanels()) do
+        for _, child in ipairs(panel:getChildren()) do
+          -- so janelas de verdade (com botao fechar); paineis fixos como vida/mana e botoes ficam de fora
+          if child:getClassName() == 'UIMiniWindow' and child:isExplicitlyVisible() and child:getChildById('closeButton') then table.insert(opened, child) end
+        end
+      end
+    end
     origApply(extendedView)
     if extendedView then
       -- depois do addEvent do console (que trava o arraste do chat)
-      scheduleEvent(apply, 150)
+      applyEvent = scheduleEvent(function()
+        applyEvent = nil
+        if not freeViewMode() then return end
+        apply()
+        for _, w in ipairs(opened) do
+          if not w:isDestroyed() and not w:isExplicitlyVisible() then addMiniWindow(w) end
+        end
+      end, 150)
     end
   end
   connect(g_game, { onGameEnd = undo, onPingBack = updateNet })
@@ -989,7 +1038,7 @@ function init()
   connect(g_window, { onResize = clampLater })
   connect(gi().getRootPanel(), { onGeometryChange = clampLater })
   connect(gi().getMapPanel(), { onGeometryChange = fitMap })
-  if g_game.isOnline() and g_gameConfig.isExtendedViewUI() then
+  if g_game.isOnline() and freeViewMode() then
     apply()
   end
 end

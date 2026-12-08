@@ -487,6 +487,10 @@ end
 local function mapCenter()
     local w, h = mapPanel:getWidth(), mapPanel:getHeight()
     local tileHeight = nil
+    -- so no layout de tela cheia (modo 2); nos outros modos fica o calculo original
+    if currentViewMode() ~= 2 then
+        return w / 2, h / 2, nil
+    end
     local ok, dim = pcall(function() return mapPanel:getVisibleDimension() end)
     if ok and dim and dim.width and dim.width > 0 and dim.height > 0 then
         if mapPanel:isKeepAspectRatioEnabled() then
