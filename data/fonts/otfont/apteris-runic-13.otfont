@@ -1,0 +1,7 @@
+Font
+  name: apteris-runic-13
+  texture: apteris-runic-13
+  height: 27
+  glyph-size: 25 27
+  space-width: 7
+  spacing: 2 0

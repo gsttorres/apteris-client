@@ -10,6 +10,7 @@ end
 
 -- private variables
 local loadBox
+local loginMenu
 local enterGame
 local motdWindow
 local enterGameButton
@@ -174,7 +175,18 @@ end
 
 -- public functions
 function EnterGame.init()
+    -- Apteris: coluna de botoes e noticias; aparece e some junto com o formulario
+    loginMenu = g_ui.displayUI('loginmenu')
     enterGame = g_ui.displayUI('entergame')
+    enterGame.onVisibilityChange = function(_, visible)
+        if loginMenu then
+            loginMenu:setVisible(visible)
+        end
+        if visible then
+            EnterGame.apterisLayout()
+        end
+    end
+    loginMenu.onGeometryChange = function() EnterGame.apterisLayout() end
     Keybind.new("Misc.", "Change Character", "Ctrl+G", "")
     Keybind.bind("Misc.", "Change Character", {
       {
@@ -380,6 +392,11 @@ function EnterGame.terminate()
     if enterGame then
         enterGame:destroy()
         enterGame = nil
+    end
+
+    if loginMenu then
+        loginMenu:destroy()
+        loginMenu = nil
     end
 
     if clientBox then
@@ -607,7 +624,7 @@ end
 -- ---------------------------------------------------------------------------
 -- Apteris: formulario de login sem janela (entergame.otui)
 -- ---------------------------------------------------------------------------
-local APTERIS_FORM_HEIGHT = 330
+local APTERIS_FORM_HEIGHT = 350
 local APTERIS_DEV_HEIGHT = 170
 local APTERIS_DEV_IDS = { 'devPanel', 'serverLabel', 'serverListButton', 'serverHostTextEdit', 'clientLabel',
     'clientComboBox', 'portLabel', 'serverPortTextEdit', 'autoLoginBox', 'httpLoginBox' }
@@ -638,6 +655,26 @@ function EnterGame.apterisToggleDev()
     EnterGame.apterisSetDev(not enterGame.apterisDevShown)
 end
 
+-- logo, formulario e coluna de botoes: alturas calculadas pela janela, para o logo ficar
+-- bem visivel sem nunca encostar no formulario
+function EnterGame.apterisLayout()
+    if not enterGame or not enterGame.apterisForm or not loginMenu or not enterGame:isVisible() then
+        return
+    end
+    local top = 330
+    local themes = modules.client_loginthemes
+    if themes and themes.lowerLogo then
+        top = themes.lowerLogo(APTERIS_FORM_HEIGHT + 40) or top
+    end
+    enterGame:setMarginTop(top)
+    loginMenu:getChildById('column'):setMarginTop(top)
+    -- janela estreita: o formulario vai um pouco para a direita para nao cobrir a coluna
+    local shift = math.max(0, 84 + 340 + 20 + 232 - math.floor(loginMenu:getWidth() / 2))
+    enterGame:setMarginLeft(shift)
+    loginMenu:getChildById('formPanel'):setMarginLeft(shift)
+    loginMenu:getChildById('news'):setVisible(loginMenu:getWidth() >= 1320)
+end
+
 local function apterisSiteUrl(path)
     local site = Services and Services.apterisWebsite
     if not site or site == '' then
@@ -648,6 +685,20 @@ end
 
 function EnterGame.apterisForgotPassword()
     local url = (Services and Services.websites) or apterisSiteUrl(Services and Services.apterisLostAccountPath)
+    if url then
+        g_platform.openUrl(url)
+    end
+end
+
+function EnterGame.apterisManageAccount()
+    local url = apterisSiteUrl(Services and Services.apterisManageAccountPath)
+    if url then
+        g_platform.openUrl(url)
+    end
+end
+
+function EnterGame.apterisWebsite()
+    local url = apterisSiteUrl()
     if url then
         g_platform.openUrl(url)
     end

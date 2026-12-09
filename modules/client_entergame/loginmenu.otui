@@ -1,0 +1,141 @@
+ApterisMenuButton < UIButton
+  font: apteris-runic-15
+  color: #f0d7a8
+  size: 340 58
+  image-source: /images/ui/apteris_login_menu
+  image-clip: 0 0 340 58
+  anchors.left: parent.left
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover !disabled:
+    image-clip: 0 58 340 58
+    color: #fff0d6
+
+  $pressed:
+    image-clip: 0 116 340 58
+
+UIWidget
+  id: apterisLoginMenu
+  anchors.fill: parent
+  phantom: true
+  focusable: false
+
+  UIWidget
+    id: column
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 84
+    margin-top: 380
+    size: 340 400
+    phantom: true
+
+    ApterisMenuButton
+      !text: tr('CREATE ACCOUNT')
+      anchors.top: parent.top
+      @onClick: modules.client_entergame.EnterGame.apterisCreateAccount()
+
+    ApterisMenuButton
+      !text: tr('MANAGE ACCOUNT')
+      anchors.top: prev.bottom
+      margin-top: 14
+      @onClick: modules.client_entergame.EnterGame.apterisManageAccount()
+
+    ApterisMenuButton
+      !text: tr('WEBSITE')
+      anchors.top: prev.bottom
+      margin-top: 14
+      @onClick: modules.client_entergame.EnterGame.apterisWebsite()
+
+    ApterisMenuButton
+      !text: tr('OPTIONS')
+      anchors.top: prev.bottom
+      margin-top: 14
+      @onClick: modules.client_options.toggle()
+
+    ApterisMenuButton
+      !text: tr('EXIT')
+      anchors.top: prev.bottom
+      margin-top: 54
+      @onClick: g_app.exit()
+
+  UIWidget
+    id: formPanel
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.top: column.top
+    margin-top: -26
+    size: 464 350
+    image-source: /images/ui/apteris_login_form
+    phantom: true
+
+  UIWidget
+    id: news
+    anchors.right: parent.right
+    anchors.top: column.top
+    margin-right: 84
+    size: 300 190
+    image-source: /images/ui/apteris_login_news
+    phantom: true
+
+    Label
+      !text: tr('NEWS')
+      font: apteris-runic-13
+      color: #f0d7a8
+      text-align: center
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 12
+      height: 27
+
+    UIWidget
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 8 20 0 20
+      height: 1
+      background-color: #7a5830
+
+    Label
+      !text: tr('Active events')
+      font: apteris-text-bold-9
+      color: #e0a050
+      text-align: center
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 16
+      height: 19
+
+    Label
+      !text: tr('No events running')
+      font: apteris-text-9
+      color: #d8c8aa
+      text-align: center
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 2
+      height: 19
+
+    Label
+      !text: tr('Upcoming events')
+      font: apteris-text-bold-9
+      color: #e0a050
+      text-align: center
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 14
+      height: 19
+
+    Label
+      !text: tr('To be announced')
+      font: apteris-text-9
+      color: #d8c8aa
+      text-align: center
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 2
+      height: 19

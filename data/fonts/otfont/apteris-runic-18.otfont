@@ -1,0 +1,7 @@
+Font
+  name: apteris-runic-18
+  texture: apteris-runic-18
+  height: 38
+  glyph-size: 34 38
+  space-width: 9
+  spacing: 3 0

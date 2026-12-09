@@ -9,7 +9,8 @@ Services = {
     --createAccount = "http://localhost/clientcreateaccount.php", --./client_entergame -- createAccount.lua
     --getCoinsUrl = "http://localhost/?subtopic=shop&step=terms", --./game_market
     -- Apteris: links da tela de login e da selecao de personagem (site MyAAC)
-    apterisWebsite = "http://192.168.1.10/",
+    apterisWebsite = "http://192.168.1.10:8080/",
+    apterisManageAccountPath = "?account/manage",
     apterisCreateAccountPath = "?account/create",
     apterisLostAccountPath = "?account/lost",
     apterisDiscord = "",

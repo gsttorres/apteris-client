@@ -1,0 +1,7 @@
+Font
+  name: apteris-text-12
+  texture: apteris-text-12
+  height: 24
+  glyph-size: 24 24
+  space-width: 5
+  spacing: 1 0

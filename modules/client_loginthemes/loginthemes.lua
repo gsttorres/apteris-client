@@ -168,6 +168,8 @@ function isUnlocked(id)
     return theme ~= nil and (theme.unlocked or savedUnlocks()[id] == true)
 end
 
+local LOGO_TOP = 40 -- selecao de personagem: o logo fica no alto, acima do diorama
+
 local function resizeLogo()
     if not overlay then
         return
@@ -176,6 +178,26 @@ local function resizeLogo()
     -- logo.png tem 618x206 (3:1): no tamanho maximo e desenhado 1:1, sem reescala
     local width = math.max(279, math.min(618, math.floor(overlay:getWidth() * 0.42)))
     logo:setSize({ width = width, height = math.floor(width / 3) })
+end
+
+-- tela de login: desce o logo conforme a sobra da janela; devolve onde o formulario comeca
+function lowerLogo(formHeight)
+    if not overlay then
+        return
+    end
+    resizeLogo()
+    local logo = overlay:getChildById('logo')
+    local gap = 50
+    local free = overlay:getHeight() - logo:getHeight() - gap - formHeight
+    local top = math.max(40, math.floor(free * 0.34))
+    logo:setMarginTop(top)
+    return top + logo:getHeight() + gap
+end
+
+function raiseLogo()
+    if overlay then
+        overlay:getChildById('logo'):setMarginTop(LOGO_TOP)
+    end
 end
 
 -- ao voltar do jogo o client_background religa a neblina padrao; aqui volta o efeito do fundo

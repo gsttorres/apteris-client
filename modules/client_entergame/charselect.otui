@@ -20,47 +20,51 @@ ApterisCharCard < UIWidget
 
   Label
     id: name
-    font: verdana-11px-rounded
+    font: apteris-text-9
     color: #e6d6b8
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: world.left
-    margin-top: 10
+    margin-top: 8
     margin-left: 12
+    height: 19
     text-auto-resize: false
     phantom: true
 
   Label
     id: info
-    font: verdana-11px-rounded
+    font: apteris-text-9
     color: #a8977c
     anchors.top: name.bottom
     anchors.left: name.left
     anchors.right: name.right
-    margin-top: 5
+    margin-top: 3
+    height: 19
     phantom: true
 
   Label
     id: world
-    font: verdana-9px-bold
+    font: apteris-text-bold-9
     color: #e9dcc2
     text-align: right
     anchors.top: parent.top
     anchors.right: parent.right
-    margin-top: 9
+    margin-top: 6
     margin-right: 12
     width: 150
+    height: 19
     phantom: true
 
   Label
     id: pvp
-    font: verdana-9px-bold
+    font: apteris-text-bold-9
     color: #e8892f
     text-align: right
     anchors.top: world.bottom
     anchors.right: world.right
-    margin-top: 3
+    margin-top: 0
     width: 150
+    height: 19
     phantom: true
 
   UICheckBox
@@ -89,8 +93,12 @@ ApterisBarIcon < UIButton
 
 ApterisBigButton < ButtonBrasa
   size: 132 34
-  font: cinzel-bold-14px
-  text-offset: 0 1
+  font: apteris-runic-13
+  padding: 0
+  text-offset: 0 0
+
+  $pressed:
+    text-offset: 0 0
 
 UIWindow
   id: charactersWindow
@@ -98,6 +106,8 @@ UIWindow
   focusable: true
   phantom: false
   &apterisCards: true
+  @onSetup: if modules.client_loginthemes then modules.client_loginthemes.raiseLogo() end
+  @onVisibilityChange: if self:isVisible() and modules.client_loginthemes then modules.client_loginthemes.raiseLogo() end
   @onEnter: CharacterList.doLogin()
   @onEscape: CharacterList.hide(true)
 
@@ -119,24 +129,24 @@ UIWindow
     Label
       id: title
       !text: tr('SELECT CHARACTER')
-      font: cinzel-bold-14px
+      font: apteris-runic-13
       color: #f0dfbf
       text-align: center
       anchors.top: parent.top
       anchors.left: parent.left
       anchors.right: parent.right
       margin-top: 4
-      height: 20
+      height: 27
 
     UIButton
       id: sortButton
-      font: verdana-9px-bold
+      font: apteris-text-bold-9
       color: #a8977c
       text-align: center
       anchors.top: title.bottom
       anchors.horizontalCenter: parent.horizontalCenter
       margin-top: 4
-      size: 220 14
+      size: 220 19
       @onClick: onApterisSortClick()
       $hover:
         color: #f0dfbf
@@ -186,7 +196,7 @@ UIWindow
 
     Label
       id: accountStatusLabel
-      font: verdana-9px-bold
+      font: apteris-text-bold-9
       color: #e8892f
       anchors.bottom: parent.bottom
       anchors.horizontalCenter: parent.horizontalCenter
@@ -213,14 +223,14 @@ UIWindow
 
   Label
     id: selectedName
-    font: cinzel-bold-14px
+    font: apteris-runic-13
     color: #f0dfbf
     text-align: center
     anchors.top: diorama.bottom
     anchors.horizontalCenter: diorama.horizontalCenter
     margin-top: -44
     width: 400
-    height: 20
+    height: 27
     phantom: true
 
   UIWidget
@@ -228,7 +238,7 @@ UIWindow
     anchors.top: charPanel.top
     anchors.right: parent.right
     margin-right: 80
-    size: 280 230
+    size: 280 240
     background-color: #0c0907e0
     border-width: 1
     border-color: #4a3a28
@@ -237,24 +247,25 @@ UIWindow
     Label
       id: newsTitle
       !text: tr('APTERIS')
-      font: cinzel-bold-14px
+      font: apteris-runic-13
       color: #e8892f
       text-align: center
       anchors.top: parent.top
       anchors.left: parent.left
       anchors.right: parent.right
-      height: 20
+      height: 27
 
     Label
       id: newsSubtitle
       !text: tr('Low rates - Open PvP')
-      font: verdana-9px-bold
+      font: apteris-text-bold-9
       color: #8fd36a
       text-align: center
       anchors.top: prev.bottom
       anchors.left: parent.left
       anchors.right: parent.right
       margin-top: 2
+      height: 19
 
     UIWidget
       anchors.top: prev.bottom
@@ -266,18 +277,19 @@ UIWindow
 
     Label
       !text: tr('EVENTS')
-      font: verdana-9px-bold
+      font: apteris-text-bold-9
       color: #e8892f
       text-align: center
       anchors.top: prev.bottom
       anchors.left: parent.left
       anchors.right: parent.right
       margin-top: 8
+      height: 19
 
     Label
       id: newsActive
       !text: tr('Active events')
-      font: verdana-11px-rounded
+      font: apteris-text-9
       color: #e0b25a
       anchors.top: prev.bottom
       anchors.left: parent.left
@@ -287,7 +299,7 @@ UIWindow
     Label
       id: newsActiveList
       !text: tr('No events running')
-      font: verdana-11px-rounded
+      font: apteris-text-9
       color: #d8c8aa
       anchors.top: prev.bottom
       anchors.left: parent.left
@@ -298,18 +310,17 @@ UIWindow
     Label
       id: newsUpcoming
       !text: tr('Upcoming events')
-      font: verdana-11px-rounded
+      font: apteris-text-9
       color: #a8977c
       anchors.top: prev.bottom
       anchors.left: parent.left
       margin-top: 12
-      margin-left: -8
       text-auto-resize: true
 
     Label
       id: newsUpcomingList
       !text: tr('To be announced')
-      font: verdana-11px-rounded
+      font: apteris-text-9
       color: #d8c8aa
       anchors.top: prev.bottom
       anchors.left: parent.left
@@ -353,13 +364,13 @@ UIWindow
 
     UIButton
       id: autoReconnect
-      font: verdana-9px-bold
+      font: apteris-text-bold-9
       color: #cbb89a
       text-align: left
       anchors.left: prev.right
       anchors.verticalCenter: parent.verticalCenter
       margin-left: 22
-      size: 150 16
+      size: 150 19
       !tooltip: tr('Reconnect automatically when the connection drops')
       $on:
         color: #8fd36a

@@ -1051,6 +1051,9 @@ function CharacterList.rebuildCharactersList()
 
     if focusLabel then
         characterList:focusChild(focusLabel, KeyboardFocusReason)
+        -- a lista ja foca o primeiro card ao cria-lo (antes de ele ter os dados), e focar de novo
+        -- nao dispara o evento: sem isto o diorama ficava vazio quando o escolhido e o primeiro
+        showInDiorama(focusLabel.characterInfo)
         addEvent(function()
             characterList:ensureChildVisible(focusLabel)
         end)
