@@ -214,7 +214,10 @@ local function updateSummary(w)
         (rate[ExperienceRate.LOW_LEVEL] or 0)
     local stamina = rate[ExperienceRate.STAMINA_MULTIPLIER] or 100
     w.total:setText(('x%.2f'):format(total))
-    w.detail:setText(('%d%% +%d%% x%.1f'):format(base, extra, stamina / 100))
+    local detail = base .. '%'
+    if extra > 0 then detail = detail .. ' +' .. extra .. '%' end
+    if stamina ~= 100 then detail = detail .. (' x%.1f'):format(stamina / 100) end
+    w.detail:setText(detail)
     w:setTooltip(tr('Base rate') .. ': ' .. base .. '%\n' .. tr('Bonuses') .. ': +' .. extra .. '%\n' ..
         tr('Stamina') .. ': x' .. ('%.2f'):format(stamina / 100))
 end

@@ -1318,8 +1318,10 @@ local function updateExperienceRate(localPlayer)
         tooltip = tooltip .. string.format("\n- Low Level Bonus: %d%%", ExpRating[ExperienceRate.LOW_LEVEL])
     end
 
-    tooltip = tooltip .. string.format("\n- Stamina multiplier: x%.1f (%s h remaining)", staminaMultiplier / 100,
-        formatTimeByMinutes(localPlayer:getStamina() - 2340))
+    tooltip = tooltip .. string.format("\n- Stamina multiplier: x%.1f", staminaMultiplier / 100)
+    if staminaMultiplier > 100 then
+        tooltip = tooltip .. string.format(" (%s h remaining)", formatTimeByMinutes(math.max(0, localPlayer:getStamina() - 2340)))
+    end
 
     xpgainrate:setTooltip(tooltip)
 

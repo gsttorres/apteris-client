@@ -101,7 +101,14 @@ def target(d, s):
         d.rectangle([a * s, b * s, c * s, e * s], fill=255)
 
 
-PLACEHOLDERS = {'rewardwall': gift, 'forge': anvil, 'trackers': target}
+def pickaxe(d, s):
+    d.line([(.32 * s, .74 * s), (.63 * s, .39 * s)], fill=255, width=int(.075 * s))
+    p = lambda *q: [(x * s, y * s) for x, y in q]
+    d.polygon(p((.32, .27), (.46, .23), (.60, .27), (.72, .38), (.78, .53), (.77, .67), (.71, .54), (.64, .45),
+                (.57, .38), (.46, .31)), fill=255)
+
+
+PLACEHOLDERS = {'rewardwall': gift, 'forge': anvil, 'trackers': target, 'professions': pickaxe}
 
 
 def medallion(draw):

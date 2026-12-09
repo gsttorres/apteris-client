@@ -59,6 +59,9 @@ local MENU = {
     { icon = 'bosstiary', name = 'Bosstiary Tracker', button = 'bosstiarytrackerButton' },
     { name = 'Imbuement Tracker', button = 'imbuementTrackerButton' },
     { icon = 'battle', name = 'Weapon Proficiency', button = 'ProficiencyButton' },
+    -- so com o modulo das profissoes carregado
+    { icon = 'professions', name = 'Professions', show = function() return modules.game_professions ~= nil and modules.game_professions.toggle ~= nil end,
+      on = function() return modules.game_professions.isOpen() end, action = function() modules.game_professions.toggle() end },
     { name = 'Unjustified Points', button = 'unjustifiedPointsButton' },
   } },
   { icon = 'rewardwall', name = 'Reward Wall', button = 'rewardWall' },
@@ -111,6 +114,7 @@ end
 
 -- esta disponivel? (o modulo criou o botao, ou a acao e direta)
 local function available(entry)
+  if entry.show and not entry.show() then return false end
   if entry.items then return true end
   return entry.action ~= nil or source(entry.button) ~= nil
 end
