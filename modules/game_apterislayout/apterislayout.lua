@@ -13,6 +13,7 @@ local CHAT_ALPHA = '#ffffffa0'
 
 local applied = false
 local applyEvent = nil
+local healthBox = nil
 local xpBar = nil
 local hpBar = nil
 local mpBar = nil
@@ -844,6 +845,22 @@ function setSidebarStatusVisible(visible)
   if health then health:setVisible(visible and true or false) end
 end
 
+-- A caixinha "Show health" do cliente original (botao de coracao) repete vida/mana, que o
+-- conteiner de status ja mostra: no layout livre ela e o botao ficam sempre escondidos.
+-- No classico nada muda (o undo devolve o botao).
+function hideHealthBox()
+  if not applied then return end
+  if not healthBox or healthBox:isDestroyed() then
+    healthBox = gi().getRootPanel():recursiveGetChildById('mainhealthmanapanel')
+  end
+  if healthBox and healthBox:isVisible() then healthBox:hide() end
+  local button = g_ui.getRootWidget():recursiveGetChildById('healthMana')
+  if button and button:isVisible() then
+    button:setOn(false)
+    button:hide()
+  end
+end
+
 function actionPanels()
   local list = {}
   for _, panel in ipairs({ gi().getBottomActionPanel(), gi().getLeftActionPanel(), gi().getRightActionPanel() }) do
@@ -910,6 +927,7 @@ function apply()
   end
   local health = root:recursiveGetChildById('mainhealthmanapanel')
   if health then health:hide() end
+  hideHealthBox()
   if statusPanel then statusPanel:setVisible(option('showCustomStatusBars', true) and true or false) end
   sidebarOptionRow(false)
 
@@ -925,6 +943,7 @@ function apply()
     if g_clock.millis() % 1000 < 300 then
       updateNet()
       -- botoes do topo ligados/desligados nas Opcoes (Control Buttons): o conteiner acompanha
+      hideHealthBox()
       if menuGrip then fitMenu() end
     end
   end, 300)
@@ -955,6 +974,9 @@ function undo()
   classicStatsBar(option('showCustomStatusBars', true))
   sidebarOptionRow(true)
   if resetButton then resetButton:destroy() resetButton = nil end
+  local healthButton = g_ui.getRootWidget():recursiveGetChildById('healthMana')
+  if healthButton and not healthButton:isDestroyed() then healthButton:show() end
+  healthBox = nil
   local chat = gi().getBottomPanel()
   chat:setImageColor('white')
   local splitter = gi().getRootPanel():getChildById('bottomSplitter')
