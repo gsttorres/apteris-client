@@ -98,8 +98,8 @@ def windows():
     # mini-janela: moldura fina. corpo border 7; cabecalho border 7, border-bottom 0
     slim = [DARK, BRONZE, DARK]
     save(frame(256, 240, BODY + (MINI,), slim, 4), "apteris_mini_body")
-    head = frame(256, 60, (36, 27, 19, 190), slim, 4, [title_band(3, 15, 190)])
-    save(head.crop((0, 0, 256, 15)), "apteris_mini_header")
+    head = frame(256, 60, (36, 27, 19, 190), slim, 4, [title_band(3, 22, 190)])
+    save(head.crop((0, 0, 256, 22)), "apteris_mini_header")
     # conteineres do layout livre (border 5) e menus/tooltips
     save(frame(64, 64, (21, 16, 12, 176), [DARK, BRONZE], 3), "apteris_hud")
     save(frame(64, 64, (22, 17, 13, 250), [DARK, BRONZE, DARK], 3), "apteris_menu")  # border 6
@@ -265,6 +265,40 @@ def fonts():
     write_font("apteris-text-bold-7", NOTO_BOLD, 7, 0)
 
 
+def mini_buttons():
+    """Botoes do cabecalho das mini-janelas (14x14): quadro inteiro em volta do icone.
+    Parte do original no git para rodar de novo sem perder o icone."""
+    import io, subprocess
+    raw = subprocess.run(["git", "show", "5ea6f1c58:data/images/ui/miniwindow_buttons.png"], cwd=REPO,
+                         capture_output=True, check=True).stdout
+    img = Image.open(io.BytesIO(raw)).convert("RGBA")
+    for col in range(10):
+        if col == 5:  # ponto sem quadro
+            continue
+        src = img.crop((col * 14, 0, col * 14 + 14, 14))
+        glyph = []
+        for y in range(2, 13):
+            for x in range(2, 13):
+                r, g, b, a = src.getpixel((x, y))
+                if a and r + g + b > 260 and r > 120:
+                    glyph.append((x, y, (r, g, b)))
+        # centra o icone no quadro
+        xs, ys = [p[0] for p in glyph], [p[1] for p in glyph]
+        dx = 7 - (min(xs) + max(xs) + 1) // 2
+        dy = 7 - (min(ys) + max(ys) + 1) // 2
+        for row, (fill, ring) in enumerate((((28, 21, 15, 255), BRONZE), ((74, 48, 27, 255), HOT),
+                                            ((12, 9, 7, 255), BRONZE))):
+            cell = Image.new("RGBA", (14, 14), fill)
+            ImageDraw.Draw(cell).rectangle([0, 0, 13, 13], outline=ring + (255,))
+            for x, y, rgb in glyph:
+                if 1 <= x + dx <= 12 and 1 <= y + dy <= 12:
+                    cell.putpixel((x + dx, y + dy), rgb + (255,))
+            for c in ((0, 0), (13, 0), (0, 13), (13, 13)):  # cantinho chanfrado
+                cell.putpixel(c, (0, 0, 0, 0))
+            img.paste(cell, (col * 14, row * 14))
+    save(img, "miniwindow_buttons")
+
+
 def imbuing():
     """Botoes e paineis cinza da imbuicao: so os pixels sem cor viram marrom; icone colorido fica.
     Parte sempre do original no git, para rodar de novo nao escurecer outra vez."""
@@ -300,3 +334,4 @@ if __name__ == "__main__":
     scrolls()
     lines()
     imbuing()
+    mini_buttons()

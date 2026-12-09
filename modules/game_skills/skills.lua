@@ -916,7 +916,9 @@ function updateHeight()
         for _, skillButton in pairs(skillsButtons) do
             local percentBar = skillButton:getChildById('percent')
 
-            if skillButton:isVisible() then
+            -- Apteris: com a janela fechada (ou num painel escondido) isVisible() da falso para
+            -- todas as linhas e o maximo ficava em 8 px: arrastar a borda fazia a janela sumir
+            if skillButton:isExplicitlyVisible() then
                 if percentBar then
                     showPercentBar(skillButton, skillSettings[char][skillButton:getId()] ~= 1)
                 end

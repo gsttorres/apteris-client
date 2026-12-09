@@ -43,7 +43,7 @@ SkullWidgetInLine < UIWidget
 
 MiniWindow
   id: unjustifiedPointsWindow
-  height: 80
+  height: 87
   @onOpen: modules.game_unjustifiedpoints.onMiniWindowOpen()
   @onClose: modules.game_unjustifiedpoints.onMiniWindowClose()
   &save: true

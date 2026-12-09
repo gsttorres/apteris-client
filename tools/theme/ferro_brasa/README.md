@@ -94,6 +94,11 @@ rodar várias vezes dá o mesmo resultado. Precisa de Python 3.10+ e Pillow.
   maior fonte runica que cabe. Titulo de MiniWindow: label `miniwindowTitle`.
 - Texto corrido fica em Verdana; a runica e so para titulo e botao.
 
+- Cabecalho de MiniWindow: 22 px, botoes de 14 px, linha em y 22. Conteudo preso em `miniwindowHeader` ou
+  `miniwindowTopBar` acompanha sozinho; margem fixa a partir de `parent.top` precisa passar de 23.
+- `UIResizeBorder`: o minimo sempre vence o maximo, e altura salva menor que o minimo e corrigida ao abrir.
+- Card do item: `modules/game_itemcard` (opcode 51; no servidor, `docker/apteris/scripts/items`).
+
 ## Testar no cliente
 
 `deploy.ps1` copia os arquivos alterados para `D:\Games\Apteris\otclient` e guarda

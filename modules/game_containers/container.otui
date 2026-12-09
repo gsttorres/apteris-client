@@ -32,7 +32,7 @@ ContainerWindow < MiniWindow
     size: 15 15
     anchors.top: parent.top
     anchors.left: parent.left
-    margin-top: 2
+    margin-top: 5
     margin-left: 4
 
   UIButton

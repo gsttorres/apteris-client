@@ -626,6 +626,9 @@ function setupButtonTooltip(button, isEmpty)
     end
 
     local cache = getButtonCache(button)
+    if button.item then
+        button.item.itemCardInfo = nil
+    end
     if isEmpty then
         local tooltip = "Action Button " .. button:getId()
         local hotkeyDesc = cache.hotkey ~= nil and cache.hotkey or "None"
@@ -678,6 +681,13 @@ function setupButtonTooltip(button, isEmpty)
         end
 
         local itemCount = player:getInventoryCount(button.cache.itemId, button.cache.upgradeTier)
+        -- Apteris: item na hotkey mostra o card de detalhes (game_itemcard) no lugar deste texto
+        if button.item and button.item:getItem() then
+            button.item.itemCardInfo = { amount = itemCount, action = actionDesc, hotkey = cache.hotkey or tr('None'),
+                extra = cache.isRuneSpell and spellData and spellStatsTooltip(spellData):gsub('%s+', ' ') or nil }
+            button.item:setTooltip('')
+            return
+        end
         actionDesc = actionDesc .. "\n    Amount:  " .. itemCount
         if cache.isRuneSpell and spellData then
             actionDesc = actionDesc .. "\n" .. spellStatsTooltip(spellData)

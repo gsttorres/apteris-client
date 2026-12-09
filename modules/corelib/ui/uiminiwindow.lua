@@ -8,7 +8,20 @@ function UIMiniWindow.create()
     return miniwindow
 end
 
+-- Apteris: altura valida para a janela. Uma altura menor que o minimo (salva por engano)
+-- deixava so o cabecalho na tela, parecendo que a janela tinha fechado.
+function UIMiniWindow:safeHeight(height)
+    local border = self:getChildById('bottomResizeBorder')
+    if not border then
+        return height or self:getHeight()
+    end
+    return math.max(tonumber(height) or self:getHeight(), border:getMinimum())
+end
+
 function UIMiniWindow:open(dontSave)
+    if not self:isOn() and self:getHeight() < self:safeHeight() then
+        self:setHeight(self:safeHeight())
+    end
     self:setVisible(true)
     if not dontSave then
         self:setSettings({
@@ -63,7 +76,7 @@ function UIMiniWindow:maximize(dontSave)
     self:getChildById('miniwindowScrollBar'):show()
     self:getChildById('bottomResizeBorder'):show()
     self:getChildById('minimizeButton'):setOn(false)
-    self:setHeight(self:getSettings('height') or self.maximizedHeight)
+    self:setHeight(self:safeHeight(self:getSettings('height') or self.maximizedHeight))
 
     -- Show miniborder when maximizing
     local miniborder = self:recursiveGetChildById('miniborder')
@@ -91,10 +104,16 @@ local HEADER_BUTTONS = { 'minimizeButton', 'toggleFilterButton', 'contextMenuBut
 
 function UIMiniWindow:styleTitle(title)
     title:setColor('#f2d9a8')
+    local full, cutting = nil, false
     local function fit()
-        if title:isDestroyed() then
+        if title:isDestroyed() or cutting then
             return
         end
+        if title:getText() ~= title.apterisCut then
+            full = title:getText()
+        end
+        cutting = true
+        title:setText(full or '')
         -- ate onde o titulo pode ir: o botao visivel mais a esquerda do cabecalho
         local room = self:getWidth() - 40
         for _, id in ipairs(HEADER_BUTTONS) do
@@ -105,14 +124,22 @@ function UIMiniWindow:styleTitle(title)
         end
         for i, font in ipairs(TITLE_FONTS) do
             title:setFont(font)
-            -- altura da celula de cada fonte, centralizada no cabecalho de 15 px
+            -- altura da celula de cada fonte, na mesma linha dos botoes (centro em y 12)
             local height = i == 1 and 18 or 15
             title:setHeight(height)
-            title:setMarginTop(math.floor((15 - height) / 2) + 1)
+            title:setMarginTop(math.floor((25 - height) / 2))
             if title:getTextSize().width <= room then
                 break
             end
         end
+        -- nem na menor fonte cabe: corta com reticencias, para nao passar por baixo dos botoes
+        local text = full or ''
+        while #text > 1 and title:getTextSize().width > room do
+            text = text:sub(1, -2)
+            title:setText(text:gsub('%s+$', '') .. '...')
+        end
+        title.apterisCut = title:getText()
+        cutting = false
     end
     title.onTextChange = fit
     scheduleEvent(fit, 50)
@@ -128,6 +155,11 @@ function UIMiniWindow:setup()
         end
         self:setColor('#00000000')
         self:styleTitle(title)
+    end
+
+    local icon = self:getChildById('miniwindowIcon')
+    if icon then
+        icon:setMarginTop(6)
     end
 
     self:getChildById('closeButton').onClick = function()
@@ -201,7 +233,7 @@ function UIMiniWindow:setupOnStart()
             self:minimize(true)
         elseif selfSettings.height then
             if self:isResizeable() then
-                self:setHeight(selfSettings.height)
+                self:setHeight(self:safeHeight(selfSettings.height))
             else
                 self:eraseSettings({
                     height = true

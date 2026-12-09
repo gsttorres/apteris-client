@@ -1,0 +1,98 @@
+ItemCardLine < UILabel
+  font: verdana-11px-antialised
+  color: #d9c9ad
+  text-align: left
+  text-wrap: true
+  text-vertical-auto-resize: true
+  phantom: true
+
+ItemCardRow < UIWidget
+  height: 15
+  phantom: true
+
+  UILabel
+    id: key
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    font: verdana-11px-antialised
+    color: #a8946f
+    text-auto-resize: true
+    phantom: true
+
+  UILabel
+    id: value
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    font: verdana-11px-antialised
+    color: #efe3cf
+    text-auto-resize: true
+    phantom: true
+
+ItemCardRule < UIWidget
+  height: 7
+  phantom: true
+
+  UIWidget
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    height: 1
+    background-color: #7a5830
+    phantom: true
+
+ItemCard < UIWidget
+  id: itemCard
+  width: 236
+  image-source: /images/ui/apteris_menu
+  image-border: 6
+  padding: 9
+  phantom: true
+  focusable: false
+  visible: false
+  layout:
+    type: verticalBox
+    fit-children: true
+
+  UIWidget
+    id: head
+    height: 38
+    phantom: true
+
+    Item
+      id: icon
+      anchors.left: parent.left
+      anchors.top: parent.top
+      virtual: true
+      phantom: true
+      size: 36 36
+
+    UILabel
+      id: name
+      anchors.left: icon.right
+      anchors.right: parent.right
+      anchors.top: parent.top
+      margin-left: 8
+      margin-top: 2
+      height: 18
+      font: apteris-runic-8
+      color: #f2d9a8
+      text-align: left
+      phantom: true
+
+    UILabel
+      id: kind
+      anchors.left: name.left
+      anchors.right: parent.right
+      anchors.top: name.bottom
+      height: 15
+      font: verdana-11px-antialised
+      color: #a8946f
+      text-align: left
+      phantom: true
+
+  UIWidget
+    id: body
+    phantom: true
+    layout:
+      type: verticalBox
+      fit-children: true

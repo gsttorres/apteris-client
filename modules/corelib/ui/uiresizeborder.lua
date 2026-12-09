@@ -70,26 +70,31 @@ function UIResizeBorder:onHoverChange(hovered)
     end
 end
 
+-- Apteris: o minimo sempre vence; com maximo < minimo a janela encolhia ate sumir
+function UIResizeBorder:clampSize(size)
+    return math.max(math.min(size, self.maximum), self.minimum)
+end
+
 function UIResizeBorder:onMouseMove(mousePos, mouseMoved)
     if self:isPressed() then
         local parent = self:getParent()
         local newSize = 0
         if self.vertical then
             local delta = mousePos.y - self:getY() - self:getHeight() / 2
-            newSize = math.min(math.max(parent:getHeight() + delta, self.minimum), self.maximum)
+            newSize = self:clampSize(parent:getHeight() + delta)
             if self:getAnchorType(AnchorBottom) ~= AnchorNone then
-              newSize = math.min(math.max(parent:getHeight() + delta, self.minimum), self.maximum)
+              newSize = self:clampSize(parent:getHeight() + delta)
             elseif self:getAnchorType(AnchorTop) ~= AnchorNone then
-              newSize = math.min(math.max(parent:getHeight() - delta, self.minimum), self.maximum)
+              newSize = self:clampSize(parent:getHeight() - delta)
             end
             parent:setHeight(newSize)
         else
             local delta = mousePos.x - self:getX() - self:getWidth() / 2
-            newSize = math.min(math.max(parent:getWidth() + delta, self.minimum), self.maximum)
+            newSize = self:clampSize(parent:getWidth() + delta)
             if self:getAnchorType(AnchorRight) ~= AnchorNone then
-              newSize = math.min(math.max(parent:getWidth() + delta, self.minimum), self.maximum)
+              newSize = self:clampSize(parent:getWidth() + delta)
             elseif self:getAnchorType(AnchorLeft) ~= AnchorNone then
-              newSize = math.min(math.max(parent:getWidth() - delta, self.minimum), self.maximum)
+              newSize = self:clampSize(parent:getWidth() - delta)
             end
             parent:setWidth(newSize)
         end

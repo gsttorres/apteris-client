@@ -1069,7 +1069,7 @@ function onContainerOpen(container, previousContainer)
     local cellSize = layout:getCellSize()
     local step = cellSize.height + layout:getCellSpacing()
     local numLines = math.max(layout:getNumLines(), 1)
-    local chromeHeight = container:hasPages() and 55 or 31
+    local chromeHeight = container:hasPages() and 62 or 38
     containerWindow:setContentMinimumHeight(cellSize.height)
 
     local resizeBorder = containerWindow:getChildById('bottomResizeBorder')

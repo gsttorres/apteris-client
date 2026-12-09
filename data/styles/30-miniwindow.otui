@@ -6,50 +6,22 @@ MiniWindow < UIMiniWindow
   image-source: /images/ui/apteris_mini_body
   image-border: 7
   focusable: false
-  &minimizedHeight: 20
+  &minimizedHeight: 26
 
   UIWidget
     id: miniwindowHeader
     anchors.top: parent.top
     anchors.right: parent.right
     anchors.left: parent.left
-    height: 15
+    height: 22
     image-source: /images/ui/apteris_mini_header
     image-border: 7
     image-border-bottom: 1
     phantom: true
 
   UIWidget
-    id: miniwindowHeaderBevel
-    anchors.top: miniwindowHeader.bottom
-    anchors.right: parent.right
-    anchors.left: parent.left
-    height: 2
-    margin-left: 3
-    margin-right: 3
-    phantom: true
-
-    UIWidget
-      id: bevelHighlight
-      anchors.top: parent.top
-      anchors.left: parent.left
-      anchors.right: parent.right
-      height: 1
-      background-color: #32271d40
-      phantom: true
-
-    UIWidget
-      id: bevelShadow
-      anchors.bottom: parent.bottom
-      anchors.left: parent.left
-      anchors.right: parent.right
-      height: 1
-      background-color: #17120e60
-      phantom: true
-
-  UIWidget
     id: miniwindowHeaderBorder
-    anchors.top: miniwindowHeaderBevel.bottom
+    anchors.top: miniwindowHeader.bottom
     anchors.right: parent.right
     anchors.left: parent.left
     height: 1
@@ -66,17 +38,16 @@ MiniWindow < UIMiniWindow
     margin-right: 3
     margin-left: 3
     margin-top: 3
-    size: 258 15
+    size: 258 22
     phantom: true
 
   UIButton
     id: closeButton
     anchors.top: parent.top
     anchors.right: parent.right
-    margin-top: 2
-    margin-right: 3
-    size: 12 12
-    image-size: 14 14
+    margin-top: 5
+    margin-right: 5
+    size: 14 14
     image-source: /images/ui/miniwindow_buttons
     image-clip: 28 0 14 14
 
@@ -90,9 +61,8 @@ MiniWindow < UIMiniWindow
     id: minimizeButton
     anchors.top: closeButton.top
     anchors.right: closeButton.left
-    margin-right: 1
-    size: 12 12
-    image-size: 14 14
+    margin-right: 2
+    size: 14 14
     image-source: /images/ui/miniwindow_buttons
     image-clip: 0 0 14 14
 
@@ -117,8 +87,7 @@ MiniWindow < UIMiniWindow
     anchors.right: minimizeButton.left
     margin-right: 7
     margin-top: 0
-    size: 12 12
-    image-size: 14 14
+    size: 14 14
     image-source: /images/ui/miniwindow_buttons
     image-clip: 56 0 14 14
 
@@ -143,8 +112,7 @@ MiniWindow < UIMiniWindow
     anchors.right: prev.left
     margin-right: 2
     margin-top: 0
-    size: 12 12
-    image-size: 14 14
+    size: 14 14
     image-source: /images/ui/miniwindow_buttons
     image-clip: 112 0 14 14
 
@@ -160,8 +128,7 @@ MiniWindow < UIMiniWindow
     anchors.right: prev.left
     margin-right: 2
     margin-top: 0
-    size: 12 12
-    image-size: 14 14
+    size: 14 14
     image-source: /images/ui/miniwindow_buttons
     image-clip: 126 0 14 14
 
@@ -180,8 +147,7 @@ MiniWindow < UIMiniWindow
     anchors.right: prev.left
     margin-right: 2
     margin-top: 0
-    size: 12 12
-    image-size: 14 14
+    size: 14 14
     image-source: /images/ui/miniwindow_buttons
     image-clip: 98 0 14 14
 
@@ -206,7 +172,7 @@ MiniWindow < UIMiniWindow
     anchors.bottom: parent.bottom
     anchors.right: parent.right
     step: 14
-    margin-top: 16
+    margin-top: 23
     margin-right: 3
     margin-bottom: 3
     pixels-scroll: true

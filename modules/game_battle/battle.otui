@@ -178,7 +178,7 @@ MiniWindow
 
   Panel
     id: filterPanel
-    margin-top: 20
+    margin-top: 27
     anchors.top: parent.top
     anchors.horizontalCenter: parent.horizontalCenter
     height: 46

@@ -491,11 +491,11 @@ function XPAnalyser:setRawXPVisible(value)
 	
 	-- Adjust window maximum height based on raw XP visibility
 	if value then
-		XPAnalyser.window:setContentMaximumHeight(255)  -- Show Raw XP active (taller)
-		XPAnalyser.window:setHeight(255)
+		XPAnalyser.window:setContentMaximumHeight(262)  -- Show Raw XP active (taller)
+		XPAnalyser.window:setHeight(262)
 	else
-		XPAnalyser.window:setContentMaximumHeight(225)  -- Show Raw XP inactive (shorter)
-		XPAnalyser.window:setHeight(225)
+		XPAnalyser.window:setContentMaximumHeight(232)  -- Show Raw XP inactive (shorter)
+		XPAnalyser.window:setHeight(232)
 	end
 end
 

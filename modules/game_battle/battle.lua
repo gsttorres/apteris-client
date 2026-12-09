@@ -370,7 +370,7 @@ function BattleListManager:createWindowForInstance(instance)
     -- Set initial scrollbar position for new instances (filters visible by default)
     local scrollbar = newWindow:getChildById('miniwindowScrollBar')
     if scrollbar then
-        -- Header (16px) + filterPanel height (46px) + spacing panel (18px) + separator (2px)
+        -- Header (23px) + filterPanel height (46px) + spacing panel (18px) + separator (2px)
         scrollbar:setMarginTop(82) -- 16 + 46 + 18 + 2 = 82
     end
     
@@ -870,7 +870,7 @@ function BattleListInstance:hideFilterPanel()
     -- Adjust scrollbar to start at header bottom when filter is hidden
     local scrollbar = self.window:getChildById('miniwindowScrollBar')
     if scrollbar then
-        scrollbar:setMarginTop(16) -- Default header height
+        scrollbar:setMarginTop(23) -- Default header height
     end
     
     -- Update resize restrictions
@@ -911,7 +911,7 @@ function BattleListInstance:showFilterPanel()
     local scrollbar = self.window:getChildById('miniwindowScrollBar')
     if scrollbar then
         -- Header (16px) + filterPanel height + spacing panel (18px) + separator (2px)
-        local totalMargin = 16 + self.filterPanel.originalHeight + 18 + 2
+        local totalMargin = 23 + self.filterPanel.originalHeight + 18 + 2
         scrollbar:setMarginTop(totalMargin)
     end
     
