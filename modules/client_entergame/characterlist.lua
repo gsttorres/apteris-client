@@ -723,236 +723,56 @@ function apterisOpenLink(key)
     end
 end
 
--- Diorama: ilha flutuante montada com sprites do proprio jogo, composta como o mapa do
--- Tibia: chao primeiro, depois os objetos de cima para baixo (quem esta mais embaixo
--- cobre quem esta atras), itens grandes ancorados no canto inferior direito do tile e
--- pedras soltas em posicoes livres (fora da grade) para a borda e o paredao ficarem
--- organicos. Escala 2x inteira para o pixel art continuar nitido.
+-- Diorama: ilha montada com sprites do proprio jogo seguindo as regras do mapa do Tibia.
+-- O mapa (chao, bordas de montanha/grama e objetos de cada tile, andar por andar) e gerado
+-- por tools/theme/ferro_brasa/diorama_gen.py com o mesmo auto-borda do Remere's Map Editor;
+-- aqui so desenhamos: andar de baixo primeiro, tiles por linha, a pilha de cada tile em ordem,
+-- e itens grandes ancorados no canto inferior direito do tile, como o cliente faz no mapa.
+dofile('diorama_map')
 local DIO_SCALE = 2
 local DIO_TILE = 32 * DIO_SCALE
--- G = topo de grama. O paredao de pedra nasce sozinho embaixo das bordas.
-local DIORAMA_SHAPE = {
-    '....GGG...',
-    '...GGGGGG.',
-    '..GGGGGGGG',
-    '.GGGGGGGGG',
-    'GGGGGGGGGG',
-    '.GGGGGGGG.',
-    '..GGGGGG..',
-    '...GGGG...',
-    '....GG....',
-}
-local DIO_CX, DIO_CY = 5, 4 -- tile do personagem (0-based)
-local DIO_CLIFF = 2         -- altura do paredao, em tiles
-local DIO_GRASS = { 4515, 4516, 4517, 4518, 4519, 4520, 4521, 4522, 4523, 4524, 4525, 4526, 4527, 4528, 4529, 4530 }
-local DIO_ROCK = { 1772, 1843, 1851, 1853, 1859, 1860 }
-local DIO_SOIL = { 4394, 4395, 4396, 4397, 4398, 4399, 4400, 4402, 4403, 4405, 4406, 4407, 4408 }
-local DIO_ROCK_MOSS = { 1877, 1878, 1879 }
-local DIO_MOSS = { 4569, 4571, 4573, 4574, 4575, 4576, 4578, 4581, 4583 }
-local DIO_PLANTS = { 3685, 3686, 3687, 3691, 3693, 3694, 3697 }
--- objetos fixos: { id, coluna, linha, deslocamento x, deslocamento y (px do sprite) }
-local DIO_PROPS = {
-    { 543, 5, 4, 0, 0, true }, -- selo de pedra embaixo do personagem
-    { 2110, 3, 4, 0, 0 },      -- braseiros acesos dos lados
-    { 2110, 7, 4, 0, 0 },
-    { 3613, 7, 1, 0, 0 },      -- arvore ao fundo
-    { 3614, 2, 2, 0, 0 },
-    { 3632, 2, 4, 0, 6 },      -- tronco seco
-    { 3698, 7, 5, 0, 0 },
-    { 3681, 8, 3, 0, 0 },
-    { 3681, 4, 6, 6, 0 },
-    { 1840, 2, 5, 8, 0 },
-    { 1781, 4, 3, 10, 6 },
-    { 1780, 6, 2, 0, 8 },
-    { 1780, 6, 6, -8, 4 },
-}
 local dioramaCreature
-
-local function dioRandom(seed)
-    local state = seed
-    return function(a, b)
-        state = (state * 1103515245 + 12345) % 2147483648
-        local f = state / 2147483648
-        if a then
-            return a + math.floor(f * (b - a + 1))
-        end
-        return f
-    end
-end
-
-local function dioIsland(c, r)
-    local line = DIORAMA_SHAPE[r + 1]
-    return line and line:sub(c + 1, c + 1) == 'G'
-end
 
 local function buildDiorama()
     local panel = charactersWindow and charactersWindow:recursiveGetChildById('diorama')
-    if not panel or panel.built then
+    if not panel or panel.built or not DIORAMA_MAP then
         return panel
     end
     panel.built = true
-    local rnd = dioRandom(7)
-    local S = DIO_SCALE
-    local ops = {}
-    -- x, y: canto superior esquerdo do tile base, em px; layer 0/1 = chao, 2 = objetos
-    local function add(id, x, y, layer, color)
-        x, y = x + DIO_TILE, y + DIO_TILE -- margem de um tile: a silhueta nao e cortada pelo painel
-        table.insert(ops, { id = id, x = math.floor(x), y = math.floor(y), layer = layer, color = color, n = #ops })
-    end
-    local rows, cols = #DIORAMA_SHAPE, #DIORAMA_SHAPE[1]
-    -- corpo da ilha: o topo "extrudado" DIO_CLIFF tiles para baixo (como um andar de cima
-    -- do Tibia visto sobre o de baixo); o que nao e topo vira paredao de pedra
-    local function depthOf(c, r)
-        for k = 0, DIO_CLIFF do
-            if dioIsland(c, r - k) then
-                return k
+    panel:setSize({ width = DIORAMA_MAP.width * DIO_TILE, height = DIORAMA_MAP.height * DIO_TILE })
+    local sizes = {}
+    for _, tile in ipairs(DIORAMA_MAP.tiles) do
+        local tx, ty = tile[1] * DIO_TILE, tile[2] * DIO_TILE
+        for _, id in ipairs(tile[3]) do
+            local size = sizes[id]
+            if not size then
+                size = math.max(32, Item.create(id):getExactSize()) * DIO_SCALE
+                sizes[id] = size
             end
+            local item = g_ui.createWidget('UIItem', panel)
+            item:setVirtual(true)
+            item:setPhantom(true)
+            item:setSize({ width = size, height = size })
+            item:addAnchor(AnchorTop, 'parent', AnchorTop)
+            item:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+            item:setMarginLeft(tx + DIO_TILE - size)
+            item:setMarginTop(ty + DIO_TILE - size)
+            -- item com posicao de mapa: chao e montanha mudam de sprite conforme x/y/z (padroes)
+            local thing = Item.create(id)
+            thing:setPosition({ x = tile[5], y = tile[6], z = tile[7] })
+            item:setItem(thing)
         end
-        return nil
-    end
-    local function shade(depth, extra)
-        local v = math.max(90, 240 - depth * 38 - (extra or 0))
-        return string.format('#%02x%02x%02xff', v, v, math.max(60, v - 8))
-    end
-    local seal = {}
-    for _, p in ipairs(DIO_PROPS) do
-        if p[6] then seal[p[3] * 100 + p[2]] = true end
-    end
-    for r = 0, rows + DIO_CLIFF - 1 do
-        for c = 0, cols - 1 do
-            local x, y = c * DIO_TILE, r * DIO_TILE
-            local depth = depthOf(c, r)
-            if depth == 0 then
-                if not seal[r * 100 + c] then
-                    add(DIO_GRASS[rnd(1, #DIO_GRASS)], x, y, 0)
-                    if rnd() < 0.35 then
-                        add(DIO_MOSS[rnd(1, #DIO_MOSS)], x, y, 1)
-                    end
-                end
-            elseif depth then
-                add(DIO_SOIL[rnd(1, #DIO_SOIL)], x, y, 0, shade(depth, 30))
-            end
+        if tile[4] then
+            -- o UICreature centraliza o outfit (64 px); o tile do personagem e o canto inferior direito
+            local creature = g_ui.createWidget('UICreature', panel)
+            creature:setPhantom(true)
+            creature:setSize({ width = DIO_TILE * 2, height = DIO_TILE * 2 })
+            creature:addAnchor(AnchorTop, 'parent', AnchorTop)
+            creature:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+            creature:setMarginLeft(tx - DIO_TILE / 2)
+            creature:setMarginTop(ty - DIO_TILE / 2 - 6 * DIO_SCALE)
+            dioramaCreature = creature
         end
-    end
-    -- pedras soltas: na silhueta do corpo e na beira do topo de grama
-    local function rockAt(x, y, depth, mossy)
-        local id = DIO_ROCK[rnd(1, #DIO_ROCK)]
-        if mossy and rnd() < 0.3 then
-            id = DIO_ROCK_MOSS[rnd(1, #DIO_ROCK_MOSS)]
-        end
-        local ox, oy = x + rnd(-6, 6) * S, y + rnd(-5, 5) * S
-        add(id, ox, oy, 2, shade(depth))
-    end
-    local sides = { { 0, -1 }, { -1, 0 }, { 1, 0 }, { 0, 1 } }
-    for r = 0, rows + DIO_CLIFF - 1 do
-        for c = 0, cols - 1 do
-            local x, y = c * DIO_TILE, r * DIO_TILE
-            local depth = depthOf(c, r)
-            if depth then
-                for _, sd in ipairs(sides) do
-                    if not depthOf(c + sd[1], r + sd[2]) then
-                        for i = -1, 1 do
-                            local ex = sd[1] ~= 0 and sd[1] * 14 * S or i * 11 * S
-                            local ey = sd[2] ~= 0 and sd[2] * 14 * S or i * 11 * S
-                            rockAt(x + ex, y + ey, depth, depth == 0)
-                        end
-                    end
-                end
-                -- paredao: pilha de pedras cobrindo a face, nao so a silhueta
-                if depth >= 1 then
-                    for _ = 1, 3 do
-                        rockAt(x + rnd(-12, 12) * S, y + rnd(-12, 12) * S, depth, false)
-                    end
-                end
-                if depth == 0 and not dioIsland(c, r + 1) then
-                    for i = -1, 1 do
-                        rockAt(x + i * 11 * S, y + 14 * S, 0, true)
-                    end
-                end
-            end
-            if depth == 0 and not seal[r * 100 + c] and rnd() < 0.10 then
-                add(DIO_PLANTS[rnd(1, #DIO_PLANTS)], x + rnd(-6, 6) * S, y + rnd(-6, 6) * S, 2)
-            end
-        end
-    end
-    for _, p in ipairs(DIO_PROPS) do
-        add(p[1], p[2] * DIO_TILE + p[4] * S, p[3] * DIO_TILE + p[5] * S, p[6] and 1 or 2)
-    end
-    -- circulo de pedrinhas em volta do selo
-    for i = 0, 9 do
-        local a = i / 10 * math.pi * 2
-        local px = DIO_CX * DIO_TILE + math.floor(math.cos(a) * 44) * S
-        local py = DIO_CY * DIO_TILE + math.floor(math.sin(a) * 34) * S
-        add((i % 3 == 0) and 1780 or 1781, px, py, 1)
-    end
-    -- galhos e folhas secas espalhados perto do altar
-    for _, d in ipairs({ { 3130, -1, 1 }, { 3129, 1, 1 }, { 3130, 2, -1 }, { 3129, -2, -1 } }) do
-        add(d[1], (DIO_CX + d[2]) * DIO_TILE + rnd(-8, 8) * S, (DIO_CY + d[3]) * DIO_TILE + rnd(-8, 8) * S, 1)
-    end
-    -- ordem do Tibia: chao, depois objetos por linha (y) e coluna (x)
-    table.sort(ops, function(a, b)
-        if (a.layer < 2) ~= (b.layer < 2) then
-            return a.layer < b.layer
-        end
-        if a.layer < 2 then
-            if a.layer ~= b.layer then return a.layer < b.layer end
-            return a.n < b.n
-        end
-        if a.y ~= b.y then return a.y < b.y end
-        if a.x ~= b.x then return a.x < b.x end
-        return a.n < b.n
-    end)
-    local creatureY = (DIO_CY + 1) * DIO_TILE
-    local creatureMade = false
-    local function makeCreature()
-        local creature = g_ui.createWidget('UICreature', panel)
-        creature:setPhantom(true)
-        creature:setSize({ width = DIO_TILE * 2, height = DIO_TILE * 2 })
-        creature:addAnchor(AnchorTop, 'parent', AnchorTop)
-        creature:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-        -- o UICreature centraliza o outfit: meio tile a mais poe os pes no selo
-        creature:setMarginLeft(DIO_CX * DIO_TILE + DIO_TILE / 2)
-        creature:setMarginTop(DIO_CY * DIO_TILE + DIO_TILE / 2 - 6 * DIO_SCALE)
-        dioramaCreature = creature
-        creatureMade = true
-    end
-    local glowsMade = false
-    for _, op in ipairs(ops) do
-        if not glowsMade and op.layer == 2 then
-            glowsMade = true
-            -- brilho de brasa no chao em volta dos braseiros
-            for _, p in ipairs(DIO_PROPS) do
-                if p[1] == 2110 then
-                    local glow = g_ui.createWidget('UIWidget', panel)
-                    glow:setPhantom(true)
-                    glow:setImageSource('/images/ui/apteris_ember_glow')
-                    glow:setSize({ width = DIO_TILE * 3, height = DIO_TILE * 3 })
-                    glow:addAnchor(AnchorTop, 'parent', AnchorTop)
-                    glow:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-                    glow:setMarginLeft(p[2] * DIO_TILE + p[4] * DIO_SCALE)
-                    glow:setMarginTop(p[3] * DIO_TILE + p[5] * DIO_SCALE)
-                end
-            end
-        end
-        if not creatureMade and op.layer == 2 and op.y > creatureY then
-            makeCreature()
-        end
-        local size = math.max(32, Item.create(op.id):getExactSize()) * S
-        local item = g_ui.createWidget('UIItem', panel)
-        item:setVirtual(true)
-        item:setPhantom(true)
-        item:setSize({ width = size, height = size })
-        item:addAnchor(AnchorTop, 'parent', AnchorTop)
-        item:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-        item:setMarginLeft(op.x + DIO_TILE - size)
-        item:setMarginTop(op.y + DIO_TILE - size)
-        item:setItemId(op.id)
-        if op.color then
-            item:setColor(op.color)
-        end
-    end
-    if not creatureMade then
-        makeCreature()
     end
     return panel
 end
