@@ -1,5 +1,5 @@
 EnterGameWindow < UIWindow
-  size: 420 350
+  size: 328 274
   anchors.horizontalCenter: parent.horizontalCenter
   anchors.top: parent.top
   margin-top: 380
@@ -23,54 +23,54 @@ ServerListButton < UIButton
     image-color: #ffffff55
 
 ApterisLoginLabel < Label
-  font: apteris-runic-13
+  font: apteris-runic-11
   color: #f0d7a8
   text-align: center
   anchors.left: parent.left
   anchors.right: parent.right
-  height: 27
+  height: 23
   phantom: true
 
 ApterisLoginEdit < UITextEdit
-  font: apteris-text-12
+  font: apteris-text-10
   color: #f4ead6
-  size: 400 52
-  padding: 0 48 0 48
+  size: 312 40
+  padding: 0 36 0 36
   text-align: center
   image-source: /images/ui/apteris_login_field
-  image-clip: 0 0 400 52
+  image-clip: 0 0 312 40
   selection-color: #ffffff
   selection-background-color: #6a5236
   change-cursor-image: false
   anchors.horizontalCenter: parent.horizontalCenter
 
   $focus:
-    image-clip: 0 52 400 52
+    image-clip: 0 40 312 40
 
 ApterisLoginCheck < UICheckBox
-  font: apteris-text-9
+  font: apteris-text-8
   color: #e2d2b2
   text-align: left
-  text-offset: 30 0
-  height: 20
-  image-source: /images/ui/apteris_login_check
-  image-rect: 0 0 20 20
+  text-offset: 23 0
+  height: 16
+  image-source: /images/ui/apteris_login_check16
+  image-rect: 0 0 16 16
   change-cursor-image: true
   cursor: pointer
 
   $!checked:
-    image-clip: 0 0 20 20
+    image-clip: 0 0 16 16
 
   $checked:
-    image-clip: 0 20 20 20
+    image-clip: 0 16 16 16
 
   $hover !disabled:
     color: #ffe9c4
 
 ApterisLink < UIButton
-  font: apteris-text-9
+  font: apteris-text-8
   color: #cfae78
-  height: 20
+  height: 16
   change-cursor-image: true
   cursor: pointer
 
@@ -98,36 +98,36 @@ EnterGameWindow
   ApterisLoginEdit
     id: accountNameTextEdit
     anchors.top: emailLabel.bottom
-    margin-top: 4
+    margin-top: 2
 
   ApterisLoginLabel
     id: passwordLabel
     !text: tr('PASSWORD')
     anchors.top: accountNameTextEdit.bottom
-    margin-top: 16
+    margin-top: 10
 
   ApterisLoginEdit
     id: accountPasswordTextEdit
     text-hidden: true
     anchors.top: passwordLabel.bottom
-    margin-top: 4
+    margin-top: 2
 
     UICheckBox
       id: showPassword
-      size: 26 20
+      size: 20 16
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
-      margin-right: -34
-      image-rect: 0 0 26 20
+      margin-right: -26
+      image-rect: 0 0 20 16
       image-source: /images/ui/apteris_login_eye
       !tooltip: tr('Show password')
       @onCheckChange: |
         self:getParent():setTextHidden(not self:isChecked())
         self:getParent():setTextWrap(false)
       $!checked:
-        image-clip: 0 0 26 20
+        image-clip: 0 0 20 16
       $checked:
-        image-clip: 0 20 26 20
+        image-clip: 0 16 20 16
 
   ApterisLoginCheck
     id: rememberEmailBox
@@ -135,9 +135,9 @@ EnterGameWindow
     !tooltip: tr('Remember account and password when starts client')
     anchors.top: accountPasswordTextEdit.bottom
     anchors.left: accountPasswordTextEdit.left
-    margin-top: 16
-    margin-left: 8
-    width: 150
+    margin-top: 12
+    margin-left: 6
+    width: 140
     @onCheckChange: |
       self:getParent():getChildById('autoLoginBox'):setEnabled(self:isChecked())
       self:getParent():getChildById('rememberEmailTip'):setOn(self:isChecked())
@@ -148,8 +148,8 @@ EnterGameWindow
     text-align: right
     anchors.verticalCenter: rememberEmailBox.verticalCenter
     anchors.right: accountPasswordTextEdit.right
-    margin-right: 8
-    width: 150
+    margin-right: 6
+    width: 140
     @onClick: EnterGame.apterisForgotPassword()
 
   UIWidget
@@ -169,23 +169,23 @@ EnterGameWindow
   UIButton
     id: loginButton
     !text: tr('LOGIN')
-    font: apteris-runic-18
+    font: apteris-runic-14
     color: #fff0d6
-    size: 400 62
+    size: 312 48
     image-source: /images/ui/apteris_login_enter
-    image-clip: 0 0 400 62
+    image-clip: 0 0 312 48
     anchors.top: rememberEmailBox.bottom
     anchors.horizontalCenter: parent.horizontalCenter
-    margin-top: 22
+    margin-top: 14
     change-cursor-image: true
     cursor: pointer
     @onClick: EnterGame.doLogin()
 
     $hover !disabled:
-      image-clip: 0 62 400 62
+      image-clip: 0 48 312 48
 
     $pressed:
-      image-clip: 0 124 400 62
+      image-clip: 0 96 312 48
 
   UIWidget
     id: btnCreateNewAccount

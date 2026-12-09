@@ -1,0 +1,7 @@
+Font
+  name: apteris-text-10
+  texture: apteris-text-10
+  height: 20
+  glyph-size: 21 20
+  space-width: 5
+  spacing: 1 0

@@ -220,6 +220,22 @@ local function refreshCombos()
     end
 end
 
+-- runas das classes: coluna de cada uma em class_runes.png (tools/theme/ferro_brasa/build_runes.py)
+local RUNE_SIZE = 25
+local RUNE_COLUMN = {}
+for column, class in ipairs({ ALL, 'Amphibic', 'Aquatic', 'Bird', 'Construct', 'Demon', 'Dragon', 'Elemental',
+    'Extra Dimensional', 'Fey', 'Giant', 'Human', 'Humanoid', 'Lycanthrope', 'Magical', 'Mammal', 'Plant', 'Reptile',
+    'Slime', 'Undead', 'Vermin' }) do
+    RUNE_COLUMN[class] = column - 1
+end
+
+-- a runa acende na linha escolhida e com o mouse em cima
+local function lightRune(row)
+    local lit = (row:isOn() or row:isHovered()) and RUNE_SIZE or 0
+    local column = RUNE_COLUMN[row.class] or 0
+    row.Rune:setImageClip(string.format('%d %d %d %d', column * RUNE_SIZE, lit, RUNE_SIZE, RUNE_SIZE))
+end
+
 local function refreshClasses()
     local known, total = {}, {}
     for _, entry in ipairs(entries) do
@@ -239,10 +255,12 @@ local function refreshClasses()
 
     for index, class in ipairs(classes) do
         local row = UI.ClassList:getChildByIndex(index) or g_ui.createWidget('BestiaryClassRow', UI.ClassList)
-        row:setText(#class > 15 and class:sub(1, 11) .. '...' or tr(class))
-        row:setTooltip(#class > 15 and class or '')
+        row:setText(tr(class))
+        row.class = class
+        row.onHoverChange = lightRune
         row.Count:setText(string.format('%d/%d', known[class] or 0, total[class] or 0))
         row:setOn(class == filter.class)
+        lightRune(row)
         row.onClick = function()
             filter.class = class
             Cyclopedia.filterBestiary()
@@ -660,8 +678,8 @@ end
 
 function Cyclopedia.CreateBestiaryCreaturesItem(entry)
     local function verify(name)
-        if #name > 18 then
-            return name:sub(1, 15) .. "..."
+        if #name > 15 then
+            return name:sub(1, 13) .. "..."
         else
             return name
         end
@@ -724,7 +742,7 @@ function Cyclopedia.onStageChange()
     for _, id in ipairs({ 'SearchEdit', 'ClassList', 'ClassScroll', 'ClassFrame', 'ProgressFilter', 'DifficultyFilter', 'EmptyLabel' }) do
         UI[id]:setVisible(not detail)
     end
-    UI.ListBase:setMarginLeft(detail and 0 or 157)
+    UI.ListBase:setMarginLeft(detail and 0 or 194)
     UI.ListBase:setMarginTop(detail and 10 or 32)
     UI.ListBase.CreatureList:setVisible(not detail)
     UI.ListBase.CreatureInfo:setVisible(detail)

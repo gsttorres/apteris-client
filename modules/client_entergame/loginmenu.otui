@@ -64,7 +64,7 @@ UIWidget
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.top: parent.top
     margin-top: 354
-    size: 464 350
+    size: 362 274
     image-source: /images/ui/apteris_login_form
     phantom: true
 

@@ -5,7 +5,7 @@ UIWidget
 
   TextEdit
     id: SearchEdit
-    size: 150 20
+    size: 190 20
     anchors.top: parent.top
     anchors.left: parent.left
     margin-top: 8
@@ -42,7 +42,7 @@ UIWidget
     anchors.bottom: ClassFrame.bottom
     anchors.right: ClassFrame.right
     margin: 2
-    step: 18
+    step: 28
     pixels-scroll: true
   ComboBox
     id: ProgressFilter
@@ -118,7 +118,7 @@ UIWidget
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: parent.right
-    margin-left: 157
+    margin-left: 194
     margin-top: 32
     margin-bottom: 60
     UIScrollArea
@@ -128,7 +128,7 @@ UIWidget
       padding-top: 4
       layout:
         type: grid
-        cell-size: 123 119
+        cell-size: 115 119
         cell-spacing: 3
         flow: true
     UIWidget

@@ -624,7 +624,8 @@ end
 -- ---------------------------------------------------------------------------
 -- Apteris: formulario de login sem janela (entergame.otui)
 -- ---------------------------------------------------------------------------
-local APTERIS_FORM_HEIGHT = 350
+local APTERIS_FORM_HEIGHT = 274
+local APTERIS_FORM_PAD = 22 -- do alto do painel ate o primeiro rotulo
 local APTERIS_DEV_HEIGHT = 170
 local APTERIS_DEV_IDS = { 'devPanel', 'serverLabel', 'serverListButton', 'serverHostTextEdit', 'clientLabel',
     'clientComboBox', 'portLabel', 'serverPortTextEdit', 'autoLoginBox', 'httpLoginBox' }
@@ -668,12 +669,12 @@ function EnterGame.apterisLayout()
     end
     enterGame:setMarginTop(top)
     local panel = loginMenu:getChildById('formPanel')
-    panel:setMarginTop(top - 26)
+    panel:setMarginTop(top - APTERIS_FORM_PAD)
     -- a coluna comeca logo abaixo da linha de baixo do container do login (se couber na janela)
     local column = loginMenu:getChildById('column')
-    column:setMarginTop(math.min(top - 26 + panel:getHeight() + 12, loginMenu:getHeight() - column:getHeight() - 24))
+    column:setMarginTop(math.min(top - APTERIS_FORM_PAD + panel:getHeight() + 12, loginMenu:getHeight() - column:getHeight() - 24))
     -- janela estreita: o formulario vai um pouco para a direita para nao cobrir a coluna
-    local shift = math.max(0, 84 + 220 + 20 + 232 - math.floor(loginMenu:getWidth() / 2))
+    local shift = math.max(0, 84 + 220 + 20 + 181 - math.floor(loginMenu:getWidth() / 2))
     enterGame:setMarginLeft(shift)
     panel:setMarginLeft(shift)
     loginMenu:getChildById('news'):setVisible(loginMenu:getWidth() >= 1260)

@@ -981,22 +981,34 @@ BosstiaryItem < UIWidget
     margin-bottom: 5
     size: 64 64
 BestiaryClassRow < UIWidget
-  height: 17
-  padding-left: 4
-  background-color: alpha
+  height: 28
+  text-offset: 28 0
+  image-source: /game_cyclopedia/images/bestiary/class_row
+  image-clip: 0 0 96 28
+  image-border-left: 44
+  image-border-right: 2
   text-align: left
   font: verdana-11px-antialised
-  color: #b9a88d
+  color: #cdb891
   $hover:
-    background-color: #ffffff10
+    image-clip: 0 28 96 28
+    color: #ffe9c4
   $on:
-    color: #ffd79a
-    background-color: #7a4a1c66
+    image-clip: 0 56 96 28
+    color: #ffdf9e
+  UIWidget
+    id: Rune
+    size: 25 25
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    image-source: /game_cyclopedia/images/bestiary/class_runes
+    phantom: true
   Label
     id: Count
     anchors.right: parent.right
     anchors.verticalCenter: parent.verticalCenter
-    margin-right: 5
+    margin-right: 3
     text-auto-resize: true
     font: verdana-11px-antialised
     color: #8c7a61

@@ -1,0 +1,7 @@
+Font
+  name: apteris-text-8
+  texture: apteris-text-8
+  height: 16
+  glyph-size: 18 16
+  space-width: 3
+  spacing: 0 0

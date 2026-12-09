@@ -689,6 +689,8 @@ local function float(w, pos)
     if parent and parent.saveChildren then parent:saveChildren() end
   end
   w.free = true
+  -- nas colunas a largura e a da coluna; solta, a janela volta a largura dela
+  if w.floatWidth then w:setWidth(w.floatWidth) end
   track(w)
   local saved = not pos and savedPosition(w)
   w:setPosition(pos or saved or findSpot(w))
@@ -736,7 +738,7 @@ local function spread()
   local minimap = root:recursiveGetChildById('mainmappanel')
   local inventory = root:recursiveGetChildById('maininventorypanel')
   if minimap then float(minimap, { x = rr.x + 8, y = rr.y + 8 }) end
-  if inventory then float(inventory, { x = rr.x + rr.width - inventory:getWidth() - 8, y = rr.y + 8 }) end
+  if inventory then float(inventory, { x = rr.x + rr.width - (inventory.floatWidth or inventory:getWidth()) - 8, y = rr.y + 8 }) end
   -- bolsas a esquerda do inventario, as demais empilhadas na direita
   local containers, others = {}, {}
   for _, panel in ipairs(sidePanels()) do

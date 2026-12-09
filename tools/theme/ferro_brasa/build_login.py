@@ -110,10 +110,12 @@ def write_font(name, path, cap, spacing, weight=None, runic=False, dots=False):
 
 def build_fonts():
     write_font("apteris-runic-10", CINZEL, 10, 1, 800, True)
-    for cap, sp in ((11, 2), (13, 2), (15, 2), (18, 3)):
+    for cap, sp in ((11, 2), (13, 2), (14, 2), (15, 2), (18, 3)):
         write_font(f"apteris-runic-{cap}", CINZEL, cap, sp, 800, True)
     write_font("apteris-text-9", NOTO, 9, 0)
     write_font("apteris-text-bold-9", NOTO_BOLD, 9, 0)
+    write_font("apteris-text-8", NOTO, 8, 0)
+    write_font("apteris-text-10", NOTO, 10, 1, dots=True)
     write_font("apteris-text-12", NOTO, 12, 1, dots=True)
 
 
@@ -225,8 +227,8 @@ def build_art():
     UI.mkdir(parents=True, exist_ok=True)
     bronze, hot, light = (122, 88, 48), (190, 132, 66), (214, 174, 112)
     strip("apteris_login_field.png", [
-        plate(400, 52, (8, 6, 5, 240), (20, 15, 11, 240), bronze, (160, 120, 70), inset=True),
-        plate(400, 52, (12, 8, 6, 248), (28, 20, 13, 248), hot, (236, 190, 120), inset=True)])
+        plate(312, 40, (8, 6, 5, 240), (20, 15, 11, 240), bronze, (160, 120, 70), inset=True, c=6),
+        plate(312, 40, (12, 8, 6, 248), (28, 20, 13, 248), hot, (236, 190, 120), inset=True, c=6)])
     small = dict(c=6, gem_r=3, gem_x=12)
     menu = [
         plate(220, 38, (46, 36, 27, 246), (20, 15, 11, 246), bronze, light, (92, 44, 18), **small),
@@ -253,11 +255,11 @@ def build_art():
         plate(42, 42, (16, 12, 9, 252), (34, 26, 18, 252), bronze, (130, 98, 58), **slots)])
     build_icons()
     strip("apteris_login_enter.png", [
-        plate(400, 62, (176, 84, 28, 255), (92, 36, 12, 255), (150, 106, 56), (240, 196, 128), (64, 24, 8)),
-        plate(400, 62, (214, 110, 40, 255), (122, 50, 16, 255), (204, 150, 80), (255, 226, 164), (255, 190, 96)),
-        plate(400, 62, (84, 34, 12, 255), (140, 62, 20, 255), (130, 90, 46), (170, 124, 70), (64, 24, 8))])
+        plate(312, 48, (176, 84, 28, 255), (92, 36, 12, 255), (150, 106, 56), (240, 196, 128), (64, 24, 8), c=7, gem_r=4, gem_x=13),
+        plate(312, 48, (214, 110, 40, 255), (122, 50, 16, 255), (204, 150, 80), (255, 226, 164), (255, 190, 96), c=7, gem_r=4, gem_x=13),
+        plate(312, 48, (84, 34, 12, 255), (140, 62, 20, 255), (130, 90, 46), (170, 124, 70), (64, 24, 8), c=7, gem_r=4, gem_x=13)])
     # fundo translucido do formulario e do painel de noticias
-    for name, w, h in (("form", 464, 350), ("news", 300, 190)):
+    for name, w, h in (("form", 362, 274), ("news", 300, 190)):
         strip(f"apteris_login_{name}.png", [plate(w, h, (12, 9, 8, 200), (12, 9, 8, 200), bronze, (160, 120, 70))])
     # olho do campo de senha: 26x20, riscado (senha escondida) e aberto
     eyes = []
@@ -280,8 +282,8 @@ def build_art():
         if not shown:
             d.line([(5 * k, 18.5 * k), (21 * k, 1.5 * k)], fill=0, width=int(4.4 * k))
             d.line([(5 * k, 18.5 * k), (21 * k, 1.5 * k)], fill=255, width=int(1.8 * k))
-        icon = Image.new("RGBA", (26, 20), ((240, 215, 168) if shown else (168, 140, 98)) + (255,))
-        icon.putalpha(e.resize((26, 20), Image.BOX))
+        icon = Image.new("RGBA", (20, 16), ((240, 215, 168) if shown else (168, 140, 98)) + (255,))
+        icon.putalpha(e.resize((20, 16), Image.BOX))
         eyes.append(icon)
     strip("apteris_login_eye.png", eyes)
     # caixa "Remember me": 20x20, desmarcada e marcada
@@ -296,6 +298,18 @@ def build_art():
                       fill=(226, 112, 38, 255), outline=(255, 206, 130, 255))
         boxes.append(b)
     strip("apteris_login_check.png", boxes)
+    # a mesma caixa em 16x16, do formulario de login (menor)
+    boxes = []
+    for on in (False, True):
+        b = Image.new("RGBA", (16, 16), (10, 7, 5, 240))
+        d = ImageDraw.Draw(b)
+        d.rectangle([0, 0, 15, 15], outline=(8, 5, 3, 255))
+        d.rectangle([1, 1, 14, 14], outline=hot + (255,) if on else bronze + (255,))
+        if on:
+            d.polygon([(3, 7), (7, 3), (8, 3), (12, 7), (12, 8), (8, 12), (7, 12), (3, 8)],
+                      fill=(226, 112, 38, 255), outline=(255, 206, 130, 255))
+        boxes.append(b)
+    strip("apteris_login_check16.png", boxes)
 
 
 if __name__ == "__main__":
