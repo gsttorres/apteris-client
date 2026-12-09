@@ -692,12 +692,12 @@ end
 
 -- ---------------------------------------------------------------------------
 -- mapa sem faixas vazias
--- O servidor so manda os tiles de uma area fixa em volta do jogador (17x13 visiveis,
--- Map::maxClientViewportX/Y = 8/6 no Canary). Esticado na tela larga, o mapa mostrava
+-- O servidor so manda os tiles de uma area fixa em volta do jogador (21x15 visiveis no
+-- Apteris: MAP_MAX_CLIENT_VIEW_PORT_X/Y = 10/7, casando com 'viewport: 10 7' em data/setup.otml). Esticado na tela larga, o mapa mostrava
 -- 21 tiles de largura e as colunas das pontas ficavam sem nada (a cor de fundo, azul).
 -- Aqui o zoom e escolhido para a area visivel caber no que o servidor manda,
 -- mantendo os tiles quadrados, e o zoom-out fica limitado a esse valor.
-local MAX_TILES_W, MAX_TILES_H = 17, 13
+local MAX_TILES_W, MAX_TILES_H = 21, 15
 
 -- Niveis de zoom (o jogador escolhe: Ctrl+= / Ctrl+- ou o controle nas Opcoes).
 -- "fill": o mapa cobre a tela toda, tiles quadrados, com no maximo 17 colunas.
@@ -708,6 +708,7 @@ ZOOM_LEVELS = {
   { rows = 9, fill = true, name = 'Close (fills the screen)' },
   { rows = 11, width = 15, name = 'Normal (15x11)' },
   { rows = 13, width = 17, name = 'Far (17x13)' },
+  { rows = 15, width = 21, name = 'Farthest (21x15)' },
 }
 local ZOOM_DEFAULT = 3
 local mapState = nil

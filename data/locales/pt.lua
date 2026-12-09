@@ -558,6 +558,7 @@ locale = {
     ["Map zoom in the full screen layout. Ctrl+= and Ctrl+- also change it."] = "Zoom do mapa no layout de tela cheia. Ctrl+= e Ctrl+- também mudam.",
     ["Show Customisable Status Bars"] = "Mostrar barras de status customizáveis",
     ["Show Status Bars"] = "Mostrar barras de status",
+    ["Farthest (21x15)"] = "Mais longe (21x15)",
     ["Previous background"] = "Fundo anterior",
     ["Next background"] = "Próximo fundo",
   }

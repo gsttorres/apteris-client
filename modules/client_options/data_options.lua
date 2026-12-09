@@ -467,7 +467,7 @@ return {
             hudWidget:setText(string.format('HUD Scale: %sx', math.max(value + 0.5, 1)))
         end
     },
-    -- Apteris: zoom do mapa no layout livre (1 muito perto .. 4 longe; 3 = normal 15x11)
+    -- Apteris: zoom do mapa no layout livre (1 muito perto .. 5 mais longe; 3 = normal 15x11)
     apterisMapZoom                    = {
         value = 3,
         action = function(value, options, controller, panels, extraWidgets)

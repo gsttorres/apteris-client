@@ -99,7 +99,7 @@ UIWidget
         anchors.fill: parent
         !tooltip: tr('Map zoom in the full screen layout. Ctrl+= and Ctrl+- also change it.')
         &minimumScrollValue: 1
-        &maximumScrollValue: 4
+        &maximumScrollValue: 5
         &scrollSize: 21
   
     SmallReversedQtPanel

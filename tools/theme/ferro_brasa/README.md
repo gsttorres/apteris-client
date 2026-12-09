@@ -206,3 +206,10 @@ Regras para o que vier depois:
   Mais longe que 17x13 depende do servidor (Map::maxClientViewportX/Y).
 - **Arcos de vida/mana** (`game_healthcircle`): centro no sprite do personagem e distância proporcional ao tile, em qualquer zoom. Não usar `getTileRect` durante a entrada no jogo: derrubava o cliente.
 - **Opções**: "Mostrar barras de status customizáveis" liga/desliga o contêiner de status (no clássico, a barra do topo). "Mostrar barras de status" (quadro da coluna lateral) some das Opções no layout livre. Ligar/desligar botões em Control Buttons ajusta a largura do contêiner de menus.
+
+## Área visível 21x15 (servidor + cliente)
+
+- Servidor (notebook, `~/apteris`, branch `apteris-viewport-21x15`): `MAP_MAX_CLIENT_VIEW_PORT_X/Y = 10/7` em `src/map/map_const.hpp`. O executável é compilado a partir do commit upstream da imagem em uso (`0dfb444c8`) com `docker/apteris/Dockerfile.viewport`, gerando a imagem `apteris/canary:viewport-21x15`, ativada por `CANARY_IMAGE` em `docker/.env`.
+- Cliente: `viewport: 10 7` em `data/setup.otml` (alcance do mapa) e o 5º zoom "Mais longe (21x15)".
+- **Cliente e servidor precisam mudar juntos**: um cliente com `8 6` num servidor `10 7` (ou o contrário) desenha o mapa quebrado.
+- Voltar atrás: `CANARY_IMAGE=apteris/canary:backup-20261208` (ou restaurar `docker/.env.bak-20261208`), `docker compose -p otbr -f docker-compose.yml -f docker-compose.override.yml up -d --no-deps server`, e no cliente `viewport: 8 6`.
