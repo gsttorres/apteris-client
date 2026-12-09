@@ -7,54 +7,46 @@ R = np.random.default_rng(7)
 TTF = 'tools/theme/ferro_brasa/fonts/Cinzel[wght].ttf'
 IMG, SND, FNT = 'modules/game_professions/images/', 'modules/game_professions/sounds/', 'modules/game_titles/fonts/'
 
-# ---- fontes dos titulos
-def lerp(a, b, t): return tuple(int(x + (y - x) * t) for x, y in zip(a, b))
-def font(name, px, top, bottom, border, bw, glow=None):
-    """Folha de letras <name>; com glow, tambem <name>-glow (so o brilho, mesma medida)."""
-    S = 4; gr = 7 if glow else 0; pad = bw + gr; f = ImageFont.truetype(TTF, px * S)
-    f.set_variation_by_axes([800])
-    asc, desc = f.getmetrics(); H = (asc + desc) // S + 2 * pad
+# ---- fontes dos titulos: a letra do nome (Verdana Bold, sem suavizar), 2 px maior
+VERDANA = 'data/fonts/ttf/verdana-bold.ttf'
+PX = 13  # o nome usa 11
+def dilate(m, n=1):
+    for _ in range(n): m = m.filter(ImageFilter.MaxFilter(3))
+    return m
+def font(name, fill, border, glow=None):
+    """Folha <name>; com glow, tambem <name>-glow (so o brilho, mesma medida)."""
+    pad = 6 if glow else 2; f = ImageFont.truetype(VERDANA, PX)
+    asc, desc = f.getmetrics(); H = asc + desc + 2 * pad
     def has(c):
         try: return bytes([c]).decode('cp1252')
         except UnicodeDecodeError: return None
-    W = max(int(f.getlength(has(c))) // S + 1 for c in range(33, 256) if has(c)) + 2 * pad + 2
+    W = max(int(f.getlength(has(c))) for c in range(33, 256) if has(c)) + 2 * pad + 2
     sheets = [Image.new('RGBA', (W * 16, H * 14)) for _ in range(2)]
-    grad = Image.new('RGBA', (W * S, H * S)); gd = ImageDraw.Draw(grad)
-    for y in range(H * S):
-        t = min(1, max(0, (y - pad * S - (asc - px * S * .72)) / (px * S * .74)))
-        gd.line([(0, y), (W * S, y)], fill=lerp(top, bottom, t) + (255,))
     for c in range(33, 256):
         ch = has(c)
         if not ch or c in (127, 160): continue
-        pos = (pad * S - f.getbbox(ch)[0], pad * S); size = grad.size
-        m = Image.new('L', size); ImageDraw.Draw(m).text(pos, ch, font=f, fill=255)
-        st = Image.new('L', size); ImageDraw.Draw(st).text(pos, ch, font=f, fill=255, stroke_width=bw * S, stroke_fill=255)
-        out = Image.new('RGBA', size, border + (0,)); out.putalpha(st)
-        if glow: # fio escuro por fora: a borda clara aparece ate em chao claro
-            ring = Image.new('L', size); ImageDraw.Draw(ring).text(pos, ch, font=f, fill=255, stroke_width=(bw + 1) * S, stroke_fill=255)
-            dark = Image.new('RGBA', size, (24, 12, 4, 0)); dark.putalpha(ring.point(lambda v: int(v * .85))); out = Image.alpha_composite(dark, out)
-        g2 = grad.copy(); g2.putalpha(m); out = Image.alpha_composite(out, g2).resize((W, H), Image.LANCZOS)
-        out.putalpha(out.getchannel('A').point(lambda v: 0 if v < 8 else v))
-        # as duas folhas precisam da mesma largura por letra: a marca quase invisivel fixa a medida
-        right = int(f.getlength(ch)) // S + 2 * pad
-        out.putpixel((min(W - 1, right), 0), border + (1,))
-        x, y = (c - 32) % 16 * W, (c - 32) // 16 * H
-        sheets[0].paste(out, (x, y))
+        m = Image.new('L', (W, H)); d = ImageDraw.Draw(m); d.fontmode = '1'
+        d.text((pad - f.getbbox(ch)[0], pad), ch, font=f, fill=255)
+        edge = dilate(m)
+        out = Image.new('RGBA', (W, H))
+        if glow: out.paste((14, 8, 4, 235), (0, 0), dilate(edge))  # fio escuro por fora
+        out.paste(border + (255,), (0, 0), edge); out.paste(fill + (255,), (0, 0), m)
+        # marca quase invisivel: as duas folhas precisam da mesma largura por letra
+        right = min(W - 1, m.getbbox()[2] - 1 + pad if m.getbbox() else pad); out.putpixel((right, 0), border + (1,))
+        x, y = (c - 32) % 16 * W, (c - 32) // 16 * H; sheets[0].paste(out, (x, y))
         if glow:
-            g = ImageChops.add(st.filter(ImageFilter.GaussianBlur(2.2 * S)), st.filter(ImageFilter.GaussianBlur(3.4 * S))).point(lambda v: min(255, int(v * .8)))
-            o = Image.new('RGBA', size, glow + (0,)); o.putalpha(g); o = o.resize((W, H), Image.LANCZOS)
-            o.putalpha(o.getchannel('A').point(lambda v: 0 if v < 6 else v)); o.paste((0, 0, 0, 0), (min(W, right + 1), 0, W, H)) if right + 1 < W else None
-            o.putpixel((min(W - 1, right), 0), glow + (1,))
-            sheets[1].paste(o, (x, y))
+            g = edge.filter(ImageFilter.GaussianBlur(2.2)).point(lambda v: min(255, int(v * 1.25))); g = g.point(lambda v: 0 if v < 8 else v)
+            g.paste(0, (right + 1, 0, W, H)) if right + 1 < W else None
+            o = Image.new('RGBA', (W, H), glow + (0,)); o.putalpha(g); o.putpixel((right, 0), glow + (max(1, g.getpixel((right, 0))),)); sheets[1].paste(o, (x, y))
     for suffix, sheet in zip(('', '-glow'), sheets[:2 if glow else 1]):
         sheet.save(FNT + name + suffix + '.png')
         open(FNT + name + suffix + '.otfont', 'w', newline='\n').write(
-            f'Font\n  name: {name}{suffix}\n  texture: {name}{suffix}\n  height: {H}\n  glyph-size: {W} {H}\n  space-width: {px // 3 + 2 * pad}\n  spacing: {-(2 * pad - bw)} 0\n')
-    print(name, 'celula', W, H, 'margem', pad)
-font('title-god', 20, (236, 160, 30), (128, 52, 4), (255, 255, 255), 2, (255, 255, 255))
-font('title-adm', 18, (120, 74, 10), (54, 28, 2), (255, 222, 50), 2, (255, 190, 0))
-font('title-gm', 18, (24, 62, 130), (8, 20, 58), (86, 196, 255), 2, (30, 140, 255))
-font('title-player', 15, (255, 240, 205), (222, 176, 96), (30, 16, 6), 2)
+            f'Font\n  name: {name}{suffix}\n  texture: {name}{suffix}\n  height: {H}\n  glyph-size: {W} {H}\n  space-width: {4 + 2 * pad}\n  spacing: {-(2 * pad - (3 if glow else 2))} 0\n')
+    print(name, W, H)
+font('title-god', (214, 120, 10), (255, 255, 255), (255, 255, 255))
+font('title-adm', (96, 48, 0), (255, 222, 40), (255, 190, 0))
+font('title-gm', (8, 30, 96), (90, 200, 255), (30, 140, 255))
+font('title-player', (255, 226, 150), (0, 0, 0))
 
 # ---- minigame
 def noise(w, h, scales=((4, 1), (9, .9), (22, .8))):
@@ -63,20 +55,42 @@ def noise(w, h, scales=((4, 1), (9, .9), (22, .8))):
         n = Image.fromarray((R.random((h // s + 2, w // s + 2)) * 255).astype('uint8')).resize((w, h), Image.BICUBIC)
         out += np.asarray(n) / 255. * k
     out -= out.min(); return out / out.max()
-W, H = 440, 48
-n = noise(W, H); gy, gx = np.gradient(n)
-lum = .34 + n * .22 - (gx + gy) * 4.2 + (R.random((H, W)) - .5) * .05
-yy = np.linspace(-1, 1, H)[:, None]; lum = lum * (1 - .45 * yy ** 2)
-rgb = np.stack([lum * 172, lum * 160, lum * 148], -1)
-rock = Image.fromarray(np.clip(rgb, 0, 255).astype('uint8')).convert('RGBA')
-d = ImageDraw.Draw(rock)
-for _ in range(9):
-    px, py = R.uniform(0, W), R.uniform(2, H - 2); pts = [(px, py)]
-    for _ in range(int(R.integers(4, 9))):
-        px += R.uniform(4, 13); py += R.uniform(-7, 7); pts.append((px, py))
-    d.line([(a + 1, b + 1) for a, b in pts], fill=(78, 72, 66, 255), width=1); d.line(pts, fill=(18, 15, 12, 255), width=1)
-for k, c in ((0, (12, 9, 7)), (1, (122, 88, 48)), (2, (30, 22, 14))): d.rectangle([k, k, W - 1 - k, H - 1 - k], outline=c + (255,))
+W, H, K = 440, 56, 3  # K: desenha 3x maior e reduz
+w, h = W * K, H * K
+pts = []
+for gx in range(-1, 24):
+    for gy in range(-1, 4):
+        pts.append(((gx + .5 + R.uniform(-.46, .46)) * w / 22, (gy + .5 + R.uniform(-.4, .4)) * h / 2.7))
+pts = np.array(pts); yy, xx = np.mgrid[0:h, 0:w]
+wob = (noise(w, h, ((14, 1), (30, 1))) - .5) * 26  # bordas das lascas meio tortas
+d1 = np.full((h, w), 1e9); d2 = d1.copy(); cell = np.zeros((h, w), int)
+for n_, (a, b) in enumerate(pts):
+    dd = np.hypot(xx - a + wob, yy - b + wob * .6)
+    near = dd < d1
+    d2 = np.where(near, d1, np.minimum(d2, dd)); cell = np.where(near, n_, cell); d1 = np.where(near, dd, d1)
+tone = R.uniform(.13, .30, len(pts)); ang = R.uniform(0, 2 * np.pi, len(pts))
+cx, cy = pts[cell][..., 0], pts[cell][..., 1]
+lum = tone[cell] + ((xx - cx) * np.cos(ang)[cell] + (yy - cy) * np.sin(ang)[cell]) / (w / 22) * .05
+lum += np.clip(((cx - xx) + (cy - yy)) / (w / 22), -1, 1) * .10  # luz de cima, pela esquerda
+lum = np.round(lum * 26) / 26                                     # poucos tons: cara de desenho
+gap = d2 - d1
+lum = np.where((gap < 13) & ((xx - cx) + (yy - cy) < 0), lum + .13, lum)   # quina iluminada
+lum = np.where((gap < 13) & ((xx - cx) + (yy - cy) >= 0), lum * .62, lum)  # quina na sombra
+lum = np.where(gap < 5, .025, lum)                                         # rachadura
+lum += (noise(w, h, ((3, 1), (7, 1))) - .5) * .035
+lum *= 1.08 - .5 * (yy / h) ** 2
+rgb = np.stack([lum * 250, lum * 238, lum * 236], -1)
+# contorno irregular da pedra
+def edge(seed):
+    q = np.random.default_rng(seed); kx = np.arange(0, w + 60, 46); return np.interp(np.arange(w), kx, q.uniform(1, 5, kx.size)) * K
+top, bot = edge(3), h - 1 - edge(5); x_ = np.arange(w)
+def inside(m): return (yy >= top[x_] + m) & (yy <= bot[x_] - m) & (xx >= 3 * K + m) & (xx <= w - 1 - 3 * K - m)
+rgb[~inside(5)] = (8, 6, 5)
+rim = inside(5) & ~inside(10) & (yy < h / 2); rgb[rim] = rgb[rim] * 1.5 + 22
+alpha = np.where(inside(0), 255, 0)
+rock = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), alpha]).astype('uint8')).resize((W, H), Image.LANCZOS)
 rock.save(IMG + 'rock.png')
+white = Image.new('RGBA', (W, H), (255, 255, 255, 0)); white.putalpha(rock.getchannel('A')); white.save(IMG + 'flash.png')
 
 def fissure(w, h, base, hot, amp, name):
     im = np.zeros((h, w, 4)); c = w / 2; off = 0
@@ -96,11 +110,11 @@ def ss(w, h, fn, name):
     S = 4; im = Image.new('RGBA', (w * S, h * S)); fn(ImageDraw.Draw(im), S); im.resize((w, h), Image.LANCZOS).save(IMG + name)
 def marker(d, S):
     P = lambda *p: [(a * S, b * S) for a, b in p]
-    d.rectangle([6.3 * S, 8 * S, 8.7 * S, 56 * S], fill=(0, 0, 0, 170)); d.rectangle([6.9 * S, 8 * S, 8.1 * S, 56 * S], fill=(255, 255, 255, 255))
+    d.rectangle([6.3 * S, 8 * S, 8.7 * S, 64 * S], fill=(0, 0, 0, 170)); d.rectangle([6.9 * S, 8 * S, 8.1 * S, 64 * S], fill=(255, 255, 255, 255))
     for o in (0, 1):
-        f = (lambda y: y) if not o else (lambda y: 64 - y)
+        f = (lambda y: y) if not o else (lambda y: 72 - y)
         d.polygon(P((0, f(0)), (15, f(0)), (7.5, f(13))), fill=(20, 12, 6, 255)); d.polygon(P((1.8, f(1.2)), (13.2, f(1.2)), (7.5, f(10.8))), fill=(240, 222, 190, 255)); d.polygon(P((1.8, f(1.2)), (7.5, f(1.2)), (7.5, f(10.8))), fill=(196, 168, 122, 255))
-ss(15, 64, marker, 'marker.png')
+ss(15, 72, marker, 'marker.png')
 def pip(fill, ring, kind):
     def fn(d, S):
         P = lambda *p: [(a * S, b * S) for a, b in p]

@@ -1,7 +1,7 @@
 Font
   name: title-gm
   texture: title-gm
-  height: 42
-  glyph-size: 41 42
-  space-width: 24
-  spacing: -16 0
+  height: 29
+  glyph-size: 37 29
+  space-width: 16
+  spacing: -9 0

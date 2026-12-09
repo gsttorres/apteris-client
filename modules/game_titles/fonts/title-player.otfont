@@ -1,7 +1,7 @@
 Font
   name: title-player
   texture: title-player
-  height: 24
-  glyph-size: 24 24
-  space-width: 9
+  height: 21
+  glyph-size: 29 21
+  space-width: 8
   spacing: -2 0

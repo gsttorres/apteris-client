@@ -13,10 +13,10 @@ local REFRESH = 10000     -- ms: confere se o titulo mudou
 
 -- down: quanto o titulo desce, para descontar a margem da fonte (o brilho)
 local STYLES = {
-    god = { font = 'title-god', glow = 'title-god-glow', down = 15 },
-    adm = { font = 'title-adm', glow = 'title-adm-glow', down = 14 },
-    gm = { font = 'title-gm', glow = 'title-gm-glow', down = 14 },
-    player = { font = 'title-player', glow = '', down = 7 },
+    god = { font = 'title-god', glow = 'title-god-glow', down = 8 },
+    adm = { font = 'title-adm', glow = 'title-adm-glow', down = 8 },
+    gm = { font = 'title-gm', glow = 'title-gm-glow', down = 8 },
+    player = { font = 'title-player', glow = '', down = 4 },
 }
 
 local titles = {}  -- [id] = { style, text }

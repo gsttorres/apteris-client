@@ -62,7 +62,7 @@ end
 local function shake(strength, color)
     if shakeEvent then removeEvent(shakeEvent) end
     local step = 0
-    flash:setBackgroundColor(color)
+    flash:setImageColor(color)
     local function frame()
         step = step + 1
         local k = math.max(0, 1 - step / 10)

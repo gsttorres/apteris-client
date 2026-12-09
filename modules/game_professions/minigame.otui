@@ -5,7 +5,7 @@ MinigamePip < UIWidget
 
 ProfessionMinigame < MainWindow
   id: professionMinigame
-  size: 480 238
+  size: 480 246
   @onEscape: modules.game_professions.cancel()
 
   Label
@@ -46,7 +46,7 @@ ProfessionMinigame < MainWindow
 
   UIWidget
     id: bar
-    size: 440 48
+    size: 440 56
     anchors.top: pips.bottom
     anchors.horizontalCenter: parent.horizontalCenter
     margin-top: 20
@@ -59,8 +59,8 @@ ProfessionMinigame < MainWindow
       anchors.top: parent.top
       anchors.bottom: parent.bottom
       anchors.left: parent.left
-      margin-top: 3
-      margin-bottom: 3
+      margin-top: 6
+      margin-bottom: 6
       image-source: /modules/game_professions/images/fissure
       image-smooth: true
       phantom: true
@@ -70,8 +70,8 @@ ProfessionMinigame < MainWindow
       anchors.top: parent.top
       anchors.bottom: parent.bottom
       anchors.left: parent.left
-      margin-top: 3
-      margin-bottom: 3
+      margin-top: 6
+      margin-bottom: 6
       image-source: /modules/game_professions/images/core
       image-smooth: true
       phantom: true
@@ -79,7 +79,7 @@ ProfessionMinigame < MainWindow
     UIWidget
       id: flash
       anchors.fill: parent
-      background-color: #ffffff
+      image-source: /modules/game_professions/images/flash
       opacity: 0
       phantom: true
 
@@ -87,7 +87,7 @@ ProfessionMinigame < MainWindow
       id: pointer
       anchors.verticalCenter: parent.verticalCenter
       anchors.left: parent.left
-      size: 15 64
+      size: 15 72
       image-source: /modules/game_professions/images/marker
       phantom: true
 
