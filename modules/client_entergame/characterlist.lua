@@ -794,8 +794,10 @@ local function buildDiorama()
         creature:setSize({ width = DIO_TILE * 2, height = DIO_TILE * 2 })
         creature:addAnchor(AnchorTop, 'parent', AnchorTop)
         creature:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-        creature:setMarginLeft(tx - DIO_TILE / 2)
-        creature:setMarginTop(ty - DIO_TILE / 2 - 6 * DIO_SCALE)
+        -- como no mapa do Tibia: quadro do outfit (2x2) com o canto inferior direito no tile,
+        -- recuado 8 px (deslocamento padrao), o que centraliza o corpo no tile
+        creature:setMarginLeft(tx + DIO_TILE - DIO_TILE * 2 - 8 * DIO_SCALE)
+        creature:setMarginTop(ty + DIO_TILE - DIO_TILE * 2 - 8 * DIO_SCALE)
         dioramaCreature = creature
     end
     local tries = 0
