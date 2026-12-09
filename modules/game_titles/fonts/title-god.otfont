@@ -1,0 +1,7 @@
+Font
+  name: title-god
+  texture: title-god
+  height: 45
+  glyph-size: 43 45
+  space-width: 24
+  spacing: -16 0

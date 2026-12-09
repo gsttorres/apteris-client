@@ -5,8 +5,8 @@
 -- (Espaço ou clique), devolve "hit|prof|id|ms passados". Quem julga é o servidor.
 --
 -- Servidor -> cliente (opcode 50, campos separados por "|", <prof> = id da profissão):
---   start|<prof>|id|speed|center|width|perfectWidth|hit|hitsNeeded|misses|maxMisses|timeoutMs|barSize
---   result|<prof>|miss/hit/perfect|hits|hitsNeeded|misses|maxMisses|pointer
+--   start|<prof>|id|speed|center|width|perfectWidth|round|rounds|timeoutMs|barSize|chance|resultados ate agora
+--   round|<prof>|round|miss/hit/perfect|ore/stone/miss|pointer
 --   end|<prof>|reason|mensagem
 --   prof|<prof>|...       (ver professions.lua)
 --   open                  (abre o painel: comando /professions)
@@ -18,9 +18,13 @@ Minigame = {}
 local OPCODE = 50
 
 local window = nil
-local bar, zone, perfect, pointer, counter, resultLabel = nil, nil, nil, nil, nil, nil
+local bar, zone, perfect, pointer, flash, resultLabel
+local ROUNDS = 3 -- losangos na janela
+local IMAGES = '/modules/game_professions/images/'
+local SOUNDS = '/modules/game_professions/sounds/'
 local animEvent = nil
 local hideEvent = nil
+local shakeEvent = nil
 
 local challenge = nil -- desafio em andamento
 local frozenAt = nil -- posição congelada depois de bater
@@ -42,9 +46,38 @@ local function pointerAt(speed, elapsedMs, size)
     return d
 end
 
+-- O centro do ponteiro anda por toda a largura da barra, como o alvo
 local function toPixels(units)
-    local width = bar:getWidth() - pointer:getWidth()
-    return math.floor(units / challenge.barSize * width)
+    return math.floor(units / challenge.barSize * bar:getWidth() - pointer:getWidth() / 2 + 0.5)
+end
+
+local function playSound(name)
+    local channel = g_sounds and g_sounds.getChannel(SoundChannels.Effect)
+    if channel then
+        channel:play(SOUNDS .. name .. '.ogg', 0, 0.8)
+    end
+end
+
+-- A barra treme e clareia: a batida na pedra
+local function shake(strength, color)
+    if shakeEvent then removeEvent(shakeEvent) end
+    local step = 0
+    flash:setBackgroundColor(color)
+    local function frame()
+        step = step + 1
+        local k = math.max(0, 1 - step / 10)
+        flash:setOpacity(0.55 * k * k)
+        bar:setMarginLeft(math.floor((step % 2 == 0 and 1 or -1) * strength * k + 0.5))
+        shakeEvent = k > 0 and scheduleEvent(frame, 28) or nil
+    end
+    frame()
+end
+
+local function setPips(results, current)
+    for i = 1, ROUNDS do
+        local kind = results[i] or (i == current and 'now') or 'empty'
+        window.pips:getChildById('pip' .. i):setImageSource(IMAGES .. 'pip_' .. kind)
+    end
 end
 
 local function stopAnimation()
@@ -67,15 +100,13 @@ end
 
 Minigame.send = send
 
-local function setCounter(hits, hitsNeeded, misses, maxMisses)
-    counter:setText(tr('Hits %d/%d   Misses in a row %d/%d', hits, hitsNeeded, misses, maxMisses))
-end
-
 local function showWindow()
     if hideEvent then
         removeEvent(hideEvent)
         hideEvent = nil
     end
+    -- abaixo do centro, para o personagem e o veio aparecerem
+    window:setMarginTop(math.max(0, math.min(230, (rootWidget:getHeight() - window:getHeight()) / 2 - 20)))
     window:show()
     window:raise()
     window:focus()
@@ -83,6 +114,12 @@ end
 
 local function hideWindow()
     stopAnimation()
+    if shakeEvent then
+        removeEvent(shakeEvent)
+        shakeEvent = nil
+        bar:setMarginLeft(0)
+        flash:setOpacity(0)
+    end
     challenge = nil
     frozenAt = nil
     if window then
@@ -98,11 +135,10 @@ local function onStart(parts)
         center = tonumber(parts[5]) or 500,
         width = tonumber(parts[6]) or 100,
         perfectWidth = tonumber(parts[7]) or 30,
-        hit = tonumber(parts[8]) or 1,
-        hitsNeeded = tonumber(parts[9]) or 3,
-        misses = tonumber(parts[10]) or 0,
-        maxMisses = tonumber(parts[11]) or 3,
-        barSize = tonumber(parts[13]) or 1000,
+        round = tonumber(parts[8]) or 1,
+        rounds = tonumber(parts[9]) or ROUNDS,
+        barSize = tonumber(parts[11]) or 1000,
+        results = (parts[13] or ''):split(','),
         startedAt = g_clock.millis(),
         sent = false,
     }
@@ -111,59 +147,91 @@ local function onStart(parts)
     showWindow()
 
     local barPixels = bar:getWidth()
-    local zoneWidth = math.max(4, math.floor(challenge.width / challenge.barSize * barPixels))
-    local zoneLeft = math.floor((challenge.center - challenge.width / 2) / challenge.barSize * barPixels)
-    zone:setWidth(zoneWidth)
-    zone:setMarginLeft(zoneLeft)
-    perfect:setWidth(math.max(2, math.floor(challenge.perfectWidth / challenge.barSize * barPixels)))
+    local function place(widget, units)
+        local width = math.max(4, math.floor(units / challenge.barSize * barPixels + 0.5))
+        widget:setWidth(width)
+        widget:setMarginLeft(math.floor(challenge.center / challenge.barSize * barPixels - width / 2 + 0.5))
+        widget:setOpacity(1)
+    end
+    place(zone, challenge.width)
+    place(perfect, challenge.perfectWidth)
 
-    setCounter(challenge.hit - 1, challenge.hitsNeeded, challenge.misses, challenge.maxMisses)
+    window:getChildById('round'):setText(tr('Strike %d of %d', challenge.round, challenge.rounds))
+    window:getChildById('chance'):setText(tr('Ore chance: %d%%', tonumber(parts[12]) or 0))
+    setPips(challenge.results, challenge.round)
     resultLabel:setText('')
-    pointer:setBackgroundColor('#ffffff')
+    pointer:setImageColor('#ffffff')
 
     stopAnimation()
     animEvent = cycleEvent(updatePointer, 16)
     updatePointer()
 end
 
-local RESULT_TEXT = {
-    miss = { 'Miss!', '#e05050' },
-    hit = { 'Hit!', '#7fd17f' },
-    perfect = { 'Perfect!', '#e8c33a' },
+local OUTCOME = {
+    ore = { 'Ore found!', '#ffd877', 'ore' },
+    stone = { 'Only stone', '#c9c2b8', 'hit' },
+    miss = { 'Missed the crack', '#e86a5a', 'miss' },
 }
 
-local function onResult(parts)
-    local kind = parts[3]
-    local info = RESULT_TEXT[kind] or { kind, '#ffffff' }
-    resultLabel:setText(tr(info[1]))
+local function onRound(parts)
+    local round, quality, outcome = tonumber(parts[3]) or 1, parts[4], parts[5]
+    local info = OUTCOME[outcome] or OUTCOME.miss
+    local text = tr(info[1])
+    if quality == 'perfect' then
+        text = tr('Perfect!') .. ' ' .. text
+    end
+    resultLabel:setText(text)
     resultLabel:setColor(info[2])
-    pointer:setBackgroundColor(info[2])
-    setCounter(tonumber(parts[4]) or 0, tonumber(parts[5]) or 3, tonumber(parts[6]) or 0, tonumber(parts[7]) or 3)
-    local serverPointer = tonumber(parts[8])
-    if challenge and serverPointer and serverPointer >= 0 then
-        frozenAt = serverPointer -- mostra onde o servidor viu o ponteiro
-        updatePointer()
+    pointer:setImageColor(info[2])
+    if outcome == 'miss' then
+        shake(3, '#a02818')
+    else
+        shake(quality == 'perfect' and 9 or 6, outcome == 'ore' and '#ffc850' or '#ffffff')
+        zone:setOpacity(0.45)
+    end
+    playSound(quality == 'perfect' and outcome == 'stone' and 'perfect' or info[3])
+    if challenge then
+        challenge.results[round] = outcome
+        setPips(challenge.results)
+        local serverPointer = tonumber(parts[6])
+        if serverPointer and serverPointer >= 0 then
+            frozenAt = serverPointer -- mostra onde o servidor viu o ponteiro
+            updatePointer()
+        end
     end
 end
 
 local function onEnd(parts)
+    local results = challenge and challenge.results or {}
     stopAnimation()
     challenge = nil
     local reason = parts[3]
-    local message = parts[4] or ''
+    if not window:isVisible() then
+        return
+    end
     if reason == 'success' then
-        resultLabel:setText(tr('Success!'))
-        resultLabel:setColor('#e8c33a')
-    elseif message ~= '' then
-        resultLabel:setText(message)
-        resultLabel:setColor('#e05050')
-    end
-    if window:isVisible() then
+        local found = 0
+        for _, result in ipairs(results) do
+            if result == 'ore' then found = found + 1 end
+        end
+        -- deixa ver a ultima batida antes do resumo
         hideEvent = scheduleEvent(function()
-            hideEvent = nil
-            hideWindow()
-        end, 1500)
+            resultLabel:setText(found > 0 and tr('%d of %d strikes found ore', found, #results) or tr('No ore this time'))
+            resultLabel:setColor(found > 0 and '#ffd877' or '#c9c2b8')
+            if found > 0 then playSound('end') end
+            hideEvent = scheduleEvent(function()
+                hideEvent = nil
+                hideWindow()
+            end, 2200)
+        end, 1000)
+        return
     end
+    resultLabel:setText(parts[4] or '')
+    resultLabel:setColor('#e86a5a')
+    hideEvent = scheduleEvent(function()
+        hideEvent = nil
+        hideWindow()
+    end, 1800)
 end
 
 local function onExtendedOpcode(protocol, opcode, buffer)
@@ -171,8 +239,8 @@ local function onExtendedOpcode(protocol, opcode, buffer)
     local kind = parts[1]
     if kind == 'start' then
         onStart(parts)
-    elseif kind == 'result' then
-        onResult(parts)
+    elseif kind == 'round' then
+        onRound(parts)
     elseif kind == 'end' then
         onEnd(parts)
     elseif kind == 'prof' then
@@ -213,9 +281,9 @@ function init()
 
     bar = window:getChildById('bar')
     zone = bar:getChildById('zone')
-    perfect = zone:getChildById('perfect')
+    perfect = bar:getChildById('perfect')
+    flash = bar:getChildById('flash')
     pointer = bar:getChildById('pointer')
-    counter = window:getChildById('counter')
     resultLabel = window:getChildById('result')
 
     bar.onMousePress = function(widget, mousePos, button)

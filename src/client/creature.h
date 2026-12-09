@@ -182,6 +182,9 @@ minHeight,
     UIWidgetPtr getWidgetInformation() { return m_widgetInformation; }
 
     void setNameShader(const std::string& name) { m_nameShader = name; }
+    // Apteris: title above the name. glowFont (may be empty) is drawn behind it, pulsing; offsetY moves it down
+    void setTitle(const std::string& text, const std::string& font, const std::string& glowFont, int offsetY);
+    std::string getTitle() { return m_title.getText(); }
     std::string getNameShader() { return m_nameShader; }
 
     void setText(const std::string& text, const Color& color);
@@ -300,6 +303,9 @@ private:
     EventPtr m_disappearEvent;
 
     CachedText m_name;
+    CachedText m_title;
+    CachedText m_titleGlow;
+    int m_titleOffsetY{ 0 };
     std::string m_nameShader;
     CachedStep m_stepCache;
 

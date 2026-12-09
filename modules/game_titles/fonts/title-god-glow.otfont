@@ -1,0 +1,7 @@
+Font
+  name: title-god-glow
+  texture: title-god-glow
+  height: 45
+  glyph-size: 43 45
+  space-width: 24
+  spacing: -16 0

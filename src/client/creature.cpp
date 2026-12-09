@@ -31,6 +31,7 @@
 #include "localplayer.h"
 #include "luavaluecasts_client.h"
 #include "map.h"
+#include "framework/graphics/fontmanager.h"
 #include "framework/graphics/texturemanager.h"
 #include "protocolcodes.h"
 #include "statictext.h"
@@ -323,6 +324,16 @@ void Creature::drawInformation(const MapPosInfo& mapRect, const Point& dest, con
 
         if (nameProgram)
             g_drawPool.resetShaderProgram();
+
+        if (m_title.hasText()) {
+            const auto& titleSize = m_title.getTextSize();
+            const Rect titleRect(p.x - titleSize.width() / 2.0, textRect.top() - titleSize.height() + m_titleOffsetY, titleSize);
+            if (m_titleGlow.hasText()) {
+                const float pulse = 0.7f + 0.3f * std::sin(g_clock.millis() * 0.0028f);
+                m_titleGlow.draw(titleRect, Color(255, 255, 255, static_cast<int>(255 * pulse)));
+            }
+            m_title.draw(titleRect, Color::white);
+        }
 
         if (m_text) {
             auto extraTextSize = m_text->getTextSize();
@@ -1386,6 +1397,18 @@ void Creature::setName(const std::string_view name) {
     const auto& oldName = m_name.getText();
     m_name.setText(name);
     callLuaField("onChangeName", name, oldName);
+}
+
+void Creature::setTitle(const std::string& text, const std::string& font, const std::string& glowFont, const int offsetY) {
+    m_titleOffsetY = offsetY;
+    m_title.setAlign(Fw::AlignTopCenter);
+    m_title.setFont(g_fonts.getFont(font));
+    m_title.setText(text);
+
+    m_titleGlow.setAlign(Fw::AlignTopCenter);
+    if (!glowFont.empty())
+        m_titleGlow.setFont(g_fonts.getFont(glowFont));
+    m_titleGlow.setText(glowFont.empty() ? "" : text);
 }
 
 void Creature::setCovered(bool covered) {

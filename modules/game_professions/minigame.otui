@@ -1,27 +1,56 @@
+MinigamePip < UIWidget
+  size: 30 30
+  image-source: /modules/game_professions/images/pip_empty
+  phantom: true
+
 ProfessionMinigame < MainWindow
   id: professionMinigame
-  size: 360 170
+  size: 480 238
   @onEscape: modules.game_professions.cancel()
 
   Label
-    id: info
-    !text: tr('Press Space or click the bar to strike')
-    text-align: center
+    id: round
     anchors.top: parent.top
     anchors.left: parent.left
+    margin-top: 10
+    margin-left: 6
+    font: verdana-11px-rounded
+    color: #efe3cf
+    text-auto-resize: true
+
+  Label
+    id: chance
+    anchors.top: round.top
     anchors.right: parent.right
+    margin-right: 6
+    font: verdana-11px-rounded
+    color: #ffd877
+    text-auto-resize: true
+
+  Panel
+    id: pips
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
     margin-top: 2
+    size: 114 30
+    layout:
+      type: horizontalBox
+      spacing: 12
+
+    MinigamePip
+      id: pip1
+    MinigamePip
+      id: pip2
+    MinigamePip
+      id: pip3
 
   UIWidget
     id: bar
-    height: 26
-    anchors.top: info.bottom
-    anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: 10
-    background-color: #0c0906
-    border-width: 1
-    border-color: #7a5830
+    size: 440 48
+    anchors.top: pips.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 20
+    image-source: /modules/game_professions/images/rock
     focusable: false
     phantom: false
 
@@ -30,48 +59,59 @@ ProfessionMinigame < MainWindow
       anchors.top: parent.top
       anchors.bottom: parent.bottom
       anchors.left: parent.left
-      width: 40
-      background-color: #3f8f3f
+      margin-top: 3
+      margin-bottom: 3
+      image-source: /modules/game_professions/images/fissure
+      image-smooth: true
       phantom: true
 
-      UIWidget
-        id: perfect
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: 12
-        background-color: #e8c33a
-        phantom: true
-
     UIWidget
-      id: pointer
+      id: perfect
       anchors.top: parent.top
       anchors.bottom: parent.bottom
       anchors.left: parent.left
-      margin-top: -3
-      margin-bottom: -3
-      width: 4
-      background-color: #a08050
+      margin-top: 3
+      margin-bottom: 3
+      image-source: /modules/game_professions/images/core
+      image-smooth: true
+      phantom: true
+
+    UIWidget
+      id: flash
+      anchors.fill: parent
+      background-color: #ffffff
+      opacity: 0
+      phantom: true
+
+    UIWidget
+      id: pointer
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.left
+      size: 15 64
+      image-source: /modules/game_professions/images/marker
       phantom: true
 
   Label
-    id: counter
-    !text: tr('Hits %d/%d   Misses in a row %d/%d', 0, 3, 0, 3)
-    text-align: center
+    id: result
     anchors.top: bar.bottom
     anchors.left: parent.left
     anchors.right: parent.right
-    margin-top: 10
+    margin-top: 12
+    height: 26
+    font: apteris-runic-13
+    text-align: center
+    phantom: true
 
   Label
-    id: result
-    text:
-    text-align: center
-    font: verdana-11px-rounded
-    anchors.top: counter.bottom
+    id: info
     anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: 6
+    anchors.right: cancelButton.left
+    anchors.verticalCenter: cancelButton.verticalCenter
+    margin-left: 6
+    height: 14
+    font: verdana-11px-rounded
+    color: #a8926e
+    !text: tr('Strike (Space or click) on the glowing crack')
 
   Button
     id: cancelButton

@@ -685,6 +685,8 @@ void Client::registerLuaFunctions()
         static_cast<bool (Creature::*)() const>(&Creature::isRemoved)
     );
     g_lua.bindClassMemberFunction<Creature>("canBeSeen", &Creature::canBeSeen);
+    g_lua.bindClassMemberFunction<Creature>("setTitle", &Creature::setTitle);
+    g_lua.bindClassMemberFunction<Creature>("getTitle", &Creature::getTitle);
     g_lua.bindClassMemberFunction<Creature>("jump", &Creature::jump);
     g_lua.bindClassMemberFunction<Creature>("setMountShader", &Creature::setMountShader);
     // bind via lambdas to avoid ambiguous member-function pointer template resolution

@@ -1,0 +1,7 @@
+Font
+  name: title-adm-glow
+  texture: title-adm-glow
+  height: 42
+  glyph-size: 41 42
+  space-width: 24
+  spacing: -16 0

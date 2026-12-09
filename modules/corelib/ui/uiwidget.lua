@@ -1,3 +1,5 @@
+local deferredCalls = {}
+
 -- @docclass UIWidget
 function UIWidget:setMargin(...)
     local params = { ... }
@@ -215,9 +217,14 @@ function UIWidget:__applyOrBindHtmlAttribute(attr, value, isInheritable, control
                 end
             end
 
-            g_dispatcher.deferEvent(function()
+            -- the dispatcher only keeps a weak reference: without this table the garbage
+            -- collector may drop the function before it runs ("expired lua function")
+            local key = {}
+            deferredCalls[key] = function()
+                deferredCalls[key] = nil
                 method(self, value)
-            end)
+            end
+            g_dispatcher.deferEvent(deferredCalls[key])
         elseif value ~= nil then
             method(self, value)
         end
