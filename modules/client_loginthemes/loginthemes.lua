@@ -173,8 +173,9 @@ local function resizeLogo()
         return
     end
     local logo = overlay:getChildById('logo')
-    local width = math.max(280, math.min(620, math.floor(overlay:getWidth() * 0.42)))
-    logo:setSize({ width = width, height = math.floor(width / 4) })
+    -- logo.png tem 618x206 (3:1): no tamanho maximo e desenhado 1:1, sem reescala
+    local width = math.max(279, math.min(618, math.floor(overlay:getWidth() * 0.42)))
+    logo:setSize({ width = width, height = math.floor(width / 3) })
 end
 
 -- ao voltar do jogo o client_background religa a neblina padrao; aqui volta o efeito do fundo

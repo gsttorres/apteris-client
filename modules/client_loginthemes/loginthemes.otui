@@ -28,7 +28,7 @@ Panel
     anchors.top: parent.top
     anchors.horizontalCenter: parent.horizontalCenter
     margin-top: 40
-    size: 540 135
+    size: 540 180
     phantom: true
 
   LoginThemeArrow
