@@ -98,8 +98,8 @@ function UIMiniWindow:maximize(dontSave)
     signalcall(self.onMaximize, self)
 end
 
--- Apteris: titulo na fonte runica do login; nome comprido cai para a menor e depois para a de texto
-local TITLE_FONTS = { 'apteris-runic-8', 'apteris-runic-7', 'apteris-text-bold-7' }
+-- Apteris: titulo na fonte runica do login; nome comprido cai para a menor, e o que ainda nao couber ganha reticencias
+local TITLE_FONTS = { 'apteris-runic-8', 'apteris-runic-7' }
 local HEADER_BUTTONS = { 'minimizeButton', 'toggleFilterButton', 'contextMenuButton', 'newWindowButton', 'lockButton', 'upButton' }
 
 function UIMiniWindow:styleTitle(title)
@@ -115,7 +115,7 @@ function UIMiniWindow:styleTitle(title)
         cutting = true
         title:setText(full or '')
         -- ate onde o titulo pode ir: o botao visivel mais a esquerda do cabecalho
-        local room = self:getWidth() - 40
+        local room = self:getX() + self:getWidth() - title:getX() - 40
         for _, id in ipairs(HEADER_BUTTONS) do
             local button = self:getChildById(id)
             if button and button:isExplicitlyVisible() then
@@ -139,13 +139,81 @@ function UIMiniWindow:styleTitle(title)
             title:setText(text:gsub('%s+$', '') .. '...')
         end
         title.apterisCut = title:getText()
+        title.apterisFull = title.apterisCut ~= full and full or nil
         cutting = false
     end
     title.onTextChange = fit
-    scheduleEvent(fit, 50)
+
+    -- os modulos escondem e mudam botoes de lugar depois de criar a janela: mede de novo
+    local pending = nil
+    local function refit()
+        if not pending then
+            pending = scheduleEvent(function()
+                pending = nil
+                fit()
+            end, 50)
+        end
+    end
+    connect(self, { onGeometryChange = function(_, old, new)
+        if not old or not new or old.width ~= new.width then
+            refit()
+        end
+    end })
+    for _, id in ipairs(HEADER_BUTTONS) do
+        local button = self:getChildById(id)
+        if button then
+            connect(button, { onVisibilityChange = refit, onGeometryChange = refit })
+        end
+    end
+    refit()
+
+    -- nome inteiro ao parar o mouse no titulo cortado. O titulo e phantom (para a janela poder
+    -- ser arrastada por ele), entao quem percebe o mouse e a janela.
+    local showing = false
+    local function showFull(show)
+        if show == showing then
+            return
+        end
+        showing = show
+        if show then
+            g_tooltip.display(title.apterisFull)
+        else
+            g_tooltip.hide()
+        end
+    end
+    connect(self, {
+        onMouseMove = function(_, mousePos)
+            showFull(title.apterisFull ~= nil and title:containsPoint(mousePos) and not g_mouse.isPressed())
+        end,
+        onHoverChange = function(_, hovered)
+            if not hovered then
+                showFull(false)
+            end
+        end,
+        onVisibilityChange = function(_, visible)
+            if not visible then
+                showFull(false)
+            end
+        end
+    })
+end
+
+-- Apteris: em toda mini window o conteudo comeca abaixo da linha do cabecalho, com folga. Cada
+-- modulo ancorava do seu jeito (margem fixa a partir do topo). Quem tem algo entre o cabecalho e
+-- o conteudo (filtros da Battle) ou faz a propria conta (bolsas) usa `&ownContentTop: true`.
+local CONTENT_GAP = 5
+
+function UIMiniWindow:placeContents()
+    local contents = self:getChildById('contentsPanel')
+    if not contents or self.ownContentTop or not self:getChildById('miniwindowHeader') then
+        return
+    end
+    contents:addAnchor(AnchorTop, 'miniwindowHeader', AnchorBottom)
+    contents:setMarginTop(math.max(1, CONTENT_GAP - contents:getPaddingTop()))
 end
 
 function UIMiniWindow:setup()
+    self:placeContents()
     -- Apteris: janelas com titulo proprio (miniwindowTitle) nao desenham tambem o texto da
     -- janela, senao os dois aparecem sobrepostos no cabecalho (ex.: Analytics Selector).
     local title = self:getChildById('miniwindowTitle')

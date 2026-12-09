@@ -865,7 +865,7 @@ function BattleListInstance:hideFilterPanel()
     self.filterPanel:setVisible(false)
     local contentsPanel = self.window:recursiveGetChildById('contentsPanel')
     -- Reduce margin by the full filter panel space: 46px (filter) + 18px (spacing) + 2px (separator) + 6px (margin) = 72px
-    if contentsPanel then contentsPanel:setMarginTop(-23) end
+    if contentsPanel then contentsPanel:setMarginTop(-20) end
     
     -- Adjust scrollbar to start at header bottom when filter is hidden
     local scrollbar = self.window:getChildById('miniwindowScrollBar')

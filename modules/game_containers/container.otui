@@ -3,6 +3,7 @@ PageButton < UIButton
 
 
 ContainerWindow < MiniWindow
+  &ownContentTop: true
   height: 150
   &save: true
   UIWidget

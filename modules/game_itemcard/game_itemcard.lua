@@ -5,7 +5,7 @@
 --   cliente -> servidor:  pedido|itemId|c|<container>|<slot>   item numa bolsa aberta
 --                         pedido|itemId|s|<slot>               item equipado
 --                         pedido|itemId|t|<quantidade>         so o tipo (hotkey, troca)
---   servidor -> cliente:  pedido \n nome \n descricao (pode ter varias linhas)
+--   servidor -> cliente:  pedido \n nome \n preco do NPC|media do market \n descricao (pode ter varias linhas)
 -- Sem resposta (servidor sem o script), o card fica so com o que o cliente sabe.
 
 local OPCODE = 51
@@ -21,10 +21,9 @@ local shownKey = nil
 local requestId = 0
 local waiting = {} -- [pedido] = chave
 local waitingCount = 0
-local cache = {} -- [chave] = { at, name, text }
+local cache = {} -- [chave] = { at, name, text, npc, market }
 local names = {} -- [itemId] = nome, para o titulo aparecer sem esperar
 
-local SLOTS = { 'Head', 'Neck', 'Back', 'Body', 'Right hand', 'Left hand', 'Legs', 'Feet', 'Finger', 'Ammo' }
 local LABELS = { atk = 'Attack', def = 'Defense', arm = 'Armor', vol = 'Volume', range = 'Range',
                  ['hit%'] = 'Hit chance', classification = 'Classification', tier = 'Tier' }
 
@@ -32,24 +31,17 @@ local function trim(s)
     return (s:gsub('^%s+', ''):gsub('%s+$', ''))
 end
 
--- onde o item esta: devolve o texto do lugar e o pedido que o servidor entende
+-- onde o item esta, do jeito que o servidor entende
 local function locate(widget, item)
     local pos = item:getPosition()
     if not widget:isVirtual() and pos and pos.x == 65535 then
         if pos.y >= 64 then
-            local container = g_game.getContainer(pos.y - 64)
-            if container then
-                local slot = pos.z + (container:hasPages() and container:getFirstIndex() or 0) + 1
-                local name = container:getName()
-                return name:sub(1, 1):upper() .. name:sub(2) .. ', ' .. tr('slot') .. ' ' .. slot,
-                    'c|' .. (pos.y - 64) .. '|' .. pos.z
-            end
-        elseif SLOTS[pos.y] then
-            return tr('Equipped') .. ', ' .. tr(SLOTS[pos.y]), 's|' .. pos.y
+            return 'c|' .. (pos.y - 64) .. '|' .. pos.z
+        elseif pos.y <= 11 then
+            return 's|' .. pos.y
         end
     end
-    local place = widget.itemCardInfo and tr('Hotkey bar') or widget.itemCardPlace
-    return place, 't|' .. math.max(1, item:getCount())
+    return 't|' .. math.max(1, item:getCount())
 end
 
 -- so estes itens ganham card: inventario, bolsas, troca e barra de hotkeys. As outras telas
@@ -185,7 +177,11 @@ local function addLine(text, color)
 end
 
 local function addRule()
-    g_ui.createWidget('ItemCardRule', card:getChildById('body'))
+    local body = card:getChildById('body')
+    local last = body:getLastChild()
+    if not last or last:getStyleName() ~= 'ItemCardRule' then -- nunca duas linhas seguidas
+        g_ui.createWidget('ItemCardRule', body)
+    end
 end
 
 local function place()
@@ -202,8 +198,12 @@ local function place()
 end
 
 local function keyOf(widget, item)
-    local _, where = locate(widget, item)
+    local where = locate(widget, item)
     return table.concat({ item:getId(), item:getCountOrSubType(), item:getTier(), where }, ':')
+end
+
+local function gold(value)
+    return comma_value(value or 0) .. ' gp'
 end
 
 local function fill(widget, item)
@@ -240,17 +240,12 @@ local function fill(widget, item)
         if info.extra then
             addLine(info.extra, '#efe3cf')
         end
-    else
+    elseif item:isStackable() or count > 1 then
         addRow(tr('Quantity'), tostring(count))
     end
     if weight then
         addRow(tr('Weight'), weight)
     end
-    local where = locate(widget, item)
-    if where then
-        addRow(tr('Location'), where)
-    end
-    addRow(tr('Item ID'), tostring(id))
     if not data and item:getTier() > 0 then
         addRow(tr('Tier'), tostring(item:getTier()))
     end
@@ -270,6 +265,9 @@ local function fill(widget, item)
             addLine(line)
         end
     end
+    addRule()
+    addRow(tr('NPC sell price'), gold(data and data.npc))
+    addRow(tr('Market average'), gold(data and data.market))
     addRule()
     local hint = tr('Shift + click to look')
     if info then
@@ -311,7 +309,7 @@ local function request(widget, item)
             waitingCount = waitingCount - 1
         end
     end, 2000)
-    local _, where = locate(widget, item)
+    local where = locate(widget, item)
     protocol:sendExtendedOpcode(OPCODE, requestId .. '|' .. item:getId() .. '|' .. where)
 end
 
@@ -379,7 +377,7 @@ local function onItemDestroy(widget)
 end
 
 local function onReply(protocol, opcode, buffer)
-    local id, name, text = buffer:match('^(%d+)\n([^\n]*)\n(.*)$')
+    local id, name, npc, market, text = buffer:match('^(%d+)\n([^\n]*)\n(%d+)|(%d+)\n(.*)$')
     local key = id and waiting[tonumber(id)]
     if not key then
         return
@@ -389,7 +387,7 @@ local function onReply(protocol, opcode, buffer)
     if #name == 0 then
         return
     end
-    cache[key] = { at = g_clock.millis(), name = name, text = text }
+    cache[key] = { at = g_clock.millis(), name = name, text = text, npc = tonumber(npc), market = tonumber(market) }
     names[tonumber(key:match('^%d+'))] = name
     if target and not target:isDestroyed() and key == shownKey and target:getItem() then
         fill(target, target:getItem())

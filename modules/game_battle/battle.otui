@@ -147,6 +147,7 @@ BattleMembersOwnGuild < BattleIcon
 
 MiniWindow
   id: battleWindow
+  &ownContentTop: true
   height: 166
   image-smooth: false
   @onOpen: onOpen()
