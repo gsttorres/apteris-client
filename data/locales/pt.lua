@@ -576,6 +576,12 @@ locale = {
     ["Smooth"] = "Suave",
     ["HD (sharp)"] = "HD (nítido)",
     ["Lock / unlock"] = "Travar / destravar",
+    ["Analytics"] = "Análises",
+    ["Hunting"] = "Caçada",
+    ["Loot"] = "Saque",
+    ["Supply"] = "Suprimentos",
+    ["Impact"] = "Impacto",
+    ["Damage Input"] = "Dano recebido",
   }
 }
 

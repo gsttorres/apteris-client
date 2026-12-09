@@ -19,7 +19,7 @@ DamageSourcePanel < UIWidget
 
 MiniWindow
   id: inputAnalyserMiniWindow
-  !text: tr('Input Analyser')
+  !text: tr('Damage Input')
   &type: 'damageInputAnalyser'
   height: 225
   &save: true
@@ -47,7 +47,7 @@ MiniWindow
     font: verdana-11px-monochrome
     height: 13
     color: #b9a88dff
-    !text: tr('Input Analyser')
+    !text: tr('Damage Input')
 
   ScrollablePanel
     id: contentsPanel

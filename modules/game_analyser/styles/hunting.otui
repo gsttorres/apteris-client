@@ -1,7 +1,7 @@
 MiniWindow
   id: huntingAnalyserMiniWindow
   &type: 'huntingSessionAnalyser'
-  !text: tr('Hunting Analyser')
+  !text: tr('Hunting')
   height: 225
   @onExtra: modules.game_analyser.onHuntingExtra(g_window.getMousePosition())
   &save: true
@@ -28,7 +28,7 @@ MiniWindow
     font: verdana-11px-monochrome
     height: 13
     color: #b9a88dff
-    !text: tr('Hunting Analyser')
+    !text: tr('Hunting')
 
   ScrollablePanel
     id: contentsPanel

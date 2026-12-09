@@ -9,7 +9,7 @@ LootItem < UIItem
 MiniWindow
   id: lootAnalyserMiniWindow
   &type: 'lootAnalyser'
-  !text: tr('Loot Analyser')
+  !text: tr('Loot')
   height: 225
   &save: true
   &autoOpen: false
@@ -36,7 +36,7 @@ MiniWindow
     font: verdana-11px-monochrome
     height: 13
     color: #b9a88dff
-    !text: tr('Loot Analyser')
+    !text: tr('Loot')
 
   ScrollablePanel
     id: contentsPanel

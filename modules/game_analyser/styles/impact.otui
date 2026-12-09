@@ -29,7 +29,7 @@ NoDataLabel < Label
 MiniWindow
   id: impactAnalyserMiniWindow
   &type: 'impactAnalyser'
-  !text: tr('Impact Analyser')
+  !text: tr('Impact')
   height: 225
   @onExtra: modules.game_analyser.onImpactExtra(g_window.getMousePosition())
   &save: true
@@ -56,7 +56,7 @@ MiniWindow
     font: verdana-11px-monochrome
     height: 13
     color: #b9a88dff
-    !text: tr('Impact Analyser')
+    !text: tr('Impact')
 
   ScrollablePanel
     id: contentsPanel

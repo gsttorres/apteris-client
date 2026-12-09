@@ -9,7 +9,7 @@ LootItem < UIItem
 MiniWindow
   id: supplyAnalyserMiniWindow
   &type: 'wasteAnalyser'
-  !text: tr('Supply Analyser')
+  !text: tr('Supply')
   height: 225
   &save: true
   &autoOpen: false
@@ -36,7 +36,7 @@ MiniWindow
     font: verdana-11px-monochrome
     height: 13
     color: #b9a88dff
-    !text: tr('Supply Analyser')
+    !text: tr('Supply')
 
   ScrollablePanel
     id: contentsPanel

@@ -1,7 +1,7 @@
 MiniWindow
   id: xpAnalyserMiniWindow
   &type: 'xpAnalyser'
-  !text: tr('XP Analyser')
+  !text: tr('Experience')
   height: 225
   &save: true
   &autoOpen: false
@@ -28,7 +28,7 @@ MiniWindow
     font: verdana-11px-monochrome
     height: 13
     color: #b9a88dff
-    !text: tr('XP Analyser')
+    !text: tr('Experience')
 
   ScrollablePanel
     id: contentsPanel
