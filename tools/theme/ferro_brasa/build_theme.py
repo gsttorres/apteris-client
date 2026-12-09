@@ -313,6 +313,68 @@ def build_images() -> None:
     build_icons()
 
 
+# ---------------------------------------------------------------- 1b. janelas que ainda tinham arte cinza
+# Pastas de imagens proprias dos modulos (Reward Wall, Store, Forge, Imbuing, Wheel,
+# Proficiency, Blessing, Cyclopedia, analisadores...). So recolore arquivos que ainda
+# estao iguais ao original: o que ja foi ajustado a mao fica como esta.
+EXTRA_DIRS = [
+    "modules/game_rewardwall/images",
+    "modules/game_store/images",
+    "modules/game_forge/images",
+    "modules/game_imbuing/images",
+    "modules/game_proficiency/images",
+    "modules/game_blessing/images",
+    "modules/game_cyclopedia/images",
+    "data/images/game/analyzer",
+    "data/images/game/imbuing",
+    "data/images/game/wheel",
+    "data/images/game/cyclopedia",
+]
+EXTRA_FILES = [
+    "data/images/ui/outfits/minipanel.png",
+    "data/images/game/prey/balanceBg.png",
+    "data/images/game/prey/prey_biginactive.png",
+    "data/images/game/topbar/proficiency-bg.png",
+]
+
+
+def veil(size=(32, 32)) -> Image.Image:
+    """Veu de "indisponivel": uniforme e translucido (o xadrez meio opaco deixava o icone quase preto)."""
+    return Image.new("RGBA", size, (34, 28, 22, 120))
+
+
+def blocked(img: Image.Image) -> Image.Image:
+    """Estado bloqueado: dessatura e deixa translucido, mantendo o desenho visivel."""
+    px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = px[x, y]
+            l = 0.3 * r + 0.59 * g + 0.11 * b
+            px[x, y] = (int(l * 0.88 + r * 0.12), int(l * 0.86 + g * 0.12), int(l * 0.8 + b * 0.1), int(a * 0.68))
+    return img
+
+
+def build_extra() -> None:
+    files = [f for d in EXTRA_DIRS for f in git_list(d)] + EXTRA_FILES
+    files = [f for f in files if f.lower().endswith(".png")]
+    done = 0
+    for rel in files:
+        cur = REPO / rel
+        if not cur.exists() or cur.read_bytes() != git_bytes(rel):
+            continue
+        save(recolor(orig_image(rel)), rel)
+        done += 1
+    # veus de indisponivel
+    save(veil(), "data/images/ui/ditherpattern.png")
+    save(veil((66, 66)), "modules/game_rewardwall/images/ditherpattern.png")
+    # prey bloqueado a partir das imagens normais
+    pre = "data/images/game/prey/"
+    save(blocked(orig_image(pre + "prey_reroll.png").crop((1, 0, 59, 45))), pre + "prey_reroll_blocked.png")
+    save(blocked(orig_image(pre + "prey_select.png")), pre + "prey_select_blocked.png")
+    save(blocked(orig_image(pre + "prey_choose.png").crop((1, 0, 45, 35))), pre + "prey_choose_blocked.png")
+    print(f"  janelas com arte cinza recoloridas: {done} imagens")
+
+
 def build_icons() -> None:
     """Icones proprios no estilo dos botoes do topo (claro com contorno escuro, 16x16)."""
     from PIL import ImageDraw
@@ -1061,7 +1123,7 @@ def restore() -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", choices=["images", "fonts", "otui"])
+    ap.add_argument("--only", choices=["images", "fonts", "otui", "extra"])
     ap.add_argument("--restore", action="store_true")
     a = ap.parse_args()
     if a.restore:
@@ -1069,6 +1131,9 @@ def main() -> None:
     if a.only in (None, "images"):
         print("imagens...")
         build_images()
+    if a.only in (None, "images", "extra"):
+        print("janelas com arte cinza...")
+        build_extra()
     if a.only in (None, "fonts"):
         print("fontes...")
         build_fonts()
