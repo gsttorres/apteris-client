@@ -75,6 +75,25 @@ rodar várias vezes dá o mesmo resultado. Precisa de Python 3.10+ e Pillow.
 - Painel de baixo da tela de login (dica, Event Schedule, Boosted Creature/Boss) fica
   escondido.
 
+## Visual do login no jogo todo: `build_game.py`
+
+`python tools/theme/ferro_brasa/build_game.py` gera so as imagens e fontes; nao mexe em `.otui`.
+
+| Imagem (`data/images/ui`) | Uso | Borda 9-slice |
+|---|---|---|
+| `apteris_window` | MainWindow/Window | 14, topo 32 |
+| `apteris_popup` | NewWindow, avisos, janelas baixas | 9, topo 18 |
+| `apteris_mini_body` + `apteris_mini_header` | MiniWindow (fundo 60%) | 7 |
+| `apteris_hud` | status, menu, hotkeys, minimapa, chat | 5 |
+| `apteris_menu` | menu de contexto e tooltip | 6 |
+| `buttons`, `textedit`, `combobox_*`, `checkbox*`, `scrollbar*` | controles | 4 a 5 |
+
+- O 9-slice deste cliente REPETE as faixas: o chanfro inteiro precisa caber na borda e o meio nao
+  pode ter degrade.
+- Titulos (`UIWindow`, `&titleBand: 'big'` ou `'small'`) e botoes (`&runicText: true`) escolhem sozinhos a
+  maior fonte runica que cabe. Titulo de MiniWindow: label `miniwindowTitle`.
+- Texto corrido fica em Verdana; a runica e so para titulo e botao.
+
 ## Testar no cliente
 
 `deploy.ps1` copia os arquivos alterados para `D:\Games\Apteris\otclient` e guarda

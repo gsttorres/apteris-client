@@ -12,8 +12,7 @@ local GRIP = 10 -- largura da alca antiga (so para converter posicoes salvas)
 local HEADER = 15
 local HANDLE = 8
 local MAX_SLOTS = 50
-local FRAME_BG = '#15100cb0'
-local FRAME_BORDER = '#5a4630'
+local FRAME_PAD = 2 -- espessura da moldura (/images/ui/apteris_hud): os espacos ficam por dentro
 local SHOW_KEYS = {
   'actionBarShowBottom1', 'actionBarShowBottom2', 'actionBarShowBottom3',
   'actionBarShowLeft1', 'actionBarShowLeft2', 'actionBarShowLeft3',
@@ -67,13 +66,13 @@ end
 -- tamanho do conteiner para k espacos (sobra das setas de rolagem da barra incluida)
 local function frameSize(vertical, slots)
   if vertical then
-    return { width = 36, height = HEADER + slots * SLOT + 43 + HANDLE + 2 }
+    return { width = 36 + FRAME_PAD * 2, height = HEADER + slots * SLOT + 43 + HANDLE + 2 + FRAME_PAD }
   end
-  return { width = slots * SLOT + 42 + HANDLE + 2, height = HEADER + 38 }
+  return { width = slots * SLOT + 42 + HANDLE + 2 + FRAME_PAD * 2, height = HEADER + 38 + FRAME_PAD }
 end
 
 local function slotsForLength(vertical, length)
-  local overhead = vertical and (HEADER + 43 + HANDLE + 2) or (42 + HANDLE + 2)
+  local overhead = vertical and (HEADER + 43 + HANDLE + 2 + FRAME_PAD) or (42 + HANDLE + 2 + FRAME_PAD * 2)
   return math.max(1, math.min(MAX_SLOTS, math.floor((length - overhead) / SLOT + 0.5)))
 end
 
@@ -122,6 +121,8 @@ local function layoutFrame(n)
   header:addAnchor(AnchorTop, 'parent', AnchorTop)
   header:addAnchor(AnchorLeft, 'parent', AnchorLeft)
   header:addAnchor(AnchorRight, 'parent', AnchorRight)
+  header:setMarginLeft(-FRAME_PAD)
+  header:setMarginRight(-FRAME_PAD)
   if vertical then
     handle:setSize({ width = 34, height = HANDLE })
     handle:addAnchor(AnchorBottom, 'parent', AnchorBottom)
@@ -152,9 +153,10 @@ local function makeFrame(n)
   local root = Layout.gi().getRootPanel()
   local frame = g_ui.createWidget('UIWidget', root)
   frame:setId('apterisHotbar' .. n)
-  frame:setBackgroundColor(FRAME_BG)
-  frame:setBorderWidth(1)
-  frame:setBorderColor(FRAME_BORDER)
+  frame:setImageSource('/images/ui/apteris_hud')
+  frame:setImageBorder(5)
+  frame:setPadding(FRAME_PAD)
+  frame:setPaddingTop(0)
   frame.n = n
 
   -- cabecalho igual ao das mini-janelas: arrasta por ele; seta abre as opcoes; cadeado trava

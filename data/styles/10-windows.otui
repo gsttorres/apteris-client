@@ -1,13 +1,14 @@
 Window < UIWindow
-  font: cinzel-bold-14px
+  font: apteris-runic-11
+  &titleBand: 'big'
   size: 200 200
   opacity: 1
   color: #f2d9a8
-  text-offset: 0 5
+  text-offset: 0 4
   text-align: top
-  image-source: /images/ui/window
-  image-border: 6
-  image-border-top: 27
+  image-source: /images/ui/apteris_window
+  image-border: 14
+  image-border-top: 32
   padding-top: 36
   padding-left: 16
   padding-right: 16
@@ -21,16 +22,17 @@ Window < UIWindow
     opacity: 0.8
 
 HeadlessWindow < UIWindow
-  image-source: /images/ui/window_headless
-  image-border: 5
+  image-source: /images/ui/apteris_frame_big
+  image-border: 10
   padding: 5
 
 MainWindow < Window
   anchors.centerIn: parent
 
 WindowHigh < Window
-  image-source: /images/ui/window-high
-  image-border: 5
+  image-source: /images/ui/apteris_window
+  image-border: 14
+  image-border-top: 32
 
 MainWindowHigh < WindowHigh
   anchors.centerIn: parent
@@ -42,21 +44,24 @@ StaticMainWindow < StaticWindow
   anchors.centerIn: parent
 
 UpdaterMainWindow < StaticWindow
+  &titleBand: 'none'
   size: 138 90
-  image-source: /images/ui/3pixel-frame-borderimage
+  image-source: /images/ui/apteris_frame_big
+  image-border: 10
   padding-top: 3
   padding-left: 3
   padding-right: 3
   padding-bottom: 3
 
 NewWindow < UIWindow
-  font: cinzel-bold-12px
+  &titleBand: 'small'
+  font: apteris-runic-8
   size: 200 200
   color: #f2d9a8
   text-offset: -2 1
-  image-source: /images/ui/popupwindow
-  image-border: 4
-  image-border-top: 17
+  image-source: /images/ui/apteris_popup
+  image-border: 9
+  image-border-top: 18
   padding-top: 17
   padding-left: 4
   padding-right: 4
@@ -64,8 +69,8 @@ NewWindow < UIWindow
   display-sound: 2785
 
 NewHeadlessWindow < UIWindow
-  image-source: /images/ui/3pixel-frame-borderimage
-  image-border: 5
+  image-source: /images/ui/apteris_frame_big
+  image-border: 10
   anchors.centerIn: parent
 
 NewMainWindow < NewWindow
@@ -78,32 +83,32 @@ NewStaticMainWindow < NewStaticWindow
   anchors.centerIn: parent
 
 WindowCyclopedia < UIWindow
-  font: Verdana Bold-11px
+  &titleBand: 'small'
+  font: apteris-runic-8
   size: 200 200
-  color: #b9a88d
+  color: #f2d9a8
   text-offset: -2 1
-  image-source: /images/ui/popupwindow
-  image-border: 4
-  image-border-top: 17
+  image-source: /images/ui/apteris_popup
+  image-border: 9
+  image-border-top: 18
   padding-top: 17
   padding-left: 4
   padding-right: 4
   padding-bottom: 4
 
 WindowPodium < UIWindow
-  font: Verdana Bold-11px
+  &titleBand: 'small'
+  font: apteris-runic-8
   size: 200 200
-  color: #b9a88d
+  color: #f2d9a8
   text-offset: -2 1
-  image-source: /images/ui/popupwindow
-  image-border: 4
-  image-border-top: 17
+  image-source: /images/ui/apteris_popup
+  image-border: 9
+  image-border-top: 18
 
 ActionAssignWindow < MainWindow
   id: assignWindow
   size: 400 215
-  font: Verdana Bold-11px
-  color: #b9a88d
 
   Label
     id: chatMode
@@ -187,13 +192,13 @@ ActionAssignWindow < MainWindow
     text: Ok
 
 WindowPanel < Panel
-  image-source: /images/ui/window
+  image-source: /images/ui/apteris_popup
   padding-top: 3
   padding-left: 7
   padding-bottom: 7
   padding-right: 7  
-  image-border: 4
-  image-border-top: 17
+  image-border: 9
+  image-border-top: 18
 
 TransparentWindow < UIWindow
   font: verdana-11px-antialised

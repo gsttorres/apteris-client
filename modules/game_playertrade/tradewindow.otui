@@ -11,6 +11,16 @@ TradeWindow < MiniWindow
     margin-top: 4
     margin-left: 4
 
+  Label
+    id: miniwindowTitle
+    anchors.top: miniwindowHeader.top
+    anchors.left: miniwindowHeader.left
+    anchors.right: miniwindowHeader.right
+    margin-top: 2
+    margin-left: 24
+    margin-right: 50
+    height: 13
+
   MiniWindowContents
     padding: 4
 

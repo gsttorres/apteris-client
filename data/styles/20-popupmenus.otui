@@ -4,10 +4,11 @@ PopupMenuButton < UIButton
   text-offset: 4 0
   text-align: left
   font: verdana-11px-rounded
-  color: white
+  color: #efe3cf
   background-color: alpha
 
   $hover !disabled:
+    color: #f2d9a8
     background-color: #a0805036
     image-clip: 0 40 20 20
 
@@ -31,8 +32,8 @@ PopupMenuSeparator < UIWidget
 
 PopupMenu < UIPopupMenu
   width: 80
-  image-source: /images/ui/3pixel_frame_borderimage
-  image-border: 4
+  image-source: /images/ui/apteris_menu
+  image-border: 6
   padding: 3
 
 PopupScrollMenuButton < UIButton
@@ -70,8 +71,8 @@ PopupScrollMenuSeparator < UIWidget
 
 PopupScrollMenu < UIPopupScrollMenu
   width: 50
-  image-source: /images/ui/3pixel_frame_borderimage
-  image-border: 4
+  image-source: /images/ui/apteris_menu
+  image-border: 6
   padding: 3
 
 PopupMenuCheckBox < ThickCheckBox

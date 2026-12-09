@@ -91,6 +91,8 @@ def write_font(name, path, cap, spacing, weight=None, runic=False, dots=False):
         g = big.resize((cell_w, cell_h), Image.BOX)
         g = g.point(lambda v: min(255, round(v * 1.12)) if v > 6 else 0)
         adv = max(1, round((ox + f.getlength(ch)) / SS))
+        if ch == "Q":  # a cauda comprida do Q empurrava a letra seguinte
+            g.paste(0, (adv, 0, cell_w, cell_h))
         # largura do glifo no cliente = ultima coluna com alfa > 0: marca o avanco real
         if adv <= cell_w and not any(g.getpixel((x, y)) for x in range(adv - 1, cell_w) for y in range(cell_h)):
             g.putpixel((adv - 1, cell_h - 1), 1)

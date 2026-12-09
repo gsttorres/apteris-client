@@ -148,8 +148,9 @@ MainWindow
     !text: tr('Highscores Filter')
     padding-top: 21
     margin-bottom: 21
-    image-source: /images/ui/window_new
-    image-border: 4
+    image-source: /images/ui/apteris_popup
+    image-border: 9
+    image-border-top: 18
     color: #d9c9ad
     font: verdana-11px-monochrome
 

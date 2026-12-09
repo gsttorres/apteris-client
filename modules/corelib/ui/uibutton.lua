@@ -9,6 +9,47 @@ function UIButton.create()
     return button
 end
 
+-- Apteris: texto dos botoes do tema (estilo com &runicText) na fonte runica do login, no maior
+-- tamanho que cabe inteiro no botao; se nem a menor couber, fonte de texto
+local RUNIC_FONTS = { 'apteris-runic-10', 'apteris-runic-8', 'apteris-runic-7' }
+local RUNIC_FALLBACK = 'apteris-text-bold-7'
+
+function UIButton:fitRunicText()
+    if not self.runicText or self.fittingText or self:getText() == '' then
+        return
+    end
+    local width, height = self:getWidth(), self:getHeight()
+    local key = self:getText() .. width .. 'x' .. height
+    if width < 1 or self.fittedText == key then
+        return
+    end
+    self.fittedText, self.fittingText = key, true
+    local chosen = RUNIC_FALLBACK
+    for _, font in ipairs(RUNIC_FONTS) do
+        if font ~= 'apteris-runic-10' or height >= 26 then
+            self:setFont(font)
+            if self:getTextSize().width <= width - (font == 'apteris-runic-7' and 2 or 8) then
+                chosen = font
+                break
+            end
+        end
+    end
+    self:setFont(chosen)
+    self.fittingText = nil
+end
+
+function UIButton:onSetup()
+    self:fitRunicText()
+end
+
+function UIButton:onTextChange()
+    self:fitRunicText()
+end
+
+function UIButton:onGeometryChange()
+    self:fitRunicText()
+end
+
 function UIButton:onMouseRelease(pos, button)
     return self:isPressed()
 end

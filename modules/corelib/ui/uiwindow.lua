@@ -10,6 +10,45 @@ function UIWindow.create()
     return window
 end
 
+-- Apteris: titulo na fonte runica, no maior tamanho que cabe na janela. `titleBand` vem do estilo:
+-- big (barra alta, MainWindow) ou small (barra baixa, NewWindow)
+local TITLE_FONTS = {
+    big = { { 'apteris-runic-11', 4 }, { 'apteris-runic-10', 4 }, { 'apteris-runic-8', 6 }, { 'apteris-runic-7', 8 } },
+    small = { { 'apteris-runic-8', 1 }, { 'apteris-runic-7', 3 } }
+}
+
+local function fitTitle(self)
+    local fonts = TITLE_FONTS[self.titleBand]
+    if not fonts or self.fittingTitle or self:getText() == '' or self:getWidth() < 1 then
+        return
+    end
+    local key = self:getText() .. self:getWidth()
+    if self.fittedTitle == key then
+        return
+    end
+    self.fittedTitle, self.fittingTitle = key, true
+    for _, font in ipairs(fonts) do
+        self:setFont(font[1])
+        self:setTextOffset({ x = 0, y = font[2] })
+        if self:getTextSize().width <= self:getWidth() - 28 then
+            break
+        end
+    end
+    self.fittingTitle = nil
+end
+
+function UIWindow:onSetup()
+    fitTitle(self)
+end
+
+function UIWindow:onTextChange()
+    fitTitle(self)
+end
+
+function UIWindow:onGeometryChange()
+    fitTitle(self)
+end
+
 function UIWindow:onKeyPress(keyCode, keyboardModifiers, autoRepeatTicks)
     if autoRepeatTicks > 0 then
         return false

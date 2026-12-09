@@ -1,0 +1,7 @@
+Font
+  name: apteris-text-bold-7
+  texture: apteris-text-bold-7
+  height: 15
+  glyph-size: 17 15
+  space-width: 2
+  spacing: 0 0

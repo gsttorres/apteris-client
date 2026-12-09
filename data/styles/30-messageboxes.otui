@@ -1,16 +1,12 @@
 MessageBoxWindow < UIMessageBox
   icon-rect: 4 4 16 16
   size: 246 116
-  image-source: /images/ui/window
-  image-border: 4
-  image-border-top: 16
-  image-border-bottom: 4
+  image-source: /images/ui/apteris_popup
+  image-border: 9
+  image-border-top: 18
   &minimizedHeight: 17
   anchors.centerIn: parent
   draggable: false
-
-  $on:
-    image-border-bottom: 2
 
   UIWidget
     id: miniwindowTopBar
@@ -25,14 +21,14 @@ MessageBoxWindow < UIMessageBox
 
   Label
     id: title
-    font: verdana-11px-antialised
-    text-offset: 0 2
+    font: apteris-runic-8
+    color: #f2d9a8
+    text-offset: 0 -2
     text-align: top
     anchors.top: parent.top
     anchors.bottom: parent.bottom
     anchors.left: parent.left
     anchors.right: parent.right
-    opacity: 0.5
     margin-top: 3
 
   Label
@@ -66,16 +62,12 @@ MessageBoxWindow < UIMessageBox
 MessageBoxShopWindow < UIMessageBox
   icon-rect: 4 4 16 16
   size: 246 116
-  image-source: /images/ui/window_new
-  image-border: 4
-  image-border-top: 16
-  image-border-bottom: 4
+  image-source: /images/ui/apteris_popup
+  image-border: 9
+  image-border-top: 18
   &minimizedHeight: 17
   anchors.centerIn: parent
   draggable: false
-
-  $on:
-    image-border-bottom: 2
 
   UIWidget
     id: miniwindowTopBar
@@ -90,15 +82,15 @@ MessageBoxShopWindow < UIMessageBox
 
   Label
     id: title
-    font: verdana-11px-antialised
-    text-offset: 0 2
+    font: apteris-runic-8
+    color: #f2d9a8
+    text-offset: 0 -2
     text-align: top
     anchors.top: parent.top
     anchors.bottom: parent.bottom
     anchors.left: parent.left
     anchors.right: parent.right
     text-vertical-auto-resize: true
-    opacity: 0.5
     margin-right: 10
   Label
     id: content

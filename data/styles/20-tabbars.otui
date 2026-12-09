@@ -4,8 +4,8 @@ MoveableTabBarPanel < Panel
 MoveableTabBarButton < UIButton
   size: 96 18
   image-source: /images/ui/tabbutton_square
-  image-clip: 0 0 96 22
-  image-border: 3
+  image-clip: 0 0 96 18
+  image-border: 5
   image-border-bottom: 0
   color: #8c7a61
   anchors.top: parent.top
@@ -14,7 +14,7 @@ MoveableTabBarButton < UIButton
   padding: 3
 
   $checked:
-    image-clip: 0 36 96 22
+    image-clip: 0 36 96 18
     color: #efe3cf
 
   $on !checked:
@@ -30,8 +30,9 @@ TabBarButton < UIButton
   size: 17 18
   image-source: /images/ui/tabbutton_square
   image-color: #dfdfdf
-  image-clip: 0 0 98 18
-  image-border: 3
+  image-clip: 0 0 96 18
+  image-border: 5
+  image-border-bottom: 0
   icon-color: #dfdfdf
   color: #efe3cf
   anchors.top: parent.top
@@ -45,7 +46,7 @@ TabBarButton < UIButton
     margin-left: 5
 
   $hover !checked:
-    image-clip: 0 18 98 18
+    image-clip: 0 18 96 18
     color: #efe3cf
 
   $disabled:
@@ -53,7 +54,7 @@ TabBarButton < UIButton
     icon-color: #dfdfdf
 
   $checked:
-    image-clip: 0 36 98 18
+    image-clip: 0 36 96 18
     color: #efe3cf
 
   $on !checked:
@@ -64,6 +65,7 @@ TabBarRoundedPanel < TabBarPanel
 TabBarRoundedButton < TabBarButton
   image-source: /images/ui/tabbutton_rounded
   size: 22 23
+  image-border: 3
   image-clip: 0 0 22 23
 
   $hover !checked:
@@ -121,7 +123,7 @@ TabBarVerticalButton < UIButton
 
 TabBarQtVerticalPanel < Panel
 TabBarQtVerticalButton < UIButton
-  font: cipsoftFont
+  font: apteris-runic-8
   size: 114 21
   anchors.left: parent.left
   anchors.right: parent.right
@@ -130,8 +132,8 @@ TabBarQtVerticalButton < UIButton
   icon-align: left
   icon-offset: 6 0
   text-align: center
-  text-offset: 0 2
-  color: #d9c9adff
+  text-offset: 0 0
+  color: #f0d7a8
   image-source: /images/ui/tabbutton_new_shadowed
   image-clip: 0 0 114 21
   $first:
@@ -142,11 +144,11 @@ TabBarQtVerticalButton < UIButton
     margin-top: 10
   $checked:
     image-clip: 0 21 114 21
-    text-offset: 1 3
-    icon-offset: 7 1
+    text-offset: 0 0
+    icon-offset: 6 0
   $!checked:
     image-clip: 0 0 114 21
-    text-offset: 0 2
+    text-offset: 0 0
     icon-offset: 6 0
 
 TabBarQtVertical < UITabBar

@@ -2,8 +2,9 @@
 // o mesmo cabecalho e os mesmos botoes das mini-janelas do tema. Arrasta pelo cabecalho.
 ApterisHeader < UIWidget
   height: 15
-  image-source: /images/ui/miniwindow_header
-  image-border: 4
+  image-source: /images/ui/apteris_mini_header
+  image-border: 7
+  image-border-bottom: 1
   draggable: true
 
   UIButton

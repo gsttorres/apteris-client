@@ -85,6 +85,39 @@ function UIMiniWindow:maximize(dontSave)
     signalcall(self.onMaximize, self)
 end
 
+-- Apteris: titulo na fonte runica do login; nome comprido cai para a menor e depois para a de texto
+local TITLE_FONTS = { 'apteris-runic-8', 'apteris-runic-7', 'apteris-text-bold-7' }
+local HEADER_BUTTONS = { 'minimizeButton', 'toggleFilterButton', 'contextMenuButton', 'newWindowButton', 'lockButton', 'upButton' }
+
+function UIMiniWindow:styleTitle(title)
+    title:setColor('#f2d9a8')
+    local function fit()
+        if title:isDestroyed() then
+            return
+        end
+        -- ate onde o titulo pode ir: o botao visivel mais a esquerda do cabecalho
+        local room = self:getWidth() - 40
+        for _, id in ipairs(HEADER_BUTTONS) do
+            local button = self:getChildById(id)
+            if button and button:isExplicitlyVisible() then
+                room = math.min(room, button:getX() - title:getX() - 3)
+            end
+        end
+        for i, font in ipairs(TITLE_FONTS) do
+            title:setFont(font)
+            -- altura da celula de cada fonte, centralizada no cabecalho de 15 px
+            local height = i == 1 and 18 or 15
+            title:setHeight(height)
+            title:setMarginTop(math.floor((15 - height) / 2) + 1)
+            if title:getTextSize().width <= room then
+                break
+            end
+        end
+    end
+    title.onTextChange = fit
+    scheduleEvent(fit, 50)
+end
+
 function UIMiniWindow:setup()
     -- Apteris: janelas com titulo proprio (miniwindowTitle) nao desenham tambem o texto da
     -- janela, senao os dois aparecem sobrepostos no cabecalho (ex.: Analytics Selector).
@@ -94,6 +127,7 @@ function UIMiniWindow:setup()
             title:setText(self:getText())
         end
         self:setColor('#00000000')
+        self:styleTitle(title)
     end
 
     self:getChildById('closeButton').onClick = function()

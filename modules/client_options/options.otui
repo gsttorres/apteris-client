@@ -173,10 +173,11 @@ MainWindow
   draggable: true
   icon-rect: 4 4 16 16
 
-  image-source: /images/ui/window_new
-  image-border: 4
-  image-border-top: 16
-  image-border-bottom: 4
+  image-source: /images/ui/apteris_popup
+  image-border: 9
+  image-border-top: 18
+  font: apteris-runic-8
+  text-offset: 0 0
   &minimizedHeight: 17
   draggable: true
 
@@ -199,14 +200,15 @@ MainWindow
 
   Label
     !text: tr('Options')
-    font: verdana-11px-antialised
+    font: apteris-runic-8
+    color: #f2d9a8
+    height: 18
     margin-top: -35
     text-align: top
     anchors.top: parent.top
 
     anchors.left: parent.left
     anchors.right: parent.right
-    opacity: 0.5
 
   UIWidget
     id: optionsTabBar
@@ -258,7 +260,7 @@ MainWindow
 
   QtButton
     !text: tr('Ok')
-    size: 42 20
+    size: 50 20
     anchors.right: next.left
     anchors.bottom: parent.bottom
     margin-right: 8
@@ -269,7 +271,7 @@ MainWindow
   
   QtButton
     !text: tr('Apply')
-    size: 42 20
+    size: 50 20
     anchors.right: next.left
     anchors.bottom: parent.bottom
     margin-right: 8
@@ -279,7 +281,7 @@ MainWindow
 
   QtButton
     !text: tr('Cancel')
-    size: 42 20
+    size: 50 20
     anchors.right: parent.right
     anchors.bottom: parent.bottom
     margin-bottom: -4
