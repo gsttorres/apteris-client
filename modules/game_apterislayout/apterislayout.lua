@@ -764,6 +764,49 @@ function getMapZoom()
   return math.max(1, math.min(#ZOOM_LEVELS, level or ZOOM_DEFAULT))
 end
 
+-- Graficos do mapa "HD (xBR)" (Opcoes > Graphics, valor 3): filtro de pixel art que
+-- arredonda as escadinhas das bordas e mantem as texturas nitidas. O filtro precisa do
+-- tamanho do framebuffer do mapa ((tiles visiveis + 3) * 32 px), entao e gerado um por
+-- dimensao e trocado quando o zoom muda.
+local XBR_MODE = 3
+local xbrCode, xbrCurrent = nil, nil
+local xbrCreated = {}
+
+function applyMapGraphics(mode)
+  local map = gi() and gi().getMapPanel()
+  if not map then return end
+  if mode == nil then
+    local opts = modules.client_options
+    mode = opts and opts.getOption and opts.getOption('antialiasingMode')
+  end
+  if mode ~= XBR_MODE then
+    if xbrCurrent then
+      map:setShader('Default', 0, 0)
+      xbrCurrent = nil
+    end
+    return
+  end
+  map:setAntiAliasingMode(0)
+  local d = map:getVisibleDimension()
+  local name = string.format('Apteris xBR %dx%d', d.width, d.height)
+  if name == xbrCurrent then return end
+  if not xbrCode then
+    xbrCode = g_resources.readFileContents('/game_apterislayout/xbr.frag')
+  end
+  if not xbrCreated[name] then
+    local code = xbrCode:gsub('SRC_SIZE', string.format('vec2(%d.0, %d.0)', (d.width + 3) * 32, (d.height + 3) * 32))
+    g_shaders.createFragmentShaderFromCode(name, code, false)
+    g_shaders.setupMapShader(name)
+    xbrCreated[name] = true
+  end
+  xbrCurrent = name
+  -- o filtro e criado na proxima volta do dispatcher
+  scheduleEvent(function()
+    local m = gi().getMapPanel()
+    if m and xbrCurrent == name then m:setShader(name, 0, 0) end
+  end, 100)
+end
+
 local function odd(n) n = math.ceil(n) if n % 2 == 0 then n = n + 1 end return n end
 
 local function fitMap()
@@ -964,12 +1007,15 @@ function apply()
   makeMenu(saved)
   makeMinimap(saved)
 
-  -- uma vez so: liga os graficos HD (Opcoes > Graphics), ja que o mapa e ampliado
-  if not g_settings.getBoolean('apterisHdDefault') then
+  -- uma vez so: liga os graficos HD (xBR) (Opcoes > Graphics), ja que o mapa e ampliado
+  if not g_settings.getBoolean('apterisXbrDefault') then
     g_settings.set('apterisHdDefault', true)
+    g_settings.set('apterisXbrDefault', true)
     local opts = modules.client_options
-    if opts and opts.setOption then opts.setOption('antialiasingMode', 2) end
+    if opts and opts.setOption then opts.setOption('antialiasingMode', XBR_MODE) end
   end
+  -- o game_shaders poe o filtro 'Default' no mapa ao entrar no jogo: aplica depois dele
+  scheduleEvent(function() xbrCurrent = nil applyMapGraphics() end, 1500)
 
   -- a linha divisoria do rodape classico nao tem mais o que dividir
   local splitter = root:getChildById('bottomSplitter')
@@ -1012,12 +1058,14 @@ function apply()
       if lockPanel and lockPanel:isVisible() then lockPanel:hide() end
       keepMinimapSize()
       if menuGrip then fitMenu() end
+      applyMapGraphics()
     end
   end, 300)
   clampAll()
 end
 
 function undo()
+  xbrCurrent = nil
   removeEvent(saveEvent)
   removeEvent(applyEvent)
   applyEvent = nil

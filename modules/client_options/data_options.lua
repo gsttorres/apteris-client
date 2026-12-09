@@ -383,9 +383,13 @@ return {
         value = true,
     },
     antialiasingMode                  = {
-        value = 2, -- Apteris: HD (o mapa ampliado fica nitido)
+        value = 3, -- Apteris: HD (xBR), filtro de pixel art (game_apterislayout/xbr.frag)
         action = function(value, options, controller, panels, extraWidgets)
-            panels.gameMapPanel:setAntiAliasingMode(value)
+            -- 3 = HD (xBR): o mapa fica sem suavizacao e o filtro faz o trabalho
+            panels.gameMapPanel:setAntiAliasingMode(value == 3 and 0 or value)
+            if modules.game_apterislayout and modules.game_apterislayout.applyMapGraphics then
+                modules.game_apterislayout.applyMapGraphics(value)
+            end
             panels.graphicsPanel:recursiveGetChildById('antialiasingMode'):setCurrentOptionByData(value, true)
         end
     },
