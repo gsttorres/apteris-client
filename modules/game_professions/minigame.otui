@@ -1,8 +1,7 @@
-MiningWindow < MainWindow
-  id: miningWindow
-  !text: tr('Mining')
+ProfessionMinigame < MainWindow
+  id: professionMinigame
   size: 360 170
-  @onEscape: modules.game_mining.cancel()
+  @onEscape: modules.game_professions.cancel()
 
   Label
     id: info
@@ -20,9 +19,9 @@ MiningWindow < MainWindow
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 10
-    background-color: #14100d
+    background-color: #0c0906
     border-width: 1
-    border-color: #503e26
+    border-color: #7a5830
     focusable: false
     phantom: false
 
@@ -80,4 +79,4 @@ MiningWindow < MainWindow
     width: 70
     anchors.bottom: parent.bottom
     anchors.right: parent.right
-    @onClick: modules.game_mining.cancel()
+    @onClick: modules.game_professions.cancel()
