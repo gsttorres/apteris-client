@@ -552,7 +552,10 @@ void MapView::updateGeometry(const Size& visibleDimension)
     }
 
     g_mainDispatcher.addEvent([this, bufferSize] {
-        m_pool->getFrameBuffer()->resize(bufferSize);
+        // Apteris: pede um redesenho do mapa na hora; sem isso o framebuffer novo (vazio)
+        // aparecia preto ate o proximo refresh do pool, e a tela piscava ao dar zoom.
+        if (m_pool->getFrameBuffer()->resize(bufferSize))
+            m_pool->repaint();
     });
 
     const uint8_t left = std::min<uint8_t>(g_map.getAwareRange().left, (m_drawDimension.width() / 2) - 1);

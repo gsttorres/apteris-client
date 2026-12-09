@@ -787,8 +787,10 @@ function applyMapGraphics(mode)
     end
     return
   end
-  map:setAntiAliasingMode(0)
+  -- so quando liga: trocar o modo recria a textura do mapa (setSmooth) e, chamado a cada
+  -- volta do ciclo, fazia a tela piscar
   if xbrOn then return end
+  map:setAntiAliasingMode(0)
   if not xbrCreated then
     g_shaders.createFragmentShader(XBR_NAME, '/game_apterislayout/xbr.frag', false)
     g_shaders.setupMapShader(XBR_NAME)

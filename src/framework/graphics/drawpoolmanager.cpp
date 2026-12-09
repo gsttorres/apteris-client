@@ -253,7 +253,10 @@ void DrawPoolManager::drawObjects(DrawPool* pool) {
     const auto hasFramebuffer = pool->hasFrameBuffer();
 
     const auto shouldRepaint = pool->shouldRepaint();
-    if (!shouldRepaint && hasFramebuffer)
+    // Apteris: textura recem-criada (resize) esta vazia: redesenha o ultimo quadro nela
+    // em vez de mostrar preto ate o proximo refresh do pool
+    const auto freshTexture = hasFramebuffer && pool->m_framebuffer->consumeResized();
+    if (!shouldRepaint && hasFramebuffer && !freshTexture)
         return;
 
     if (hasFramebuffer)

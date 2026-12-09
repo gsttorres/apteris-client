@@ -59,6 +59,7 @@ bool FrameBuffer::resize(const Size& size)
 
     m_texture = std::make_shared<Texture>(size);
     m_texture->setSmooth(m_smooth);
+    m_resized = true;
     m_texture->setUpsideDown(true);
     m_textureMatrix = g_painter->getTransformMatrix(size);
 

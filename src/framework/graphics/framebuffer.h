@@ -42,6 +42,8 @@ public:
     void setSmooth(const bool enabled) { m_smooth = enabled; m_texture = nullptr; }
 
     bool resize(const Size& size);
+    // Apteris: true uma vez depois de um resize (a textura nova ainda esta vazia)
+    bool consumeResized() { const bool r = m_resized; m_resized = false; return r; }
     bool isValid() const { return m_texture != nullptr; }
     bool canDraw() const;
     bool isAutoClear() const { return m_autoClear; }
@@ -88,6 +90,7 @@ private:
     bool m_disableBlend{ false };
     bool m_isScene{ false };
     bool m_autoClear{ true };
+    bool m_resized{ false };
 
     Rect m_dest;
     Rect m_src;
