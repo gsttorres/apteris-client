@@ -1142,14 +1142,19 @@ function Cyclopedia.loadItemDetail(data)
     local internalData = g_things.getThingType(itemId, ThingCategoryItem)
     local classification = internalData:getClassification()
 
+    local hasClassification = false
     for _, description in ipairs(data.descriptions) do
+        if description.key == "Classification" then
+            hasClassification = true
+        end
         local widget = g_ui.createWidget("UIWidget", UI.InfoBase.DetailsBase.List)
         widget:setText(description.key .. ": " .. description.value)
         widget:setColor("#C0C0C0")
         widget:setTextWrap(true)
     end
 
-    if classification > 0 then
+    -- Apteris: o servidor ja manda a classificacao na inspecao; so acrescenta se faltar
+    if classification > 0 and not hasClassification then
         local widget = g_ui.createWidget("UIWidget", UI.InfoBase.DetailsBase.List)
         widget:setText("Classification: " .. classification)
         widget:setColor("#C0C0C0")
