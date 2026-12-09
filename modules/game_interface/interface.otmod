@@ -60,7 +60,7 @@ Module
     - game_taskboard
     - game_wheel
     - game_proficiency
-    - game_mining
+    - game_professions
     - game_itemcard
     - game_improvements
     - game_apterislayout

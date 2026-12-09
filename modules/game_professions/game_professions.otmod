@@ -1,9 +1,9 @@
 Module
-  name: game_mining
-  description: Apteris mining minigame
+  name: game_professions
+  description: Apteris professions, level panel and minigame
   author: Apteris
   website: https://github.com/gsttorres/apteris-client
   sandboxed: true
-  scripts: [ game_mining ]
+  scripts: [ minigame, professions ]
   @onLoad: init()
   @onUnload: terminate()

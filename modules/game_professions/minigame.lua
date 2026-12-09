@@ -1,14 +1,19 @@
--- Apteris: minigame de mineração (cliente)
+-- Apteris: minigame das profissões (cliente)
 --
 -- O cliente só desenha. O servidor manda velocidade, posição e largura do alvo
 -- e um id de desafio. O cliente anima o ponteiro e, quando o jogador bate
--- (Espaço ou clique), devolve "hit|id|ms passados". Quem julga é o servidor.
+-- (Espaço ou clique), devolve "hit|prof|id|ms passados". Quem julga é o servidor.
 --
--- Servidor -> cliente (opcode 50, campos separados por "|"):
---   start|id|speed|center|width|perfectWidth|hit|hitsNeeded|misses|maxMisses|timeoutMs|barSize
---   result|miss/hit/perfect|hits|hitsNeeded|misses|maxMisses|pointer
---   end|reason|mensagem
+-- Servidor -> cliente (opcode 50, campos separados por "|", <prof> = id da profissão):
+--   start|<prof>|id|speed|center|width|perfectWidth|hit|hitsNeeded|misses|maxMisses|timeoutMs|barSize
+--   result|<prof>|miss/hit/perfect|hits|hitsNeeded|misses|maxMisses|pointer
+--   end|<prof>|reason|mensagem
+--   prof|<prof>|...       (ver professions.lua)
+--   open                  (abre o painel: comando /professions)
 --   ping|texto            (teste do canal: responde pong)
+-- Cliente -> servidor: hit|<prof>|id|ms, cancel|<prof>|id, list, pong|texto
+
+Minigame = {}
 
 local OPCODE = 50
 
@@ -28,7 +33,7 @@ local function send(...)
     protocol:sendExtendedOpcode(OPCODE, table.concat({ ... }, '|'))
 end
 
--- Mesma fórmula do servidor (mining_lib.lua: pointerAt)
+-- Mesma fórmula do servidor (lib/minigame.lua: pointerAt)
 local function pointerAt(speed, elapsedMs, size)
     local d = (speed * elapsedMs / 1000) % (2 * size)
     if d > size then
@@ -60,6 +65,8 @@ local function updatePointer()
     pointer:setMarginLeft(toPixels(units))
 end
 
+Minigame.send = send
+
 local function setCounter(hits, hitsNeeded, misses, maxMisses)
     counter:setText(tr('Hits %d/%d   Misses in a row %d/%d', hits, hitsNeeded, misses, maxMisses))
 end
@@ -85,20 +92,22 @@ end
 
 local function onStart(parts)
     challenge = {
-        id = parts[2],
-        speed = tonumber(parts[3]) or 800,
-        center = tonumber(parts[4]) or 500,
-        width = tonumber(parts[5]) or 100,
-        perfectWidth = tonumber(parts[6]) or 30,
-        hit = tonumber(parts[7]) or 1,
-        hitsNeeded = tonumber(parts[8]) or 3,
-        misses = tonumber(parts[9]) or 0,
-        maxMisses = tonumber(parts[10]) or 3,
-        barSize = tonumber(parts[12]) or 1000,
+        prof = parts[2],
+        id = parts[3],
+        speed = tonumber(parts[4]) or 800,
+        center = tonumber(parts[5]) or 500,
+        width = tonumber(parts[6]) or 100,
+        perfectWidth = tonumber(parts[7]) or 30,
+        hit = tonumber(parts[8]) or 1,
+        hitsNeeded = tonumber(parts[9]) or 3,
+        misses = tonumber(parts[10]) or 0,
+        maxMisses = tonumber(parts[11]) or 3,
+        barSize = tonumber(parts[13]) or 1000,
         startedAt = g_clock.millis(),
         sent = false,
     }
     frozenAt = nil
+    window:setText(tr(Professions.name(challenge.prof) or 'Profession'))
     showWindow()
 
     local barPixels = bar:getWidth()
@@ -124,13 +133,13 @@ local RESULT_TEXT = {
 }
 
 local function onResult(parts)
-    local kind = parts[2]
+    local kind = parts[3]
     local info = RESULT_TEXT[kind] or { kind, '#ffffff' }
     resultLabel:setText(tr(info[1]))
     resultLabel:setColor(info[2])
     pointer:setBackgroundColor(info[2])
-    setCounter(tonumber(parts[3]) or 0, tonumber(parts[4]) or 3, tonumber(parts[5]) or 0, tonumber(parts[6]) or 3)
-    local serverPointer = tonumber(parts[7])
+    setCounter(tonumber(parts[4]) or 0, tonumber(parts[5]) or 3, tonumber(parts[6]) or 0, tonumber(parts[7]) or 3)
+    local serverPointer = tonumber(parts[8])
     if challenge and serverPointer and serverPointer >= 0 then
         frozenAt = serverPointer -- mostra onde o servidor viu o ponteiro
         updatePointer()
@@ -140,10 +149,10 @@ end
 local function onEnd(parts)
     stopAnimation()
     challenge = nil
-    local reason = parts[2]
-    local message = parts[3] or ''
+    local reason = parts[3]
+    local message = parts[4] or ''
     if reason == 'success' then
-        resultLabel:setText(tr('Ore extracted!'))
+        resultLabel:setText(tr('Success!'))
         resultLabel:setColor('#e8c33a')
     elseif message ~= '' then
         resultLabel:setText(message)
@@ -166,6 +175,10 @@ local function onExtendedOpcode(protocol, opcode, buffer)
         onResult(parts)
     elseif kind == 'end' then
         onEnd(parts)
+    elseif kind == 'prof' then
+        Professions.onUpdate(parts)
+    elseif kind == 'open' then
+        show()
     elseif kind == 'ping' then
         send('pong', parts[2] or '')
     end
@@ -179,12 +192,12 @@ function strike()
     challenge.sent = true
     frozenAt = pointerAt(challenge.speed, elapsed, challenge.barSize)
     updatePointer()
-    send('hit', challenge.id, elapsed)
+    send('hit', challenge.prof, challenge.id, elapsed)
 end
 
 function cancel()
     if challenge then
-        send('cancel', challenge.id)
+        send('cancel', challenge.prof, challenge.id)
     end
     hideWindow()
 end
@@ -194,8 +207,8 @@ local function onGameEnd()
 end
 
 function init()
-    g_ui.importStyle('game_mining')
-    window = g_ui.createWidget('MiningWindow', rootWidget)
+    g_ui.importStyle('minigame')
+    window = g_ui.createWidget('ProfessionMinigame', rootWidget)
     window:hide()
 
     bar = window:getChildById('bar')
@@ -214,6 +227,7 @@ function init()
     end
     g_keyboard.bindKeyDown('Space', strike, window)
 
+    Professions.init()
     ProtocolGame.registerExtendedOpcode(OPCODE, onExtendedOpcode)
     connect(g_game, { onGameEnd = onGameEnd })
 end
@@ -221,6 +235,7 @@ end
 function terminate()
     disconnect(g_game, { onGameEnd = onGameEnd })
     ProtocolGame.unregisterExtendedOpcode(OPCODE)
+    Professions.terminate()
     if window then
         g_keyboard.unbindKeyDown('Space', strike, window)
     end
