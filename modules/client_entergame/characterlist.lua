@@ -740,27 +740,40 @@ local function buildDiorama()
     end
     panel.built = true
     panel:setSize({ width = DIORAMA_MAP.width * DIO_TILE, height = DIORAMA_MAP.height * DIO_TILE })
-    local sizes = {}
+    -- O tamanho real do sprite (getExactSize) so e conhecido depois que a textura carrega; antes
+    -- disso vem 0. Um sprite 2x2 (como a montanha 1128) medido cedo demais saia encolhido pela
+    -- metade dentro de um tile. Entao cada item se reajusta ate o tamanho ficar conhecido.
+    local pending = {}
+    local function fit(w)
+        local es = w:getItem():getExactSize()
+        if es <= 0 then
+            return false
+        end
+        local size = math.max(32, es) * DIO_SCALE
+        w:setSize({ width = size, height = size })
+        w:setMarginLeft(w.tileX + DIO_TILE - size)
+        w:setMarginTop(w.tileY + DIO_TILE - size)
+        return true
+    end
     for _, tile in ipairs(DIORAMA_MAP.tiles) do
         local tx, ty = tile[1] * DIO_TILE, tile[2] * DIO_TILE
         for _, id in ipairs(tile[3]) do
-            local size = sizes[id]
-            if not size then
-                size = math.max(32, Item.create(id):getExactSize()) * DIO_SCALE
-                sizes[id] = size
-            end
             local item = g_ui.createWidget('UIItem', panel)
             item:setVirtual(true)
             item:setPhantom(true)
-            item:setSize({ width = size, height = size })
             item:addAnchor(AnchorTop, 'parent', AnchorTop)
             item:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-            item:setMarginLeft(tx + DIO_TILE - size)
-            item:setMarginTop(ty + DIO_TILE - size)
+            item.tileX, item.tileY = tx, ty
             -- item com posicao de mapa: chao e montanha mudam de sprite conforme x/y/z (padroes)
             local thing = Item.create(id)
             thing:setPosition({ x = tile[5], y = tile[6], z = tile[7] })
             item:setItem(thing)
+            item:setSize({ width = DIO_TILE, height = DIO_TILE })
+            item:setMarginLeft(tx)
+            item:setMarginTop(ty)
+            if not fit(item) then
+                table.insert(pending, item)
+            end
         end
         if tile[4] then
             -- o UICreature centraliza o outfit (64 px); o tile do personagem e o canto inferior direito
@@ -773,6 +786,23 @@ local function buildDiorama()
             creature:setMarginTop(ty - DIO_TILE / 2 - 6 * DIO_SCALE)
             dioramaCreature = creature
         end
+    end
+    local tries = 0
+    local function retry()
+        local left = {}
+        for _, w in ipairs(pending) do
+            if not w:isDestroyed() and not fit(w) then
+                table.insert(left, w)
+            end
+        end
+        pending = left
+        tries = tries + 1
+        if #pending > 0 and tries < 40 then
+            scheduleEvent(retry, 50)
+        end
+    end
+    if #pending > 0 then
+        scheduleEvent(retry, 1)
     end
     return panel
 end

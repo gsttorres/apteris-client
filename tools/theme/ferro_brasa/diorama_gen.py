@@ -157,26 +157,30 @@ def borders_for(floor, x, y, optional):
 # exatamente embaixo dele na tela; o miolo da montanha (1128) nunca aparece, so as bordas
 # dela (encosta e cascalho) que sobram embaixo e a direita: e isso que da a altura.
 # A grama contra o vazio recebe a borda de beira de montanha (4445..4456), como no RME.
-SHAPE = [
-    '..GGGGGGG...',
-    '.GGGGGGGGGG.',
-    'GGGGGGGGGGGG',
-    'GGGGGGGGGGGG',
-    'GGGGGGGGGGGG',
-    'GGGGGGGGGGGG',
-    'GGGGGGGGGGG.',
-    '.GGGGGGGGG..',
-    '..GGGGGG....',
+SHAPE = [  # losango, como a ilha da referencia
+    '......G......',
+    '.....GGG.....',
+    '....GGGGG....',
+    '...GGGGGGG...',
+    '..GGGGGGGGG..',
+    '.GGGGGGGGGGG.',
+    'GGGGGGGGGGGGG',
+    '.GGGGGGGGGGG.',
+    '..GGGGGGGGG..',
+    '...GGGGGGG...',
+    '....GGGGG....',
+    '.....GGG.....',
+    '......G......',
 ]
-CHAR = (6, 4)  # tile do personagem no topo
+CHAR = (6, 6)  # tile do personagem no topo
 LEVELS = 2     # andares de montanha embaixo da grama
 TOPZ = 6
 INVISIBLE = set()
 # 1128 (miolo da montanha) e um sprite 2x2 com padroes 4x4 que o UIItem corta (tamanho exato 0);
 # no diorama o miolo que aparece usa o chao de rocha da montanha (1127), mesma pedra.
-SUBST = {1128: 1127}
+SUBST = {}
 # a borda "interna" da montanha no mapa classico usa 1081/1082/1085 (o RME novo usa 4815/4816)
-BORDERS[3] = {2: 1081, 3: 1082, 11: 1085}
+BORDERS[3] = {2: 1081, 3: 1082, 11: 1085, 12: 1082, 10: 1081, 7: 1082, 6: 1081, 8: 1085}
 rnd = random.Random(11)
 W, H = len(SHAPE[0]), len(SHAPE)
 top = {}
@@ -188,12 +192,10 @@ for y, line in enumerate(SHAPE):
 # por ele na tela) mais uma faixa de 1 tile ao sul e ao leste, que fica descoberta e mostra a
 # face da montanha (1081/1082/1085) com o cascalho na frente. Dois andares = paredao em degraus.
 def under(area):
-    c = {(p[0] - 1, p[1] - 1) for p in area}
-    d = set(c)
-    for p in c:
-        d.add((p[0] + 1, p[1]))
-        d.add((p[0], p[1] + 1))
-    return {p: MOUNTAIN for p in d}
+    # 1128 e um bloco de 1 andar: o topo dele e desenhado 1 tile acima/esquerda da base, ou seja,
+    # na mesma posicao de tela do andar de cima. Logo a montanha de z+1 usa as MESMAS coordenadas
+    # do topo; a base dos tiles da beira sul/leste fica descoberta e mostra a face (1082/1081/1085).
+    return {p: MOUNTAIN for p in area}
 def with_foot(area):
     # pe da montanha: tiles ao sul/leste dela ganham chao de rock soil (o cascalho fica em cima)
     out = dict(area)
@@ -206,7 +208,7 @@ level = top
 stack_levels = []
 for lv in range(1, LEVELS + 1):
     level = under({p: b for p, b in level.items() if b is not ROCKSOIL})
-    stack_levels.append((TOPZ + lv, with_foot(level)))
+    stack_levels.append((TOPZ + lv, level))
     level = stack_levels[-1][1]
 floors = list(reversed(stack_levels)) + [(TOPZ, top)]
 
@@ -214,8 +216,8 @@ floors = list(reversed(stack_levels)) + [(TOPZ, top)]
 DECOR = {
     (CHAR[0] - 1, CHAR[1]): [2110],          # braseiros acesos
     (CHAR[0] + 1, CHAR[1]): [2110],
-    (8, 1): [3613], (3, 2): [3614], (2, 5): [3632], (9, 4): [3681], (4, 7): [3681],
-    (8, 6): [3698], (5, 2): [1781], (7, 7): [1780], (2, 4): [1840],
+    (5, 2): [3614], (8, 3): [3681], (2, 6): [1840], (9, 8): [3632], (6, 10): [3698],
+    (7, 2): [1781], (4, 9): [1780], (10, 6): [3681],
 }
 PLANTS = [3685, 3686, 3687, 3691, 3693, 3694, 3697]
 MOSS = [4569, 4571, 4573, 4574, 4575, 4576, 4578, 4581, 4583]
@@ -231,7 +233,7 @@ for z, floor in floors:
             if b:
                 stack.append(rnd.choice(b.items) if b is not GRASS else (4515 if rnd.random() < 0.6 else rnd.randint(4516, 4530)))
             # cascalho opcional em volta da montanha (o "pe" de pedras da encosta)
-            stack += borders_for(floor, x, y, optional=(b is ROCKSOIL))
+            stack += borders_for(floor, x, y, optional=(b is None and floor is not top))
             if floor is top and b:
                 if (x, y) == CHAR:
                     stack.append(543)  # selo de pedra
