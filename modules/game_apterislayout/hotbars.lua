@@ -8,7 +8,8 @@
 Hotbars = {}
 
 local SLOT = 36
-local GRIP = 10
+local GRIP = 10 -- largura da alca antiga (so para converter posicoes salvas)
+local HEADER = 15
 local HANDLE = 8
 local MAX_SLOTS = 50
 local FRAME_BG = '#15100cb0'
@@ -66,13 +67,13 @@ end
 -- tamanho do conteiner para k espacos (sobra das setas de rolagem da barra incluida)
 local function frameSize(vertical, slots)
   if vertical then
-    return { width = 36, height = GRIP + slots * SLOT + 43 + HANDLE + 2 }
+    return { width = 36, height = HEADER + slots * SLOT + 43 + HANDLE + 2 }
   end
-  return { width = GRIP + slots * SLOT + 42 + HANDLE + 2, height = 38 }
+  return { width = slots * SLOT + 42 + HANDLE + 2, height = HEADER + 38 }
 end
 
 local function slotsForLength(vertical, length)
-  local overhead = vertical and (GRIP + 43 + HANDLE + 2) or (GRIP + 42 + HANDLE + 2)
+  local overhead = vertical and (HEADER + 43 + HANDLE + 2) or (42 + HANDLE + 2)
   return math.max(1, math.min(MAX_SLOTS, math.floor((length - overhead) / SLOT + 0.5)))
 end
 
@@ -110,40 +111,37 @@ local function savePosition(n)
   storeEntry(n, { x = frame:getX() - rr.x, y = frame:getY() - rr.y })
 end
 
--- encaixa grip, barra e alca de tamanho conforme a orientacao
+-- encaixa cabecalho, barra e alca de tamanho conforme a orientacao
 local function layoutFrame(n)
   local frame, bar = frames[n], actionBar(n)
   if not (frame and bar) then return end
   local vertical = bar.isVertical and true or false
   frame:setSize(frameSize(vertical, slotsOf(n)))
-  local grip, handle = frame.grip, frame.handle
-  for _, w in ipairs({ grip, handle, bar }) do w:breakAnchors() end
+  local header, handle = frame.header, frame.handle
+  for _, w in ipairs({ header, handle, bar }) do w:breakAnchors() end
+  header:addAnchor(AnchorTop, 'parent', AnchorTop)
+  header:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+  header:addAnchor(AnchorRight, 'parent', AnchorRight)
   if vertical then
-    grip:setSize({ width = 34, height = GRIP })
-    grip:addAnchor(AnchorTop, 'parent', AnchorTop)
-    grip:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
     handle:setSize({ width = 34, height = HANDLE })
     handle:addAnchor(AnchorBottom, 'parent', AnchorBottom)
     handle:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
-    bar:addAnchor(AnchorTop, grip:getId(), AnchorBottom)
+    bar:addAnchor(AnchorTop, header:getId(), AnchorBottom)
     bar:addAnchor(AnchorBottom, handle:getId(), AnchorTop)
     bar:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
   else
-    grip:setSize({ width = GRIP, height = 34 })
-    grip:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-    grip:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
     handle:setSize({ width = HANDLE, height = 34 })
     handle:addAnchor(AnchorRight, 'parent', AnchorRight)
-    handle:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
-    bar:addAnchor(AnchorLeft, grip:getId(), AnchorRight)
+    handle:addAnchor(AnchorTop, header:getId(), AnchorBottom)
+    bar:addAnchor(AnchorLeft, 'parent', AnchorLeft)
     bar:addAnchor(AnchorRight, handle:getId(), AnchorLeft)
-    bar:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
+    bar:addAnchor(AnchorTop, header:getId(), AnchorBottom)
   end
   bar:setMargin(0)
   -- o fundo claro da barra classica sairia opaco sobre o conteiner translucido
   bar:setImageColor('#ffffff00')
   local locked = entry(n).locked and true or false
-  grip:setImageColor(locked and '#6a5a4a80' or 'white')
+  header:getChildById('lockButton'):setOn(locked)
   handle:setVisible(not locked)
   scheduleEvent(function() if ab() then ab().updateVisibleWidgets() end end, 50)
 end
@@ -159,43 +157,46 @@ local function makeFrame(n)
   frame:setBorderColor(FRAME_BORDER)
   frame.n = n
 
-  local grip = g_ui.createWidget('UIWidget', frame)
-  grip:setId('apterisHotbarGrip' .. n)
-  grip:setImageSource('/images/ui/actionbar/background-dark')
-  grip:setBorderWidth(1)
-  grip:setBorderColor('#45372599')
-  grip:setTooltip(tr('Drag to move. Right click for options.'))
-  grip:setDraggable(true)
-  grip.onDragEnter = function(self, mousePos)
+  -- cabecalho igual ao das mini-janelas: arrasta por ele; seta abre as opcoes; cadeado trava
+  local header = g_ui.createWidget('ApterisHeader', frame)
+  header:setId('apterisHotbarHeader' .. n)
+  header:setTooltip(tr('Drag to move. Right click for options.'))
+  header.onDragEnter = function(self, mousePos)
     if entry(n).locked then return false end
     self.ref = { x = mousePos.x - frame:getX(), y = mousePos.y - frame:getY() }
     return true
   end
-  grip.onDragMove = function(self, mousePos)
+  header.onDragMove = function(self, mousePos)
     if not self.ref then return false end
     frame:setPosition({ x = mousePos.x - self.ref.x, y = mousePos.y - self.ref.y })
     Layout.clamp(frame)
     return true
   end
-  grip.onDragLeave = function(self)
+  header.onDragLeave = function(self)
     self.ref = nil
     savePosition(n)
     return true
   end
-  grip.onMouseRelease = function(self, mousePos, button)
+  header.onMouseRelease = function(self, mousePos, button)
     if button == MouseRightButton then
       showMenu(n, mousePos)
       return true
     end
   end
-  frame.onMouseRelease = grip.onMouseRelease
-  frame.grip = grip
+  local menuButton = header:getChildById('menuButton')
+  menuButton:setTooltip(tr('Options'))
+  menuButton.onClick = function(self)
+    local pos = self:getPosition()
+    showMenu(n, { x = pos.x, y = pos.y + self:getHeight() })
+  end
+  local lockButton = header:getChildById('lockButton')
+  lockButton:setTooltip(tr('Lock / unlock'))
+  lockButton.onClick = function() Hotbars.setLocked(n, not entry(n).locked) end
+  frame.onMouseRelease = header.onMouseRelease
+  frame.header = header
 
-  local handle = g_ui.createWidget('UIWidget', frame)
+  local handle = g_ui.createWidget('ApterisResizeEdge', frame)
   handle:setId('apterisHotbarSize' .. n)
-  handle:setImageSource('/images/ui/actionbar/background-dark')
-  handle:setBorderWidth(1)
-  handle:setBorderColor('#8a6a3f')
   handle:setTooltip(tr('Drag to show more or fewer slots'))
   handle:setDraggable(true)
   handle.onDragEnter = function(self, mousePos)
@@ -303,6 +304,7 @@ local function setLocked(n, locked)
   if bar then bar.locked = locked end
   layoutFrame(n)
 end
+Hotbars.setLocked = setLocked
 
 function Hotbars.reset()
   local data = Layout.load()

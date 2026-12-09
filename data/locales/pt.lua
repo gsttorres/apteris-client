@@ -569,6 +569,13 @@ locale = {
     ["Perfect!"] = "Perfeito!",
     ["Ore extracted!"] = "Minério extraído!",
     ["Stop"] = "Parar",
+    ["Normal"] = "Normal",
+    ["Far"] = "Longe",
+    ["Farthest"] = "Mais longe",
+    ["Map graphics:"] = "Gráficos do mapa:",
+    ["Smooth"] = "Suave",
+    ["HD (sharp)"] = "HD (nítido)",
+    ["Lock / unlock"] = "Travar / destravar",
   }
 }
 

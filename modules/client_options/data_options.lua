@@ -383,7 +383,7 @@ return {
         value = true,
     },
     antialiasingMode                  = {
-        value = 1,
+        value = 2, -- Apteris: HD (o mapa ampliado fica nitido)
         action = function(value, options, controller, panels, extraWidgets)
             panels.gameMapPanel:setAntiAliasingMode(value)
             panels.graphicsPanel:recursiveGetChildById('antialiasingMode'):setCurrentOptionByData(value, true)

@@ -494,7 +494,9 @@ local function mapCenter()
     local ok, dim = pcall(function() return mapPanel:getVisibleDimension() end)
     if ok and dim and dim.width and dim.width > 0 and dim.height > 0 then
         if mapPanel:isKeepAspectRatioEnabled() then
-            tileHeight = math.min(w / dim.width, h / dim.height)
+            -- o layout do Apteris usa recuo negativo para o mapa cobrir a tela: vale a area expandida
+            local r = mapPanel:getPaddingRect()
+            tileHeight = math.min(r.width / dim.width, r.height / dim.height)
         else
             tileHeight = h / dim.height
         end

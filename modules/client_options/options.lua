@@ -218,7 +218,7 @@ local function setupComboBox()
         -- classicControl and smartLeftClick, and their UI visibility
     end
 
-    for k, t in pairs({ 'None', 'Antialiasing', 'Smooth Retro' }) do
+    for k, t in pairs({ 'None', 'Smooth', 'HD (sharp)' }) do
         antialiasingModeCombobox:addOption(t, k - 1)
     end
 

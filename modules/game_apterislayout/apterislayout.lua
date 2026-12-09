@@ -88,6 +88,19 @@ end
 -- Prende tudo dentro da tela partindo da posicao que o jogador escolheu (a salva),
 -- e nao da posicao atual: se a janela do cliente encolhe e depois volta a crescer,
 -- cada janela volta para onde estava em vez de ficar amontoada no canto.
+-- o cabecalho deixou o menu 15 px mais alto: se ele passou a cobrir o quadro de status
+-- (vida/mana), o quadro desce o necessario
+function avoidMenuOverlap()
+  local menu = menuGrip and topMenu()
+  if not (menu and statusPanel) then return end
+  local mr, sr = menu:getRect(), statusPanel:getRect()
+  local overlapX = mr.x < sr.x + sr.width and sr.x < mr.x + mr.width
+  if overlapX and mr.y <= sr.y and mr.y + mr.height > sr.y then
+    statusPanel:setY(mr.y + mr.height + 2)
+    clamp(statusPanel)
+  end
+end
+
 local function clampAll()
   if not applied then return end
   noSaveUntil = g_clock.millis() + 1000
@@ -107,6 +120,7 @@ local function clampAll()
   if statusPanel then
     if saved.status and saved.status.x then statusPanel:setPosition({ x = rr.x + saved.status.x, y = rr.y + saved.status.y }) end
     clamp(statusPanel)
+    avoidMenuOverlap()
   end
   for _, child in ipairs(root:getChildren()) do
     if child:getClassName() == 'UIMiniWindow' then
@@ -285,7 +299,7 @@ end
 local function fitMenu()
   local menu = topMenu()
   if not (menu and menuGrip) then return end
-  local width = menuGrip:getWidth() + 8
+  local width = 18
   for _, id in ipairs({ 'topLeftTogglesPanel', 'topLeftButtonsPanel' }) do
     local panel = menu:getChildById(id)
     if panel and panel:isVisible() then width = width + panel:getWidth() + 2 end
@@ -314,20 +328,32 @@ local function makeMenu(saved)
       label:hide()
     end
   end
+  -- cabecalho igual ao das mini-janelas: arrasta por ele; o cadeado trava a posicao
   if menuGrip then menuGrip:destroy() end
-  menuGrip = g_ui.createWidget('UIWidget', menu)
+  if not menu.apterisHeight then menu.apterisHeight = menu:getHeight() end
+  menu:setHeight(menu.apterisHeight + 15)
+  menu:setPaddingTop(15)
+  menuGrip = g_ui.createWidget('ApterisHeader', menu)
   menuGrip:setId('apterisMenuGrip')
-  menuGrip:setWidth(10)
   menuGrip:addAnchor(AnchorTop, 'parent', AnchorTop)
-  menuGrip:addAnchor(AnchorBottom, 'parent', AnchorBottom)
   menuGrip:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-  menuGrip:setMargin(3)
-  menuGrip:setImageSource('/images/ui/actionbar/background-dark')
-  menuGrip:setBorderWidth(1)
-  menuGrip:setBorderColor('#45372599')
+  menuGrip:addAnchor(AnchorRight, 'parent', AnchorRight)
+  menuGrip:setMarginTop(-15)
   menuGrip:setTooltip(tr('Drag to move'))
-  menuGrip:setDraggable(true)
+  menuGrip:getChildById('menuButton'):hide()
+  local lockButton = menuGrip:getChildById('lockButton')
+  lockButton:addAnchor(AnchorRight, 'parent', AnchorRight)
+  lockButton:setMarginRight(2)
+  lockButton:setOn(saved.menuLocked and true or false)
+  lockButton:setTooltip(tr('Lock / unlock'))
+  lockButton.onClick = function(self)
+    local data = load()
+    data.menuLocked = not data.menuLocked
+    store(data)
+    self:setOn(data.menuLocked)
+  end
   menuGrip.onDragEnter = function(self, mousePos)
+    if load().menuLocked then return false end
     self.ref = { x = mousePos.x - menu:getX(), y = mousePos.y - menu:getY() }
     return true
   end
@@ -350,12 +376,15 @@ local function makeMenu(saved)
   end
   clamp(menu)
   scheduleEvent(fitMenu, 200)
+  avoidMenuOverlap()
 end
 
 local function undoMenu()
   local menu = topMenu()
   if menuGrip then menuGrip:destroy() menuGrip = nil end
   if not menu then return end
+  menu:setPaddingTop(0)
+  if menu.apterisHeight then menu:setHeight(menu.apterisHeight) menu.apterisHeight = nil end
   menu:setImageColor('white')
   menu:setBorderWidth(0)
   for _, id in ipairs({ 'pingLabel', 'fpsLabel' }) do
@@ -422,6 +451,21 @@ local function sizeMinimap(width, height)
   win:setHeight(math.max(MINIMAP_MIN.height, height))
 end
 
+-- o minimapa nasce numa coluna lateral (que impoe a largura dela) e so depois fica solto;
+-- reaplica o tamanho salvo quando ele ja esta solto e ninguem esta arrastando a alca
+local function keepMinimapSize()
+  local win = minimapParts()
+  if not (win and minimapGrip) or minimapGrip.ref then return end
+  if win:getParent() ~= gi().getRootPanel() then return end
+  local size = load().minimapSize
+  if not size then return end
+  local w, h = math.max(MINIMAP_MIN.width, size.width), math.max(MINIMAP_MIN.height, size.height)
+  if win:getWidth() ~= w or win:getHeight() ~= h then
+    sizeMinimap(size.width, size.height)
+    clamp(win)
+  end
+end
+
 local function makeMinimap(saved)
   local win, border, map = minimapParts()
   if not (win and border and map) then return end
@@ -439,14 +483,12 @@ local function makeMinimap(saved)
   sizeMinimap(size.width, size.height)
 
   if minimapGrip then minimapGrip:destroy() end
-  minimapGrip = g_ui.createWidget('UIWidget', win)
+  -- canto de redimensionar discreto (so acende ao passar o mouse), como a borda das mini-janelas
+  minimapGrip = g_ui.createWidget('ApterisResizeEdge', win)
   minimapGrip:setId('apterisMinimapResize')
-  minimapGrip:setSize({ width = 12, height = 12 })
+  minimapGrip:setSize({ width = 14, height = 14 })
   minimapGrip:addAnchor(AnchorRight, 'parent', AnchorRight)
   minimapGrip:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-  minimapGrip:setImageSource('/images/ui/actionbar/background-dark')
-  minimapGrip:setBorderWidth(1)
-  minimapGrip:setBorderColor('#8a6a3f')
   minimapGrip:setTooltip(tr('Drag to resize'))
   minimapGrip:setDraggable(true)
   minimapGrip.onDragEnter = function(self, mousePos)
@@ -460,7 +502,8 @@ local function makeMinimap(saved)
     sizeMinimap(w, h)
     return true
   end
-  minimapGrip.onDragLeave = function()
+  minimapGrip.onDragLeave = function(self)
+    self.ref = nil
     local data = load()
     data.minimapSize = { width = win:getWidth(), height = win:getHeight() }
     store(data)
@@ -701,15 +744,15 @@ end
 local MAX_TILES_W, MAX_TILES_H = 21, 15
 
 -- Niveis de zoom (o jogador escolhe: Ctrl+= / Ctrl+- ou o controle nas Opcoes).
--- "fill": o mapa cobre a tela toda, tiles quadrados, com no maximo 17 colunas.
--- Sem "fill": visao normal do Tibia (15x11) ou mais longe (17x13), proporcao
--- classica, centralizada; as janelas soltas ocupam as laterais.
+-- Todos cobrem a tela inteira com tiles quadrados: o nivel diz quantas colunas
+-- aparecem; as linhas saem da proporcao da tela e o que sobra em cima/embaixo
+-- (ou nas laterais, em tela alta) fica cortado. Nunca ha faixas pretas.
 ZOOM_LEVELS = {
-  { rows = 7, fill = true, name = 'Very close' },
-  { rows = 9, fill = true, name = 'Close (fills the screen)' },
-  { rows = 11, width = 15, name = 'Normal (15x11)' },
-  { rows = 13, width = 17, name = 'Far (17x13)' },
-  { rows = 15, width = 21, name = 'Farthest (21x15)' },
+  { cols = 11, name = 'Very close' },
+  { cols = 13, name = 'Close' },
+  { cols = 15, name = 'Normal' },
+  { cols = 17, name = 'Far' },
+  { cols = 21, name = 'Farthest' },
 }
 local ZOOM_DEFAULT = 3
 local mapState = nil
@@ -721,35 +764,46 @@ function getMapZoom()
   return math.max(1, math.min(#ZOOM_LEVELS, level or ZOOM_DEFAULT))
 end
 
+local function odd(n) n = math.ceil(n) if n % 2 == 0 then n = n + 1 end return n end
+
 local function fitMap()
   if not applied then return end
   local map = gi().getMapPanel()
   if not map then return end
-  local r = map:getPaddingRect()
-  if r.width <= 0 or r.height <= 0 then return end
+  -- tamanho do proprio painel (sem o recuo negativo que este calculo aplica)
+  local W, H = map:getWidth(), map:getHeight()
+  if W <= 2 or H <= 2 then return end
   local level = ZOOM_LEVELS[getMapZoom()]
-  if level.fill then
-    map:setKeepAspectRatio(false)
-    -- maior numero de linhas (impar) cuja largura caiba nas 17 colunas do servidor
-    local ratio = r.width / r.height
-    local rows = level.rows
-    while rows > 5 do
-      local w = math.floor(rows * ratio)
-      if w % 2 == 0 then w = w + 1 end
-      if w <= MAX_TILES_W then break end
-      rows = rows - 2
-    end
-    map:setMaxZoomOut(rows)
-    map:setZoom(rows)
-  else
-    map:setKeepAspectRatio(true)
-    map:setVisibleDimension({ width = level.width, height = level.rows })
-    map:setMaxZoomOut(level.rows)
-    map:setZoom(level.rows)
+  local cols = level.cols
+  local rows = odd(cols * H / W)
+  if rows > MAX_TILES_H then
+    -- tela alta: limita as linhas ao alcance do servidor e corta nas laterais
+    rows = MAX_TILES_H
+    cols = math.min(MAX_TILES_W, math.max(cols, odd(rows * W / H)))
   end
+  -- area do mapa com a proporcao exata cols x rows, cobrindo o painel inteiro;
+  -- o excesso vira recuo negativo e fica fora da tela (cortado)
+  local tile = math.max((W - 2) / cols, (H - 2) / rows)
+  local padX = math.floor((W - 2 - cols * tile) / 2)
+  local padY = math.floor((H - 2 - rows * tile) / 2)
+  map:setPaddingLeft(padX)
+  map:setPaddingRight(padX)
+  map:setPaddingTop(padY)
+  map:setPaddingBottom(padY)
+  map:setKeepAspectRatio(true)
+  map:setVisibleDimension({ width = cols, height = rows })
+  map:setMaxZoomOut(rows)
+  map:setZoom(rows)
   if modules.game_healthcircle and modules.game_healthcircle.whenMapResizeChange then
     scheduleEvent(function() pcall(modules.game_healthcircle.whenMapResizeChange) end, 50)
   end
+end
+
+local function unpadMap(map)
+  map:setPaddingLeft(0)
+  map:setPaddingRight(0)
+  map:setPaddingTop(0)
+  map:setPaddingBottom(0)
 end
 
 function setMapZoom(level)
@@ -792,6 +846,7 @@ local function giveZoomKeys()
   g_keyboard.unbindKeyPress('Ctrl+-', zoomFarther, root)
   g_keyboard.bindKeyPress('Ctrl+=', function() map:zoomIn() end, root)
   g_keyboard.bindKeyPress('Ctrl+-', function() map:zoomOut() end, root)
+  unpadMap(map)
   if mapState then
     map:setKeepAspectRatio(mapState.keep)
     map:setMaxZoomOut(mapState.maxOut)
@@ -909,6 +964,13 @@ function apply()
   makeMenu(saved)
   makeMinimap(saved)
 
+  -- uma vez so: liga os graficos HD (Opcoes > Graphics), ja que o mapa e ampliado
+  if not g_settings.getBoolean('apterisHdDefault') then
+    g_settings.set('apterisHdDefault', true)
+    local opts = modules.client_options
+    if opts and opts.setOption then opts.setOption('antialiasingMode', 2) end
+  end
+
   -- a linha divisoria do rodape classico nao tem mais o que dividir
   local splitter = root:getChildById('bottomSplitter')
   if splitter then splitter:hide() end
@@ -944,6 +1006,11 @@ function apply()
       updateNet()
       -- botoes do topo ligados/desligados nas Opcoes (Control Buttons): o conteiner acompanha
       hideHealthBox()
+      -- o cadeado das barras de baixo do layout classico ficaria solto no canto: cada barra
+      -- solta ja tem o seu no cabecalho
+      local lockPanel = gi().getBottomLockPanel and gi().getBottomLockPanel()
+      if lockPanel and lockPanel:isVisible() then lockPanel:hide() end
+      keepMinimapSize()
       if menuGrip then fitMenu() end
     end
   end, 300)
@@ -965,6 +1032,8 @@ function undo()
   if statusPanel then statusPanel:destroy() statusPanel = nil end
   undoMenu()
   undoMinimap()
+  local lockPanel = gi().getBottomLockPanel and gi().getBottomLockPanel()
+  if lockPanel then lockPanel:setVisible(lockPanel:getHeight() > 0) end
   xpBar, hpBar, mpBar = nil, nil, nil
   removeEvent(floatEvent)
   floatEvent = nil
@@ -1023,6 +1092,7 @@ local function freeViewMode()
 end
 
 function init()
+  g_ui.importStyle('apterislayout')
   origApply = gi().applyExtendedViewLayout
   gi().applyExtendedViewLayout = function(extendedView)
     removeEvent(applyEvent)
