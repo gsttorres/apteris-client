@@ -28,6 +28,7 @@
 #include "uimapanchorlayout.h"
 #include "framework/otml/otmlnode.h"
 #include "framework/ui/uilayout.h"
+#include "framework/graphics/drawpoolmanager.h"
 
 void UIMinimap::drawSelf(const DrawPoolType drawPane)
 {
@@ -42,8 +43,15 @@ void UIMinimap::drawSelf(const DrawPoolType drawPane)
         g_satelliteMap.draw(getPaddingRect(), m_cameraPosition, m_scale, m_color, m_floorSeparatorOpacity);
     else if (m_useStaticMinimap && g_satelliteMap.hasMinimapChunksForFloor(m_cameraPosition.z))
         g_satelliteMap.drawStaticMinimap(getPaddingRect(), m_cameraPosition, m_scale, m_color);
-    else
+    else {
+        // Apteris: o filtro do widget (setShader) vale tambem para o minimapa desenhado a
+        // partir dos tiles explorados (subsolo). Satelite e minimapa estatico ficam sem.
+        if (hasShader())
+            g_drawPool.setShaderProgram(getShaderProgram());
         g_minimap.draw(getPaddingRect(), m_cameraPosition, m_scale, m_color);
+        if (hasShader())
+            g_drawPool.resetShaderProgram();
+    }
 }
 
 bool UIMinimap::setZoom(const int8_t zoom)

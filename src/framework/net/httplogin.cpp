@@ -222,8 +222,16 @@ void LoginHttp::httpLogin(const std::string& host, const std::string& path,
                           const std::string& password, int request_id, bool httpLogin, const std::string& token) {
 #ifndef __EMSCRIPTEN__
     this->errorMessage.clear();
+    // Apteris: a thread segura o proprio objeto (shared_ptr) ate o fim; antes ela usava so
+    // o ponteiro cru e o GC do Lua podia liberar o LoginHttp antes da resposta (heap
+    // corrompido 0xc0000374 / JSON vazio). A ultima referencia volta para a thread
+    // principal, porque o destrutor de LuaObject mexe no estado do Lua.
     g_asyncDispatcher->detach_task(
-        [this, host, path, port, email, password, token, request_id, httpLogin] {
+        [this, self = static_self_cast<LoginHttp>(), host, path, port, email, password, token, request_id, httpLogin]() mutable {
+        struct ReleaseOnMain {
+            std::shared_ptr<LoginHttp>& ref;
+            ~ReleaseOnMain() { g_dispatcher.addEvent([keep = std::move(ref)] {}); }
+        } releaseOnMain{ self };
         if (cancelled.load()) return;
         HttpResponse result = httpLogin
             ? this->loginHttpJson(host, path, port, email, password, token)
@@ -234,7 +242,7 @@ void LoginHttp::httpLogin(const std::string& host, const std::string& path,
         }
 
         if (result && result.status == Success && parseJsonResponse(result.body)) {
-            g_dispatcher.addEvent([this, request_id] {
+            g_dispatcher.addEvent([this, keep = self, request_id] {
                 if (cancelled.load()) return;
                 g_lua.callGlobalField("EnterGame", "loginSuccess", request_id,
                 this->getSession(), this->getWorldList(),
@@ -279,7 +287,7 @@ void LoginHttp::httpLogin(const std::string& host, const std::string& path,
                 }
             }
 
-            g_dispatcher.addEvent([this, request_id, status, msg] {
+            g_dispatcher.addEvent([this, keep = self, request_id, status, msg] {
                 if (cancelled.load()) return;
                 g_lua.callGlobalField("EnterGame", "loginFailed", request_id, msg,
                 status);

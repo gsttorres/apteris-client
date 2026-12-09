@@ -582,6 +582,7 @@ public:
 
     virtual void setShader(std::string_view name);
     virtual bool hasShader() { return m_shader != nullptr; }
+    const PainterShaderProgramPtr& getShaderProgram() const { return m_shader; }
 
     void setProp(FlagProp prop, bool v, bool callEvent = false);
     bool hasProp(const FlagProp prop) { return (m_flagsProp & prop); }
