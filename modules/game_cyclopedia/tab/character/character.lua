@@ -839,7 +839,7 @@ function Cyclopedia.loadCharacterGeneralStats(data, skills)
     elseif data.staminaMinutes > 2400 and g_game.getClientVersion() >= 1038 and not player:isPremium() then
         local text = tr("You have %s hours and %s minutes left", staminaHours, staminaMinutes) .. "\n" ..
                          tr(
-                "You will not gain 50%% more experience because you aren't premium player, now you receive only 1x experience points")
+                "Now you receive only 1x experience points")
 
         Cyclopedia.setCharacterSkillPercent("stamina", staminaPercent, text, "#89F013")
     elseif data.staminaMinutes <= 840 and data.staminaMinutes > 0 then
@@ -1220,18 +1220,10 @@ function Cyclopedia.loadCharacterBadges(showAccountInformation, playerOnline, pl
         playerOnlineStatusColor = "#00ff00"
     end
 
-    local accountStatus = "Free"
-    local accountStatusColor = "#ff0000"
-    if playerPremium == 1 then
-        accountStatus = "Premium"
-        accountStatusColor = "#00ff00"
-    end
-
     if not loyaltyTitle or loyaltyTitle == "" then
         loyaltyTitle = "None"
     end
 
-    Cyclopedia.setCharacterSkillValue("accountStatus", accountStatus, accountStatusColor)
     Cyclopedia.setCharacterSkillValue("accountOnline", playerOnlineStatus, playerOnlineStatusColor)
     Cyclopedia.setCharacterSkillValue("loyaltyTitle", loyaltyTitle)
 

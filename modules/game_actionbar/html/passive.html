@@ -1,12 +1,12 @@
 <style>
   /* === WINDOW === */
-  .passive-window { width: 241px; height: 227px; }
+  .passive-window { width: 340px; height: 212px; }
   /* === PREVIEW === */
   .passive-preview-container { height: 30px; }
   .passive-preview-icon { width: 30px; height: 30px; }
   .passive-preview-label { white-space: pre-line; margin-left: 45px; width: 251px; --text-auto-resize: false; height: 30px; }
   /* === SCROLL AREA === */
-  .passive-scroll-area { height: 118px; overflow: scroll; padding-right: 4px; background-color: alpha; --border-width-top: 1; --border-color-top: black; --border-width-left: 1; --border-color-left: black; --border-width-bottom: 1; --border-color-bottom: #747474; --border-width-right: 1; --border-color-right: #747474; --padding: 1 1 1 1; pointer-events: none; --focusable: false; }
+  .passive-scroll-area { height: 118px; overflow: scroll; padding-right: 4px; background-color: alpha; --border-width-top: 1; --border-color-top: #7a5830; --border-width-left: 1; --border-color-left: #7a5830; --border-width-bottom: 1; --border-color-bottom: #7a5830; --border-width-right: 1; --border-color-right: #7a5830; --padding: 1 1 1 1; pointer-events: none; --focusable: false; }
   /* === PASSIVE ITEM === */
   .passive-item { height: 34px; --focusable: true; --change-cursor-image: false; margin-top: 2; margin-left: 3; }
   .passive-item:not([checked]) { background-color: #ff070722; }
@@ -15,7 +15,7 @@
   .passive-item-icon { width: 34px; height: 34px; padding: 1; }
   .passive-item-label { position: relative; left: 15px; top: 10px; }
   /* === FOOTER === */
-  .passive-footer button { width: 25px; display: block; float: right; margin-right: 5px; font: cipsoftFont; }
+  .passive-footer button { padding: 0; --padding: 0; width: 78px; height: 4px; display: block; float: right; margin-right: 5px; --text-auto-resize: false; }
 
 </style>
 
@@ -52,15 +52,9 @@
   <hr style="height: 2px;" />
 
   <div class="passive-footer">
-    <button id="buttonClose">
-      Cancel
-    </button>
-    <button id="buttonApply">
-      Apply
-    </button>
-    <button id="buttonOk">
-      Ok
-    </button>
+    <button id="buttonClose" text="Cancel"></button>
+    <button id="buttonApply" text="Apply"></button>
+    <button id="buttonOk" text="Ok"></button>
   </div>
 
 </window>

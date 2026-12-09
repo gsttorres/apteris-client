@@ -22,7 +22,6 @@ function ActionBarController:onClearSearchText()
 end
 
 function assignSpell(button, multiSlotIndex)
-    local dev = true
     local actionbar = button:getParent():getParent()
     if actionbar.locked then
         alert('Action bar is locked')
@@ -42,23 +41,18 @@ function assignSpell(button, multiSlotIndex)
     local imageWidget = ActionBarController:findWidget("#image")
     local paramLabel = ActionBarController:findWidget("#paramLabel")
     local paramText = ActionBarController:findWidget("#paramText")
-    ActionBarController:findWidget("#dev"):setVisible(dev)
     local playerVocation = translateVocation(player:getVocation())
     local playerLevel = player:getLevel()
     local spells = modules.gamelib.SpellInfo['Default']
     local defaultIconsFolder = SpelllistSettings['Default'].iconFile
     local filterCheckbox = ActionBarController:findWidget("#onlyLearntSpells")
 
-    -- magia "aprendida": se o servidor mandou a lista de magias do personagem no login
-    -- (spellListData), vale ela. Se a lista veio vazia, vale o que da para saber no cliente:
-    -- magia da vocacao do personagem (sem vocacao, todas) e com nivel ja alcancado.
+    -- so magias da vocacao do personagem, sempre. "Aprendida" = da vocacao e com level ja alcancado.
+    local function isFromVocation(spellData)
+        return spellData.vocations and table.contains(spellData.vocations, playerVocation)
+    end
+
     local function isLearnt(spellData)
-        if next(spellListData) ~= nil then
-            return spellListData[tostring(spellData.id)] ~= nil
-        end
-        if playerVocation ~= 0 and not table.contains(spellData.vocations, playerVocation) then
-            return false
-        end
         return not spellData.level or playerLevel >= spellData.level
     end
 
@@ -88,14 +82,14 @@ function assignSpell(button, multiSlotIndex)
         end
     end
 
-    -- preenche a lista: so as aprendidas com a caixa marcada, todas sem ela
+    -- preenche a lista: so as aprendidas com a caixa marcada, todas as da vocacao sem ela
     local function fillSpells(onlyLearnt)
         for _, child in pairs(spellList:getChildren()) do
             radio:removeWidget(child)
         end
         spellList:destroyChildren()
         for spellName, spellData in pairs(spells) do
-            if not onlyLearnt or isLearnt(spellData) then
+            if isFromVocation(spellData) and (not onlyLearnt or isLearnt(spellData)) then
                 addSpellWidget(spellName, spellData)
             end
         end
@@ -240,41 +234,6 @@ function assignSpell(button, multiSlotIndex)
         okFunc(false)
     end
     ActionBarController:findWidget("#buttonClose").onClick = cancelFunc
-    ActionBarController:findWidget("#dev").onClick = function()
-        spellList:destroyChildren()
-        for spellName, spellData in pairs(spells) do
-            local widget = g_ui.createWidget('SpellPreview', spellList)
-            local spellId = spellData.clientId
-            local clip = Spells.getImageClip(spellId)
-            radio:addWidget(widget)
-            widget:setId(spellData.id)
-            widget:setText(spellName .. "\n" .. spellData.words)
-            widget.voc = spellData.vocations
-            widget.param = spellData.parameter
-            widget.source = defaultIconsFolder
-            widget.clip = clip
-            widget.image:setImageSource(widget.source)
-            widget.image:setImageClip(widget.clip)
-            if spellData.level then
-                widget.levelLabel:setVisible(true)
-                widget.levelLabel:setText(string.format("Level: %d", spellData.level))
-                widget.image.gray:setVisible(playerLevel < spellData.level)
-            end
-            local primaryGroup = Spells.getPrimaryGroup(spellData)
-            if primaryGroup ~= -1 then
-                local offSet = (primaryGroup == 2 and 20) or (primaryGroup == 3 and 40) or 0
-                widget.imageGroup:setImageClip(offSet .. " 0 20 20")
-                widget.imageGroup:setVisible(true)
-            end
-        end
-        local newWidgets = spellList:getChildren()
-        table.sort(newWidgets, function(a, b)
-            return a:getText() < b:getText()
-        end)
-        for i, widget in ipairs(newWidgets) do
-            spellList:moveChildToIndex(widget, i)
-        end
-    end
 end
 -- /*=============================================
 -- =            SetText html Windows             =

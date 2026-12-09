@@ -396,25 +396,13 @@ UIWidget
       margin-left: 5
 
     CharacterSkillBase
-      id: accountStatus
+      id: accountOnline
       anchors.top: leftSeparator2.bottom
       anchors.left: parent.left
       anchors.right: separator.right
       margin-top: 10
       SkillNameLabel
         !text: tr('Account Status')
-        color: #d9c9ad
-      SkillValueLabel
-        !text: tr('33')
-        color: #d9c9ad
-    CharacterSkillBase
-      id: accountOnline
-      anchors.top: accountStatus.bottom
-      anchors.left: parent.left
-      anchors.right: separator.right
-      margin-top: 5
-      SkillNameLabel
-        !text: tr('Account Premium')
         color: #d9c9ad
       SkillValueLabel
         !text: tr('33')

@@ -150,8 +150,8 @@ local pickSpecificPreyDescriptionTemplate =
 
 local descriptionTable = {
     ['shopPermButton'] =
-    'Go to the Store to purchase the Permanent Prey Slot. Once you have completed the purchase, you can activate a prey here, no matter if your character is on a free or a Premium account.',
-    ['shopTempButton'] = 'You can activate this prey whenever your account has Premium Status.',
+    'Go to the Store to purchase the Permanent Prey Slot. Once you have completed the purchase, you can activate a prey here.',
+    ['shopTempButton'] = 'You can activate this prey.',
     ['preyWindow'] = '',
     ['noBonusIcon'] =
     'This prey is not available for your character yet.\nCheck the large blue button(s) to learn how to unlock this prey slot',

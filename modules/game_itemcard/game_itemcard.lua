@@ -146,7 +146,11 @@ local function parse(text)
             weight = w .. ' oz'
             line = trim(line:gsub('[Ii]t weighs [%d%.,]+ oz%.?', ''):gsub('[Tt]hey weigh [%d%.,]+ oz%.?', ''))
         end
-        if #line > 0 then
+        local class, tier = line:match('^Classification: (%d+) Tier: (%d+)%.?$')
+        if class then
+            table.insert(rows, { tr('Classification'), class })
+            table.insert(rows, { tr('Tier'), tier })
+        elseif #line > 0 then
             table.insert(lines, line)
         end
     end

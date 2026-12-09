@@ -51,7 +51,7 @@ local PINNED_CHARACTERS_SETTING = 'characterlist-pinned-characters'
     true  -> panel is displayed
     false -> panel is hidden
 ]]
-local SHOW_PREMIUM_WIDGETS = true
+local SHOW_PREMIUM_WIDGETS = false -- Apteris: a premium e infinita para todos
 
 -- autoReconnect Button
 local autoReconnectButton
@@ -946,10 +946,6 @@ function CharacterList.create(characters, account, otui)
     G.characterAccount = account
 
     local accountStatusLabel = charactersWindow:recursiveGetChildById('accountStatusLabel')
-    local accountStatusIcon = nil
-    if shouldShowAppearance() or charactersWindow.apterisCards then
-        accountStatusIcon = charactersWindow:recursiveGetChildById('accountStatusIcon')
-    end
 
     if showHiddenCheckbox then
         setCheckedWithoutCallback(showHiddenCheckbox, getShowHiddenCharacters())
@@ -967,26 +963,21 @@ function CharacterList.create(characters, account, otui)
         status = tr(' (Suspended)')
     end
 
-    if account.subStatus == SubscriptionStatus.Free then
-        accountStatusLabel:setText(('%s%s'):format(tr('Free Account'), status))
-        if accountStatusIcon then
-            accountStatusIcon:setImageSource('/images/game/entergame/nopremium')
-        end
-    elseif account.subStatus == SubscriptionStatus.Premium then
-        if account.premDays == 0 or account.premDays == 65535 then
-            accountStatusLabel:setText(('%s%s'):format(tr('Gratis Premium Account'), status))
-        else
-            accountStatusLabel:setText(('%s%s'):format(tr('Premium Account (%s days left)', account.premDays), status))
-        end
-        if accountStatusIcon then
-            accountStatusIcon:setImageSource('/images/game/entergame/premium')
+    -- Apteris: todo mundo tem premium sem prazo, entao nada de "Free Account" nem de dias
+    -- restantes. So aparece algo aqui se a conta estiver congelada ou suspensa.
+    status = status:trim()
+    accountStatusLabel:setText(status)
+    accountStatusLabel:setOn(status ~= '')
+    for _, id in ipairs({ 'accountStatusIcon', 'accountStatusCaption' }) do
+        local widget = charactersWindow:recursiveGetChildById(id)
+        if widget then
+            widget:hide()
         end
     end
-
-    if account.premDays > 0 and account.premDays <= 7 then
-        accountStatusLabel:setOn(true)
-    else
-        accountStatusLabel:setOn(false)
+    local accountLine = charactersWindow:recursiveGetChildById('accountLine')
+    if accountLine then
+        accountLine:setVisible(status ~= '')
+        accountLine:setMarginBottom(status ~= '' and 14 or 0)
     end
 
     updatePremiumBenefitsVisibility(account)

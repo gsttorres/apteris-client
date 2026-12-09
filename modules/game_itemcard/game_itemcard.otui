@@ -42,7 +42,7 @@ ItemCardRule < UIWidget
 
 ItemCard < UIWidget
   id: itemCard
-  width: 236
+  width: 276
   image-source: /images/ui/apteris_menu
   image-border: 6
   padding: 9

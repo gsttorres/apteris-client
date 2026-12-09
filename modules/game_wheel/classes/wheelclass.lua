@@ -691,7 +691,7 @@ function WheelOfDestiny.onDestinyWheel(playerId, canView, changeState, vocationI
     end
 
     if not openWheel then
-      openWheel = displayGeneralBox(tr('Info'), tr("To be able to use the Wheel of Destiny, a character must be at leat level 51, be promoted and have active\nPremium Time."),
+      openWheel = displayGeneralBox(tr('Info'), tr("To be able to use the Wheel of Destiny, a character must be at least level 51 and be promoted."),
       { { text=tr('Ok'), callback=cancelFunc }}, cancelFunc)
       wheelWindow:hide()
     end

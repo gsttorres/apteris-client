@@ -137,3 +137,4 @@ UIWidget
           id: RowMana
         ArchiveDetailRow
           id: RowPremium
+          visible: false

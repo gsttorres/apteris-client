@@ -149,7 +149,7 @@ MainWindowHigh
       font: $var-cip-font-new
       phantom: true
       color: #d9c9ad
-      text: Great! You benefit from the best possible rewards and bonuses due to your premium status.
+      text: Great! You benefit from the best possible rewards and bonuses.
 
   MiniPanel
     id: dailyRewardsPanel
@@ -417,7 +417,7 @@ MainWindowHigh
       anchors.left: parent.left
       anchors.top: parent.top
       margin-top: -2
-      text: Great! You benefit from the best possible rewards and bonuses due to your premium status.
+      text: Great! You benefit from the best possible rewards and bonuses.
 
     BigPremiumButton
       id: premiumButton

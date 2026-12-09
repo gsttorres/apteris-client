@@ -1166,10 +1166,10 @@ local function getStaminaTooltip(hours, minutes, stamina)
         if player:isPremium() then
             return timeText .. '\n' .. tr('Now you will gain 50%% more experience')
         else
-            return timeText .. '\n' .. tr('You will not gain 50%% more experience because you aren\'t premium player, now you receive only 1x experience points')
+            return timeText .. '\n' .. tr('Now you receive only 1x experience points')
         end
     elseif stamina >= 2400 and g_game.getClientVersion() < 1038 then
-        return timeText .. '\n' .. tr('If you are premium player, you will gain 50%% more experience')
+        return timeText .. '\n' .. tr('Now you will gain 50%% more experience')
     elseif stamina < 2400 and stamina > 840 then
         return timeText
     elseif stamina <= 840 and stamina > 0 then

@@ -116,8 +116,8 @@ function onUpdateBlessDialog(data)
         label.enabled:setImageSource(totalCount >= 1 and ("images/" .. i .. "_on") or ("images/" .. i))
     end
     local promotionText = (data.promotion ~= 0) and
-                              "Your character is promoted and your account has Premium\nstatus. As a result, your XP loss is reduced by {30%, #f75f5f}." or
-                              "Your character is promoted and your account has Premium\nstatus. As a result, your XP loss is reduced by {0%, #f75f5f}."
+                              "Your character is promoted. As a result, your XP loss is reduced by {30%, #f75f5f}." or
+                              "Your character is promoted. As a result, your XP loss is reduced by {0%, #f75f5f}."
     ui.promotionPanel.promotionStatusLabel:setColoredText(promotionText)
     ui.deathPenaltyPanel.fightRulesLabel:setColoredText(
         "- Depending on the fair fight rules, you will lose between {" .. data.pvpMinXpLoss .. ", #f75f5f} and {" ..

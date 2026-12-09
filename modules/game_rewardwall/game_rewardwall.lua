@@ -125,8 +125,8 @@ local function claimInstantDailyReward()
 end
 
 local function premiumStatusWindwos(isPremium)
-	rewardWallController.ui.premiumStatus.premiumMessage:setText(isPremium and "Great! You benefit from the best possible rewards and bonuses due to your premium status." or "With a Premium account, you would benefit from even better rewards and bonuses.")
-	rewardWallController.ui.premiumStatus.premiumButton:setOn(not isPremium)
+	rewardWallController.ui.premiumStatus.premiumMessage:setText(tr("Great! You benefit from the best possible rewards and bonuses."))
+	rewardWallController.ui.premiumStatus.premiumButton:hide()
 	rewardWallController.ui.premiumStatus.premiumMessage:setMarginTop(-5)
 	rewardWallController.ui.infoPanel.free:setColor(isPremium and "#909090" or "#FFFFFF")
 	rewardWallController.ui.infoPanel.premium:setColor(isPremium and "#FFFFFF" or "#909090")
@@ -750,7 +750,7 @@ end
 local function getBonusDescription(bonusName, streakCount, activeBonuses)
 	local isPremium = g_game.getLocalPlayer():isPremium()
 
-	return string.format("Allow [color=#909090]%s[/color]%s\nThis bonus is active because you are [color=%s]Premium[/color] and reached a reward streak of at least [color=#44AD25]%d[/color].%s", bonusName, isPremium and "" or "[color=#ff0000](Locked)[/color]", isPremium and "#44AD25" or "#ff0000", streakCount, isPremium and ("\n\nActive bonuses: [color=#909090]%s[/color]."):format(activeBonuses) or "")
+	return string.format("Allow [color=#909090]%s[/color]%s\nThis bonus is active because you reached a reward streak of at least [color=#44AD25]%d[/color].%s", bonusName, isPremium and "" or "[color=#ff0000](Locked)[/color]", streakCount, isPremium and ("\n\nActive bonuses: [color=#909090]%s[/color]."):format(activeBonuses) or "")
 end
 
 local function checkRewards(data)
@@ -1432,7 +1432,7 @@ function rewardWallController:onhoverBonus(event)
 	if not requiresPremium then
 		bonusText = string.format("%s %s\nThis bonus is active if you reached a reward streak of at least [color=#44AD25]%d[/color].%s", bonus.name, lockedTitle, bonus.id, activeBonuses)
 	else
-		bonusText = string.format("%s %s\nThis bonus is active if you are [color=%s]Premium[/color] and reached a reward streak of at least [color=#44AD25]%d[/color].%s", bonus.name, lockedTitle, isPremium and "#44AD25" or "#ff0000", bonus.id, activeBonuses)
+		bonusText = string.format("%s %s\nThis bonus is active if you reached a reward streak of at least [color=#44AD25]%d[/color].%s", bonus.name, lockedTitle, bonus.id, activeBonuses)
 	end
 
 
@@ -1447,7 +1447,7 @@ function rewardWallController:onhoverStatusPlayer(event)
 	end
 
 	local playerStatus = {
-		rewardStreakIcon = "This is your reward streak. As long as you claim your daily reward once between two regular server saves, your reward streak keeps rising. If you have reached a reward streak of at least 2, your character will benefit from bonuses in resting areas. Characters on free accounts reach the maximum bonus at a reward streak of 3. Premium players with a reward streak of 7 or higher will benefit from the best bonuses in resting areas.",
+		rewardStreakIcon = "This is your reward streak. As long as you claim your daily reward once between two regular server saves, your reward streak keeps rising. If you have reached a reward streak of at least 2, your character will benefit from bonuses in resting areas. With a reward streak of 7 or higher, you will benefit from the best bonuses in resting areas.",
 		timeLeft = "This is an urgent notification to claim your daily reward within one minute (before the next server save) to raise your reward streak by 1. It mentions that 3 Daily Reward Jokers will be used to prevent resetting your streak. It also encourages raising your streak to benefit from bonuses in resting areas.",
 		restingAreaGold = "Daily Reward Jokers help you to keep your reward streak. If there is a day on which your're unable to claim your daily reward, you can use a joker to continue your streak. The more jokers you have, the more days you can cover. \nEvery Character will receive a Daily Reward Joker on the first day of each month. Characters can have up to 3 jokers. \nTo be on the safe side, remember to collect your reward on a daily basis."
 	}
@@ -1485,20 +1485,20 @@ function rewardWallController:onhoverRewardType(event)
 
 	if rewardType == bundleType.ITEMS then
 		rewardTexts = {
-			free = string.format("Reward for Free Accounts:\nPick %d %s from the list. Among\nother items it contains: a training\nsword, a training bow, a training\nwraps", freeAmount, freeAmount == 1 and "item" or "items"),
-			premium = string.format("Reward for Premium Accounts:\nPick %d %s from the list. Among\nother items it contains: a training\nsword, a training bow, a training\nwraps", premiumAmount, premiumAmount == 1 and "item" or "items")
+			free = string.format("Reward:\nPick %d %s from the list. Among\nother items it contains: a training\nsword, a training bow, a training\nwraps", freeAmount, freeAmount == 1 and "item" or "items"),
+			premium = string.format("Reward:\nPick %d %s from the list. Among\nother items it contains: a training\nsword, a training bow, a training\nwraps", premiumAmount, premiumAmount == 1 and "item" or "items")
 		}
 	elseif rewardType == bundleType.PREY then
 		local itemName = event.target.itemName or "Prey Wildcard"
 
 		rewardTexts = {
-			free = string.format("Reward for Free Accounts:\n %dx %s", freeAmount, itemName),
-			premium = string.format("Reward for Premium Accounts:\n %dx %s", premiumAmount, itemName)
+			free = string.format("Reward:\n %dx %s", freeAmount, itemName),
+			premium = string.format("Reward:\n %dx %s", premiumAmount, itemName)
 		}
 	elseif rewardType == bundleType.XPBOOST then
 		rewardTexts = {
-			free = string.format("Reward for Free Accounts:\n %d minutes 50%% XP Boost", freeAmount),
-			premium = string.format("Reward for Premium Accounts:\n %d minutes 50%% XP Boost", premiumAmount)
+			free = string.format("Reward:\n %d minutes 50%% XP Boost", freeAmount),
+			premium = string.format("Reward:\n %d minutes 50%% XP Boost", premiumAmount)
 		}
 	else
 		print("WARNING: Unknown rewardType:", rewardType)
@@ -1506,7 +1506,8 @@ function rewardWallController:onhoverRewardType(event)
 		return
 	end
 
-	showInfoPanelRewardSplit(rewardTexts.free, rewardTexts.premium)
+	-- Apteris: premium para todos, entao aparece um premio so
+	showInfoPanelRewardSplit(g_game.getLocalPlayer():isPremium() and rewardTexts.premium or rewardTexts.free, '')
 end
 
 function rewardWallController:onhoverStatusReward(event)

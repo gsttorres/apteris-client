@@ -62,7 +62,7 @@ function quickLootController:onGameStart()
     QuickLoot.ErrorWindow = nil
 
     local player = g_game.getLocalPlayer()
-    quickLootController.ui.information.vipPanel.premium:setOn(not (player and player:isPremium()))
+    quickLootController.ui.information.vipPanel:hide()
     QuickLoot.load()
 
     g_game.requestQuickLootBlackWhiteList(getFilter(QuickLoot.data.filter),

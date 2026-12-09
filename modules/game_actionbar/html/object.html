@@ -1,8 +1,8 @@
 <style>
   /* === WINDOW === */
-  .object-window { width: 246px; height: 162px; position: relative; background-color: #2e2e2e; }
+  .object-window { width: 330px; height: 172px; position: relative; background-color: alpha; }
   /* === PANELS === */
-  .object-item-panel { --border-width-top: 1; --border-color-top: black; --border-width-left: 1; --border-color-left: black; --border-width-bottom: 1; --border-color-bottom: #747474; --border-width-right: 1; --border-color-right: #747474; --padding: 1 1 1 1; }
+  .object-item-panel { --border-width-top: 1; --border-color-top: #7a5830; --border-width-left: 1; --border-color-left: #7a5830; --border-width-bottom: 1; --border-color-bottom: #7a5830; --border-width-right: 1; --border-color-right: #7a5830; --padding: 1 1 1 1; }
   /* === ITEMS === */
   .object-item { width: 86px; height: 86px; align-items: center; justify-content: center; --virtual: true; --image-source: none; }
   /* === CHECKBOXES === */
@@ -12,10 +12,10 @@
   .object-checkbox-group input[type="checkbox"]:enabled { opacity: 1; }
   .object-checkbox-group input[type="checkbox"]:disabled { opacity: 0.2; }
   /* === BUTTONS === */
-  .object-select-button { width: 66px; height: 5px; margin-top: 15px; display: block; --text-auto-resize: false; }
+  .object-select-button { padding: 0; --padding: 0; width: 120px; height: 4px; margin-top: 15px; display: block; --text-auto-resize: false; }
   /* === FOOTER === */
-  .object-footer { margin-top: -5px; height: 22px; }
-  .object-footer button { width: 25px; float: right; margin-right: 5px; font: cipsoftFont; }
+  .object-footer { margin-top: 2px; height: 22px; }
+  .object-footer button { padding: 0; --padding: 0; width: 70px; height: 4px; float: right; margin-right: 5px; --text-auto-resize: false; }
 </style>
 
 <html>
@@ -39,9 +39,9 @@
   <hr style="height:2px; margin-top:5px;">
 
   <div id="checks" class="object-footer">
-    <button id="buttonClose" onclick="self:unloadHtml()">Cancel</button>
-    <button id="buttonApply" enabled="false">Apply</button>
-    <button id="buttonOk" enabled="false">Ok</button>
+    <button id="buttonClose" onclick="self:unloadHtml()" text="Cancel"></button>
+    <button id="buttonApply" enabled="false" text="Apply"></button>
+    <button id="buttonOk" enabled="false" text="Ok"></button>
   </div>
 
 </Window>

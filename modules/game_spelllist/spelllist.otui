@@ -32,7 +32,7 @@ FilterButton < Button
   anchors.top: spellList.bottom
   @onClick: toggleFilter(self)
   margin: 5 0 0 6
-  color: #630000
+  color: #d06050
   $on:
     color: green
 
@@ -136,6 +136,8 @@ MainWindow
 
   SpellInfoLabel
     id: labelPremium
+    visible: false
+    height: 0
     anchors.left: spellList.right
     anchors.top: labelMana.bottom
     !text: tr('Premium') .. ':'
@@ -143,7 +145,7 @@ MainWindow
   SpellInfoLabel
     id: labelDescription
     anchors.left: spellList.right
-    anchors.top: labelPremium.bottom
+    anchors.top: labelMana.bottom
     !text: tr('Description') .. ':'
 
   SpellInfoValueLabel
@@ -188,13 +190,15 @@ MainWindow
 
   SpellInfoValueLabel
     id: labelPremiumValue
+    visible: false
+    height: 0
     anchors.left: labelPremium.right
     anchors.top: labelManaValue.bottom
 
   SpellInfoValueLabel
     id: labelDescriptionValue
     anchors.left: labelDescription.right
-    anchors.top: labelPremiumValue.bottom
+    anchors.top: labelManaValue.bottom
 
   Label
     id: labelVocationFilter
@@ -300,6 +304,7 @@ MainWindow
 
   Label
     id: labelPremiumFilter
+    visible: false
     anchors.top: labelPremium.bottom
     anchors.left: labelGroupFilter.right
     width: 70
@@ -310,6 +315,7 @@ MainWindow
 
   CheckBox
     id: premiumBoxAny
+    visible: false
     anchors.left: prev.left
     anchors.top: prev.bottom
     margin-top: 3
@@ -319,6 +325,7 @@ MainWindow
 
   CheckBox
     id: premiumBoxNo
+    visible: false
     anchors.left: prev.left
     anchors.top: prev.bottom
     margin-top: 3
@@ -327,6 +334,7 @@ MainWindow
 
   CheckBox
     id: premiumBoxYes
+    visible: false
     anchors.left: prev.left
     anchors.top: prev.bottom
     margin-top: 3
