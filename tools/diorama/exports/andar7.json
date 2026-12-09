@@ -1,0 +1,922 @@
+{
+    "bounds": {
+        "max": {
+            "x": 32880,
+            "y": 30911,
+            "z": 7
+        },
+        "min": {
+            "x": 32870,
+            "y": 30903,
+            "z": 7
+        }
+    },
+    "exportedAt": 1796830899,
+    "format": "apteris-selection-v1",
+    "map": "otservbr.otbm",
+    "tiles": [
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14858,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32870,
+            "y": 30906,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14843,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32870,
+            "y": 30907,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15299,
+                "name": "basalt"
+            },
+            "x": 32875,
+            "y": 30904,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14843,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32870,
+            "y": 30908,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32876,
+            "y": 30908,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14881,
+                    "name": "basalt wall with crystals"
+                }
+            ],
+            "x": 32870,
+            "y": 30909,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14858,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32871,
+            "y": 30904,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14843,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32871,
+            "y": 30905,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15345,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32871,
+            "y": 30906,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14850,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32875,
+            "y": 30903,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15299,
+                "name": "basalt"
+            },
+            "x": 32871,
+            "y": 30907,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15298,
+                "name": "basalt"
+            },
+            "x": 32871,
+            "y": 30908,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14880,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32871,
+            "y": 30909,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14893,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32880,
+            "y": 30907,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15298,
+                "name": "basalt"
+            },
+            "x": 32877,
+            "y": 30904,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14881,
+                    "name": "basalt wall with crystals"
+                }
+            ],
+            "x": 32871,
+            "y": 30910,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14850,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32872,
+            "y": 30904,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15301,
+                "name": "basalt"
+            },
+            "x": 32872,
+            "y": 30905,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32872,
+            "y": 30906,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15299,
+                "name": "basalt"
+            },
+            "x": 32872,
+            "y": 30907,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15299,
+                "name": "basalt"
+            },
+            "x": 32872,
+            "y": 30908,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15298,
+                "name": "basalt"
+            },
+            "x": 32878,
+            "y": 30905,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32872,
+            "y": 30909,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14859,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32872,
+            "y": 30910,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14858,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32873,
+            "y": 30903,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15345,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32873,
+            "y": 30904,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15301,
+                "name": "basalt"
+            },
+            "x": 32873,
+            "y": 30905,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32873,
+            "y": 30906,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32873,
+            "y": 30907,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32873,
+            "y": 30908,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15299,
+                "name": "basalt"
+            },
+            "x": 32873,
+            "y": 30909,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14880,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32873,
+            "y": 30910,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14881,
+                    "name": "basalt wall with crystals"
+                }
+            ],
+            "x": 32873,
+            "y": 30911,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14850,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32874,
+            "y": 30903,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15301,
+                "name": "basalt"
+            },
+            "x": 32874,
+            "y": 30904,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15301,
+                "name": "basalt"
+            },
+            "x": 32874,
+            "y": 30905,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15298,
+                "name": "basalt"
+            },
+            "x": 32874,
+            "y": 30906,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32874,
+            "y": 30907,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32874,
+            "y": 30908,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15298,
+                "name": "basalt"
+            },
+            "x": 32874,
+            "y": 30909,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15301,
+                "name": "basalt"
+            },
+            "x": 32874,
+            "y": 30910,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14859,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32874,
+            "y": 30911,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15301,
+                "name": "basalt"
+            },
+            "x": 32875,
+            "y": 30905,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15299,
+                "name": "basalt"
+            },
+            "x": 32875,
+            "y": 30906,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15301,
+                "name": "basalt"
+            },
+            "x": 32875,
+            "y": 30907,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15298,
+                "name": "basalt"
+            },
+            "x": 32875,
+            "y": 30908,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15298,
+                "name": "basalt"
+            },
+            "x": 32875,
+            "y": 30909,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15301,
+                "name": "basalt"
+            },
+            "items": [
+                {
+                    "id": 14950,
+                    "name": "green crystal rods"
+                }
+            ],
+            "x": 32875,
+            "y": 30910,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14859,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32875,
+            "y": 30911,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14850,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32876,
+            "y": 30903,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15299,
+                "name": "basalt"
+            },
+            "x": 32876,
+            "y": 30904,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32876,
+            "y": 30905,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15299,
+                "name": "basalt"
+            },
+            "x": 32876,
+            "y": 30906,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32876,
+            "y": 30907,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15298,
+                "name": "basalt"
+            },
+            "x": 32876,
+            "y": 30909,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15299,
+                "name": "basalt"
+            },
+            "x": 32876,
+            "y": 30910,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14859,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32876,
+            "y": 30911,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14889,
+                    "name": "basalt wall with crystals"
+                }
+            ],
+            "x": 32880,
+            "y": 30910,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14850,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32877,
+            "y": 30903,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15301,
+                "name": "basalt"
+            },
+            "x": 32877,
+            "y": 30905,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15298,
+                "name": "basalt"
+            },
+            "x": 32877,
+            "y": 30906,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15299,
+                "name": "basalt"
+            },
+            "x": 32877,
+            "y": 30907,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32877,
+            "y": 30908,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15301,
+                "name": "basalt"
+            },
+            "x": 32877,
+            "y": 30909,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14879,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32877,
+            "y": 30910,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14889,
+                    "name": "basalt wall with crystals"
+                }
+            ],
+            "x": 32877,
+            "y": 30911,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14850,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32878,
+            "y": 30903,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32878,
+            "y": 30904,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32878,
+            "y": 30906,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15301,
+                "name": "basalt"
+            },
+            "x": 32878,
+            "y": 30907,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32878,
+            "y": 30908,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15301,
+                "name": "basalt"
+            },
+            "x": 32878,
+            "y": 30909,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14859,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32878,
+            "y": 30910,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14850,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32879,
+            "y": 30903,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15299,
+                "name": "basalt"
+            },
+            "x": 32879,
+            "y": 30904,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32879,
+            "y": 30905,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15301,
+                "name": "basalt"
+            },
+            "items": [
+                {
+                    "id": 14950,
+                    "name": "green crystal rods"
+                }
+            ],
+            "x": 32879,
+            "y": 30906,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15299,
+                "name": "basalt"
+            },
+            "x": 32879,
+            "y": 30907,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15300,
+                "name": "basalt"
+            },
+            "x": 32879,
+            "y": 30908,
+            "z": 7
+        },
+        {
+            "ground": {
+                "id": 15301,
+                "name": "basalt"
+            },
+            "x": 32879,
+            "y": 30909,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14859,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32879,
+            "y": 30910,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14888,
+                    "name": "basalt wall with crystals"
+                }
+            ],
+            "x": 32880,
+            "y": 30903,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14893,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32880,
+            "y": 30904,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14893,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32880,
+            "y": 30905,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14893,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32880,
+            "y": 30906,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14893,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32880,
+            "y": 30908,
+            "z": 7
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 14893,
+                    "name": "basalt wall"
+                }
+            ],
+            "x": 32880,
+            "y": 30909,
+            "z": 7
+        }
+    ]
+}

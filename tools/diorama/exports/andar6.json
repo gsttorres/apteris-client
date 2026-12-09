@@ -1,0 +1,1191 @@
+{
+    "bounds": {
+        "max": {
+            "x": 32880,
+            "y": 30911,
+            "z": 6
+        },
+        "min": {
+            "x": 32870,
+            "y": 30903,
+            "z": 6
+        }
+    },
+    "exportedAt": 1796830423,
+    "format": "apteris-selection-v1",
+    "map": "otservbr.otbm",
+    "tiles": [
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15012,
+                    "name": ""
+                }
+            ],
+            "x": 32870,
+            "y": 30906,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15006,
+                    "name": ""
+                }
+            ],
+            "x": 32870,
+            "y": 30907,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15003,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 4449,
+                    "name": "grass"
+                },
+                {
+                    "border": true,
+                    "id": 14104,
+                    "name": "lava"
+                },
+                {
+                    "id": 14964,
+                    "name": "small red crystals"
+                }
+            ],
+            "x": 32874,
+            "y": 30905,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15006,
+                    "name": ""
+                }
+            ],
+            "x": 32870,
+            "y": 30908,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15015,
+                    "name": ""
+                }
+            ],
+            "x": 32870,
+            "y": 30909,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15002,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 14102,
+                    "name": "lava"
+                }
+            ],
+            "x": 32875,
+            "y": 30905,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15012,
+                    "name": ""
+                }
+            ],
+            "x": 32871,
+            "y": 30904,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15000,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "id": 14965,
+                    "name": "red crystals"
+                }
+            ],
+            "x": 32872,
+            "y": 30905,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15006,
+                    "name": ""
+                }
+            ],
+            "x": 32871,
+            "y": 30905,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15008,
+                    "name": ""
+                },
+                {
+                    "id": 14966,
+                    "name": "red crystals"
+                }
+            ],
+            "x": 32871,
+            "y": 30906,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15003,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "id": 2118,
+                    "name": "fire field"
+                }
+            ],
+            "x": 32871,
+            "y": 30907,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15000,
+                "name": "basalt floor"
+            },
+            "x": 32871,
+            "y": 30908,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15011,
+                    "name": ""
+                }
+            ],
+            "x": 32871,
+            "y": 30909,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15001,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "id": 14962,
+                    "name": "red crystal rods"
+                }
+            ],
+            "x": 32877,
+            "y": 30904,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15000,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 14107,
+                    "name": "lava"
+                }
+            ],
+            "x": 32873,
+            "y": 30908,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15015,
+                    "name": ""
+                },
+                {
+                    "border": true,
+                    "id": 15015,
+                    "name": ""
+                }
+            ],
+            "x": 32871,
+            "y": 30910,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15004,
+                    "name": ""
+                }
+            ],
+            "x": 32872,
+            "y": 30904,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15001,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "id": 14958,
+                    "name": "small blue crystals"
+                }
+            ],
+            "x": 32872,
+            "y": 30906,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15001,
+                "name": "basalt floor"
+            },
+            "x": 32877,
+            "y": 30905,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15001,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "id": 14945,
+                    "name": "large fallen crystal"
+                }
+            ],
+            "x": 32876,
+            "y": 30910,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15002,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 14110,
+                    "name": "lava"
+                },
+                {
+                    "border": true,
+                    "id": 15014,
+                    "name": ""
+                }
+            ],
+            "x": 32876,
+            "y": 30908,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15000,
+                "name": "basalt floor"
+            },
+            "x": 32872,
+            "y": 30907,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 21481,
+                "name": "lava"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 15005,
+                    "name": ""
+                }
+            ],
+            "x": 32875,
+            "y": 30908,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15002,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 4452,
+                    "name": "grass"
+                },
+                {
+                    "border": true,
+                    "id": 14107,
+                    "name": "lava"
+                }
+            ],
+            "x": 32874,
+            "y": 30909,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15000,
+                "name": "basalt floor"
+            },
+            "x": 32872,
+            "y": 30908,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15000,
+                "name": "basalt floor"
+            },
+            "x": 32872,
+            "y": 30909,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 21488,
+                "name": "lava"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 15006,
+                    "name": ""
+                }
+            ],
+            "x": 32874,
+            "y": 30907,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15005,
+                    "name": ""
+                }
+            ],
+            "x": 32872,
+            "y": 30910,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15012,
+                    "name": ""
+                }
+            ],
+            "x": 32873,
+            "y": 30903,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15008,
+                    "name": ""
+                }
+            ],
+            "x": 32873,
+            "y": 30904,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15000,
+                "name": "basalt floor"
+            },
+            "x": 32873,
+            "y": 30905,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15002,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 14104,
+                    "name": "lava"
+                }
+            ],
+            "x": 32873,
+            "y": 30906,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15000,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 14105,
+                    "name": "lava"
+                }
+            ],
+            "x": 32877,
+            "y": 30906,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15002,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 14101,
+                    "name": "lava"
+                }
+            ],
+            "x": 32873,
+            "y": 30907,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15002,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 14111,
+                    "name": "lava"
+                },
+                {
+                    "border": true,
+                    "id": 15015,
+                    "name": ""
+                },
+                {
+                    "id": 19305,
+                    "name": "crystal"
+                }
+            ],
+            "x": 32874,
+            "y": 30908,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15001,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "id": 14951,
+                    "name": "green crystals"
+                }
+            ],
+            "x": 32873,
+            "y": 30909,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15000,
+                "name": "basalt floor"
+            },
+            "x": 32876,
+            "y": 30904,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15011,
+                    "name": ""
+                }
+            ],
+            "x": 32873,
+            "y": 30910,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 21488,
+                "name": "lava"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 15007,
+                    "name": ""
+                }
+            ],
+            "x": 32876,
+            "y": 30907,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15015,
+                    "name": ""
+                }
+            ],
+            "x": 32873,
+            "y": 30911,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15004,
+                    "name": ""
+                }
+            ],
+            "x": 32874,
+            "y": 30903,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15003,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 14109,
+                    "name": "lava"
+                },
+                {
+                    "border": true,
+                    "id": 15013,
+                    "name": ""
+                }
+            ],
+            "x": 32876,
+            "y": 30906,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15003,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "id": 19309,
+                    "name": "crystal"
+                }
+            ],
+            "x": 32874,
+            "y": 30904,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15000,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 14108,
+                    "name": "lava"
+                },
+                {
+                    "border": true,
+                    "id": 15012,
+                    "name": ""
+                }
+            ],
+            "x": 32874,
+            "y": 30906,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15003,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "id": 14943,
+                    "name": "large fallen crystal"
+                }
+            ],
+            "x": 32874,
+            "y": 30910,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15005,
+                    "name": ""
+                }
+            ],
+            "x": 32874,
+            "y": 30911,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15004,
+                    "name": ""
+                }
+            ],
+            "x": 32875,
+            "y": 30903,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15005,
+                    "name": ""
+                }
+            ],
+            "x": 32876,
+            "y": 30911,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15003,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "id": 14942,
+                    "name": "green crystal stalagmite"
+                }
+            ],
+            "x": 32875,
+            "y": 30904,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15003,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 14103,
+                    "name": "lava"
+                }
+            ],
+            "x": 32877,
+            "y": 30907,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 21488,
+                "name": "lava"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 15004,
+                    "name": ""
+                }
+            ],
+            "x": 32875,
+            "y": 30906,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15003,
+                "name": "basalt floor"
+            },
+            "x": 32875,
+            "y": 30907,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15002,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 14100,
+                    "name": "lava"
+                }
+            ],
+            "x": 32875,
+            "y": 30909,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15002,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "id": 14944,
+                    "name": "large fallen crystal"
+                }
+            ],
+            "x": 32875,
+            "y": 30910,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15005,
+                    "name": ""
+                }
+            ],
+            "x": 32875,
+            "y": 30911,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15004,
+                    "name": ""
+                }
+            ],
+            "x": 32876,
+            "y": 30903,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15003,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 14105,
+                    "name": "lava"
+                }
+            ],
+            "x": 32876,
+            "y": 30905,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15003,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 14106,
+                    "name": "lava"
+                }
+            ],
+            "x": 32877,
+            "y": 30908,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15000,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 14106,
+                    "name": "lava"
+                }
+            ],
+            "x": 32876,
+            "y": 30909,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15004,
+                    "name": ""
+                }
+            ],
+            "x": 32877,
+            "y": 30903,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15001,
+                "name": "basalt floor"
+            },
+            "x": 32879,
+            "y": 30908,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15003,
+                "name": "basalt floor"
+            },
+            "x": 32877,
+            "y": 30909,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15001,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "id": 14961,
+                    "name": "cluster of red crystals"
+                }
+            ],
+            "x": 32877,
+            "y": 30910,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15005,
+                    "name": ""
+                }
+            ],
+            "x": 32877,
+            "y": 30911,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15004,
+                    "name": ""
+                }
+            ],
+            "x": 32878,
+            "y": 30903,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15000,
+                "name": "basalt floor"
+            },
+            "x": 32878,
+            "y": 30904,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15002,
+                "name": "basalt floor"
+            },
+            "x": 32878,
+            "y": 30905,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15000,
+                "name": "basalt floor"
+            },
+            "x": 32878,
+            "y": 30906,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15000,
+                "name": "basalt floor"
+            },
+            "x": 32878,
+            "y": 30907,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15003,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "border": true,
+                    "id": 4450,
+                    "name": "grass"
+                }
+            ],
+            "x": 32878,
+            "y": 30908,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15001,
+                "name": "basalt floor"
+            },
+            "x": 32878,
+            "y": 30909,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15010,
+                    "name": ""
+                }
+            ],
+            "x": 32878,
+            "y": 30910,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15004,
+                    "name": ""
+                }
+            ],
+            "x": 32879,
+            "y": 30903,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15001,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "id": 2118,
+                    "name": "fire field"
+                }
+            ],
+            "x": 32879,
+            "y": 30904,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15001,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "id": 16171,
+                    "name": "large blue crystal"
+                }
+            ],
+            "x": 32879,
+            "y": 30905,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15010,
+                    "name": ""
+                }
+            ],
+            "x": 32879,
+            "y": 30906,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15009,
+                    "name": ""
+                }
+            ],
+            "x": 32879,
+            "y": 30907,
+            "z": 6
+        },
+        {
+            "ground": {
+                "id": 15001,
+                "name": "basalt floor"
+            },
+            "items": [
+                {
+                    "id": 14950,
+                    "name": "green crystal rods"
+                }
+            ],
+            "x": 32879,
+            "y": 30909,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15005,
+                    "name": ""
+                }
+            ],
+            "x": 32879,
+            "y": 30910,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15013,
+                    "name": ""
+                }
+            ],
+            "x": 32880,
+            "y": 30903,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15007,
+                    "name": ""
+                }
+            ],
+            "x": 32880,
+            "y": 30904,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15007,
+                    "name": ""
+                }
+            ],
+            "x": 32880,
+            "y": 30905,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15014,
+                    "name": ""
+                }
+            ],
+            "x": 32880,
+            "y": 30906,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15013,
+                    "name": ""
+                }
+            ],
+            "x": 32880,
+            "y": 30907,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15007,
+                    "name": ""
+                }
+            ],
+            "x": 32880,
+            "y": 30908,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15007,
+                    "name": ""
+                }
+            ],
+            "x": 32880,
+            "y": 30909,
+            "z": 6
+        },
+        {
+            "items": [
+                {
+                    "border": true,
+                    "id": 15014,
+                    "name": ""
+                }
+            ],
+            "x": 32880,
+            "y": 30910,
+            "z": 6
+        }
+    ]
+}

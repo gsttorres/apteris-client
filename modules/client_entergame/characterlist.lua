@@ -724,8 +724,8 @@ function apterisOpenLink(key)
 end
 
 -- Diorama: ilha montada com sprites do proprio jogo seguindo as regras do mapa do Tibia.
--- O mapa (chao, bordas de montanha/grama e objetos de cada tile, andar por andar) e gerado
--- por tools/theme/ferro_brasa/diorama_gen.py com o mesmo auto-borda do Remere's Map Editor;
+-- O mapa (chao, bordas e objetos de cada tile, andar por andar) vem do proprio mapa do Apteris,
+-- montado no Remere's e convertido por tools/diorama/diorama_from_export.py;
 -- aqui so desenhamos: andar de baixo primeiro, tiles por linha, a pilha de cada tile em ordem,
 -- e itens grandes ancorados no canto inferior direito do tile, como o cliente faz no mapa.
 dofile('diorama_map')
@@ -744,10 +744,16 @@ local function buildDiorama()
     -- disso vem 0. Um sprite 2x2 (como a montanha 1128) medido cedo demais saia encolhido pela
     -- metade dentro de um tile. Entao cada item se reajusta ate o tamanho ficar conhecido.
     local pending = {}
+    local heroTile
     local function fit(w)
         local es = w:getItem():getExactSize()
         if es <= 0 then
             return false
+        end
+        -- com o pacote HD (sprite-size 64) o tamanho vem em pixels HD: volta para a escala de 32
+        local spriteSize = g_gameConfig and g_gameConfig.getSpriteSize and g_gameConfig.getSpriteSize() or 32
+        if spriteSize > 32 then
+            es = math.floor(es * 32 / spriteSize)
         end
         local size = math.max(32, es) * DIO_SCALE
         w:setSize({ width = size, height = size })
@@ -776,16 +782,21 @@ local function buildDiorama()
             end
         end
         if tile[4] then
-            -- o UICreature centraliza o outfit (64 px); o tile do personagem e o canto inferior direito
-            local creature = g_ui.createWidget('UICreature', panel)
-            creature:setPhantom(true)
-            creature:setSize({ width = DIO_TILE * 2, height = DIO_TILE * 2 })
-            creature:addAnchor(AnchorTop, 'parent', AnchorTop)
-            creature:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-            creature:setMarginLeft(tx - DIO_TILE / 2)
-            creature:setMarginTop(ty - DIO_TILE / 2 - 6 * DIO_SCALE)
-            dioramaCreature = creature
+            heroTile = { tx, ty }
         end
+    end
+    if heroTile then
+        -- desenhado por ultimo: os tiles de lava a leste/sul do "+" nao podem cobrir o personagem
+        -- o UICreature centraliza o outfit (64 px); o tile do personagem e o canto inferior direito
+        local tx, ty = heroTile[1], heroTile[2]
+        local creature = g_ui.createWidget('UICreature', panel)
+        creature:setPhantom(true)
+        creature:setSize({ width = DIO_TILE * 2, height = DIO_TILE * 2 })
+        creature:addAnchor(AnchorTop, 'parent', AnchorTop)
+        creature:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+        creature:setMarginLeft(tx - DIO_TILE / 2)
+        creature:setMarginTop(ty - DIO_TILE / 2 - 6 * DIO_SCALE)
+        dioramaCreature = creature
     end
     local tries = 0
     local function retry()
