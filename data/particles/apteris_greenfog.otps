@@ -1,76 +1,64 @@
 Particle
   name: apteris_greenfog_big
-  min-duration: 50
-  max-duration: 75
+  min-duration: 28
+  max-duration: 40
   min-position-radius: 0
   max-position-radius: 2300
   min-position-angle: -4
   max-position-angle: 4
-  min-velocity: 8
-  max-velocity: 18
+  min-velocity: 34
+  max-velocity: 58
   min-velocity-angle: -3
   max-velocity-angle: 3
   acceleration: 0
-  colors: #4f9a3e00 #5fae4a4c #4a8a3a44 #4f9a3e00
-  colors-stops: 0 0.2 0.8 1
-  size: 780 360
-  random-size-multiplier: 0.7 1.3
+  colors: #4f9a3e00 #5fae4a3c #4a8a3a32 #4f9a3e00
+  colors-stops: 0 0.25 0.75 1
+  size: 620 240
+  random-size-multiplier: 0.6 1.2
   texture: /particles/apteris_fog
   composition-mode: normal
 
 Particle
   name: apteris_greenfog_back
-  min-duration: 50
-  max-duration: 75
+  min-duration: 28
+  max-duration: 40
   min-position-radius: 0
   max-position-radius: 2300
   min-position-angle: 176
   max-position-angle: 184
-  min-velocity: 6
-  max-velocity: 14
+  min-velocity: 28
+  max-velocity: 46
   min-velocity-angle: 177
   max-velocity-angle: 183
   acceleration: 0
-  colors: #3f8a3400 #4c9c3e50 #3f8a3400
+  colors: #3f8a3400 #4c9c3e36 #3f8a3400
   colors-stops: 0 0.5 1
-  size: 900 320
-  random-size-multiplier: 0.8 1.2
+  size: 700 220
+  random-size-multiplier: 0.7 1.1
   texture: /particles/apteris_fog
   composition-mode: normal
 
 Effect
   name: apteris-greenfog
-  description: Nevoa verde rolando devagar (fundo do Hellhound)
+  description: Nevoa verde fina passando rapido rente ao chao (fundo do Hellhound)
 
   System
     position: 0 0
 
     Emitter
-      position: -500 520
-      burst-rate: 0.3
+      position: -500 900
+      burst-rate: 0.18
       burst-count: 1
       particle-type: apteris_greenfog_big
 
     Emitter
-      position: -500 820
-      burst-rate: 0.4
+      position: -600 1150
+      burst-rate: 0.2
       burst-count: 1
       particle-type: apteris_greenfog_big
 
     Emitter
-      position: -600 1100
-      burst-rate: 0.45
-      burst-count: 1
-      particle-type: apteris_greenfog_big
-
-    Emitter
-      position: 2400 950
-      burst-rate: 0.35
-      burst-count: 1
-      particle-type: apteris_greenfog_back
-
-    Emitter
-      position: 2400 680
-      burst-rate: 0.25
+      position: 2400 1020
+      burst-rate: 0.15
       burst-count: 1
       particle-type: apteris_greenfog_back
