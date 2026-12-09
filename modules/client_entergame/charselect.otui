@@ -197,18 +197,18 @@ UIWindow
 
   UIWidget
     id: dioramaShadow
-    size: 760 760
+    size: 820 820
     image-source: /images/ui/apteris_diorama_shadow
     anchors.centerIn: diorama
     phantom: true
 
   UIWidget
     id: diorama
-    size: 576 576
+    size: 768 832
     anchors.verticalCenter: parent.verticalCenter
     anchors.horizontalCenter: parent.horizontalCenter
     margin-left: 120
-    margin-top: 40
+    margin-top: 10
     phantom: true
 
   Label
@@ -218,7 +218,7 @@ UIWindow
     text-align: center
     anchors.top: diorama.bottom
     anchors.horizontalCenter: diorama.horizontalCenter
-    margin-top: 6
+    margin-top: -44
     width: 400
     height: 20
     phantom: true

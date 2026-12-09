@@ -396,8 +396,9 @@ end
 
 -- ---------------------------------------------------------------------------
 -- minimapa avancado: janela redimensionavel pelo canto e modo HD (satelite)
-local MINIMAP_MIN = { width = 176, height = 164 }
+local MINIMAP_MIN = { width = 176, height = 180 }
 local MINIMAP_DEFAULT = { width = 300, height = 220 }
+local MINIMAP_GRIP_ROOM = 16
 local minimapGrip, hdButton, centerButton = nil, nil, nil
 local hdFloors = {}
 local SEA_FLOOR = 7
@@ -479,6 +480,17 @@ local function makeMinimap(saved)
   border:setMarginLeft(8)
   border:setMarginBottom(6)
   border:setMarginRight(28)
+  -- botoes de zoom/mapa e andares sobem 16 px: o canto inferior direito fica livre
+  -- para a alca de redimensionar caber inteira dentro da moldura
+  local layers = win:getChildById('layersPanel')
+  local fullMap = win:getChildById('fullMap')
+  if layers then layers:setMarginBottom(MINIMAP_GRIP_ROOM) end
+  if fullMap and layers then
+    fullMap:breakAnchors()
+    fullMap:addAnchor(AnchorRight, 'layersPanel', AnchorLeft)
+    fullMap:addAnchor(AnchorBottom, 'layersPanel', AnchorBottom)
+    fullMap:setMarginRight(4)
+  end
   local size = saved.minimapSize or MINIMAP_DEFAULT
   sizeMinimap(size.width, size.height)
 
@@ -559,7 +571,18 @@ local function undoMinimap()
     border:setMarginTop(5)
     border:setMarginLeft(8)
   end
-  if win then win:setHeight(116) end
+  if win then
+    local layers = win:getChildById('layersPanel')
+    local fullMap = win:getChildById('fullMap')
+    if layers then layers:setMarginBottom(0) end
+    if fullMap then
+      fullMap:breakAnchors()
+      fullMap:addAnchor(AnchorRight, 'layersPanel', AnchorLeft)
+      fullMap:addAnchor(AnchorBottom, 'minimapBorder', AnchorBottom)
+      fullMap:setMarginRight(4)
+    end
+    win:setHeight(116)
+  end
 end
 
 -- ---------------------------------------------------------------------------
