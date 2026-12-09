@@ -62,6 +62,7 @@ Module
     - game_proficiency
     - game_mining
     - game_itemcard
+    - game_improvements
     - game_apterislayout
 
   @onLoad: init()

@@ -393,54 +393,17 @@ local function undoMenu()
 end
 
 -- ---------------------------------------------------------------------------
--- minimapa avancado: janela redimensionavel pelo canto e modo HD (satelite)
+-- minimapa: janela redimensionavel pelo canto, botoes Center, Icons (marcacoes) e Setup
 local MINIMAP_MIN = { width = 176, height = 180 }
 local MINIMAP_DEFAULT = { width = 300, height = 220 }
 local MINIMAP_GRIP_ROOM = 16
-local minimapGrip, hdButton, centerButton = nil, nil, nil
-local hdFloors = {}
-local SEA_FLOOR = 7
+local minimapGrip, centerButton, marksButton, setupButton = nil, nil, nil, nil
 
 local function minimapParts()
   local win = gi().getRootPanel():recursiveGetChildById('mainmappanel')
   local border = win and win:getChildById('minimapBorder')
   local map = border and border:getChildById('minimap')
   return win, border, map
-end
-
-local function hdLoadFloors(z)
-  local dir = string.format('/data/things/%d', g_game.getClientVersion())
-  local top = (z <= SEA_FLOOR) and SEA_FLOOR or z
-  for f = z, top do
-    if not hdFloors[f] then
-      pcall(function() g_satelliteMap.loadFloors(dir, f, f) end)
-      hdFloors[f] = true
-    end
-  end
-end
-
--- HD: o mapa "de satelite" do proprio cliente (o mesmo da Cyclopedia) na superficie;
--- no subsolo usa o minimapa estatico, mais nitido que o explorado.
-local function applyHd()
-  local _, _, map = minimapParts()
-  if not map then return end
-  local on = load().minimapHd and true or false
-  if hdButton then hdButton:setOn(on) end
-  local player = g_game.getLocalPlayer()
-  local z = player and player:getPosition() and player:getPosition().z or SEA_FLOOR
-  if on then
-    hdLoadFloors(z)
-    map:setUseStaticMinimap(true)
-    local surface = z <= SEA_FLOOR and g_satelliteMap and g_satelliteMap.hasChunksForView(z)
-    map:setSatelliteMode(surface and true or false)
-  else
-    map:setSatelliteMode(false)
-    map:setUseStaticMinimap(false)
-  end
-end
-
-local function onPlayerMove(player, newPos, oldPos)
-  if newPos and oldPos and newPos.z ~= oldPos.z and load().minimapHd then applyHd() end
 end
 
 local function sizeMinimap(width, height)
@@ -520,40 +483,52 @@ local function makeMinimap(saved)
     return true
   end
 
-  if hdButton then hdButton:destroy() end
-  hdButton = g_ui.createWidget('Button', win)
-  hdButton:setId('apterisMinimapHd')
-  hdButton:setText('HD')
-  -- na coluna vazia a direita do mapa, abaixo da rosa dos ventos
-  hdButton:setSize({ width = 43, height = 17 })
-  hdButton:setFont('verdana-10px-rounded')
-  hdButton:addAnchor(AnchorTop, 'rosePanel', AnchorBottom)
-  hdButton:addAnchor(AnchorHorizontalCenter, 'rosePanel', AnchorHorizontalCenter)
-  hdButton:setMarginTop(4)
-  hdButton:setTooltip(tr('HD view (satellite map on the surface)'))
-  hdButton.onClick = function()
-    local data = load()
-    data.minimapHd = not data.minimapHd
-    store(data)
-    applyHd()
-  end
   if centerButton then centerButton:destroy() end
   centerButton = g_ui.createWidget('Button', win)
   centerButton:setId('apterisMinimapCenter')
   centerButton:setText(tr('Center'))
   centerButton:setSize({ width = 43, height = 17 })
   centerButton:setFont('verdana-10px-rounded')
-  centerButton:addAnchor(AnchorTop, 'apterisMinimapHd', AnchorBottom)
+  -- na coluna vazia a direita do mapa, abaixo da rosa dos ventos
+  centerButton:addAnchor(AnchorTop, 'rosePanel', AnchorBottom)
   centerButton:addAnchor(AnchorHorizontalCenter, 'rosePanel', AnchorHorizontalCenter)
-  centerButton:setMarginTop(3)
+  centerButton:setMarginTop(4)
   centerButton:setTooltip(tr('Center the map on your character'))
   centerButton.onClick = function() modules.game_minimap.resetMap() end
-  applyHd()
+
+  local minimap = modules.game_minimap
+  if marksButton then marksButton:destroy() end
+  marksButton = g_ui.createWidget('Button', win)
+  marksButton:setId('apterisMinimapMarks')
+  marksButton:setText(tr('Icons'))
+  marksButton:setSize({ width = 43, height = 17 })
+  marksButton:setFont('verdana-10px-rounded')
+  marksButton:addAnchor(AnchorTop, 'apterisMinimapCenter', AnchorBottom)
+  marksButton:addAnchor(AnchorHorizontalCenter, 'rosePanel', AnchorHorizontalCenter)
+  marksButton:setMarginTop(3)
+  marksButton:setTooltip(tr('Show or hide the map icons'))
+  marksButton:setOn(minimap.getSetting('icons'))
+  marksButton.onClick = function() minimap.toggleMarks() end
+
+  if setupButton then setupButton:destroy() end
+  setupButton = g_ui.createWidget('Button', win)
+  setupButton:setId('apterisMinimapSetup')
+  setupButton:setText(tr('Setup'))
+  setupButton:setSize({ width = 43, height = 17 })
+  setupButton:setFont('verdana-10px-rounded')
+  setupButton:addAnchor(AnchorTop, 'apterisMinimapMarks', AnchorBottom)
+  setupButton:addAnchor(AnchorHorizontalCenter, 'rosePanel', AnchorHorizontalCenter)
+  setupButton:setMarginTop(3)
+  setupButton:setTooltip(tr('Minimap options'))
+  setupButton.onClick = function(self)
+    minimap.openMenu({ x = self:getX(), y = self:getY() + self:getHeight() })
+  end
 end
 
 local function undoMinimap()
   if minimapGrip then minimapGrip:destroy() minimapGrip = nil end
-  if hdButton then hdButton:destroy() hdButton = nil end
+  if marksButton then marksButton:destroy() marksButton = nil end
+  if setupButton then setupButton:destroy() setupButton = nil end
   if centerButton then centerButton:destroy() centerButton = nil end
   local win, border, map = minimapParts()
   if map then
@@ -1198,7 +1173,7 @@ function init()
     end
   end
   connect(g_game, { onGameEnd = undo, onPingBack = updateNet })
-  connect(LocalPlayer, { onLevelChange = updateXp, onHealthChange = updateHealth, onManaChange = updateHealth, onStatesChange = updateStates, onPositionChange = onPlayerMove })
+  connect(LocalPlayer, { onLevelChange = updateXp, onHealthChange = updateHealth, onManaChange = updateHealth, onStatesChange = updateStates })
   connect(gi().getBottomPanel(), { onGeometryChange = saveLater })
   connect(g_window, { onResize = clampLater })
   connect(gi().getRootPanel(), { onGeometryChange = clampLater })
@@ -1212,7 +1187,7 @@ function terminate()
   undo()
   if origApply then gi().applyExtendedViewLayout = origApply end
   disconnect(g_game, { onGameEnd = undo, onPingBack = updateNet })
-  disconnect(LocalPlayer, { onLevelChange = updateXp, onHealthChange = updateHealth, onManaChange = updateHealth, onStatesChange = updateStates, onPositionChange = onPlayerMove })
+  disconnect(LocalPlayer, { onLevelChange = updateXp, onHealthChange = updateHealth, onManaChange = updateHealth, onStatesChange = updateStates })
   disconnect(gi().getBottomPanel(), { onGeometryChange = saveLater })
   disconnect(g_window, { onResize = clampLater })
   disconnect(gi().getRootPanel(), { onGeometryChange = clampLater })

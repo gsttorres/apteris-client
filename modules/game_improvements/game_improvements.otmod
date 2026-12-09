@@ -1,0 +1,9 @@
+Module
+  name: game_improvements
+  description: Improvement Tracker, every active bonus in one window
+  author: Apteris
+  website: https://github.com/gsttorres/apteris-client
+  sandboxed: true
+  scripts: [ game_improvements ]
+  @onLoad: init()
+  @onUnload: terminate()

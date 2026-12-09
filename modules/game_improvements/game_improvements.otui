@@ -1,0 +1,183 @@
+ImprovementSummary < UIWidget
+  height: 46
+  background-color: #1e1813cc
+  border: 1 #7a5830
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 8
+    margin-left: 9
+    font: verdana-11px-rounded
+    color: #d9c9ad
+    text-auto-resize: true
+    !text: tr('Experience')
+
+  Label
+    id: detail
+    anchors.left: title.left
+    anchors.right: total.left
+    anchors.top: title.bottom
+    margin-top: 4
+    margin-right: 4
+    height: 13
+    font: verdana-11px-rounded
+    color: #a8926e
+
+  Label
+    id: total
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 10
+    font: apteris-runic-15
+    color: #ffd877
+    text-auto-resize: true
+
+ImprovementGroup < UIWidget
+  height: 23
+
+  Label
+    id: title
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-left: 2
+    margin-bottom: 4
+    font: apteris-runic-8
+    color: #e0a83e
+    text-auto-resize: true
+
+  UIWidget
+    anchors.left: title.right
+    anchors.right: parent.right
+    anchors.verticalCenter: title.verticalCenter
+    margin-left: 6
+    margin-right: 2
+    height: 1
+    background-color: #7a5830aa
+
+ImprovementRow < UIWidget
+  height: 31
+  background-color: #14100c88
+  margin-bottom: 2
+
+  $hover:
+    background-color: #a080502a
+
+  UIWidget
+    id: icon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 5
+    size: 20 20
+    phantom: true
+
+  Label
+    id: value
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-top: 3
+    margin-right: 5
+    font: verdana-11px-rounded
+    color: #ffd877
+    text-auto-resize: true
+    phantom: true
+
+  Label
+    id: name
+    anchors.left: icon.right
+    anchors.right: value.left
+    anchors.top: parent.top
+    margin-top: 3
+    margin-left: 6
+    margin-right: 4
+    height: 14
+    font: verdana-11px-rounded
+    color: #efe3cf
+    text-wrap: false
+    phantom: true
+
+  Label
+    id: time
+    anchors.right: value.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 2
+    width: 54
+    height: 12
+    text-align: right
+    font: verdana-10px-rounded
+    color: #d9c9ad
+    phantom: true
+
+  UIWidget
+    id: track
+    anchors.left: name.left
+    anchors.right: time.left
+    anchors.verticalCenter: time.verticalCenter
+    margin-right: 4
+    height: 6
+    background-color: #0c0906
+    border: 1 #5a4226
+    phantom: true
+
+    UIWidget
+      id: fill
+      anchors.left: parent.left
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      margin: 1
+      background-color: #e0a83e
+      phantom: true
+
+  Label
+    id: note
+    anchors.left: name.left
+    anchors.right: value.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 1
+    height: 14
+    font: verdana-10px-rounded
+    color: #a8926e
+    text-wrap: false
+    phantom: true
+
+ImprovementEmpty < Label
+  height: 34
+  text-align: center
+  font: verdana-11px-rounded
+  color: #a8926e
+  !text: tr('No active bonuses')
+
+ImprovementTracker < MiniWindow
+  id: improvementTracker
+  width: 236
+  &floatWidth: 236
+
+  UIWidget
+    id: miniwindowIcon
+    anchors.top: miniwindowHeader.top
+    anchors.left: miniwindowHeader.left
+    margin-top: 4
+    margin-left: 5
+    size: 13 13
+    image-source: /images/game/improvements
+    image-clip: 13 0 13 13
+    phantom: true
+
+  Label
+    id: miniwindowTitle
+    anchors.verticalCenter: miniwindowIcon.verticalCenter
+    anchors.left: miniwindowHeader.left
+    anchors.right: miniwindowHeader.right
+    margin-left: 23
+    margin-right: 50
+    font: verdana-11px-monochrome
+    height: 13
+    color: #b9a88dff
+    phantom: true
+    !text: tr('Improvements')
+
+  MiniWindowContents
+    id: contentsPanel
+    padding: 2 6 5 6
+    layout: verticalBox

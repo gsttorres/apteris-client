@@ -50,7 +50,8 @@ void MinimapBlock::update()
     bool shouldDraw = false;
     for (uint_fast8_t x = 0; x < MMBLOCK_SIZE; ++x) {
         for (uint_fast8_t y = 0; y < MMBLOCK_SIZE; ++y) {
-            const uint8_t c = getTile(x, y).color;
+            const auto& tile = getTile(x, y);
+            const uint8_t c = tile.hasFlag(MinimapTileFromWorldFile) && !g_minimap.isShowUnexplored() ? UINT8_MAX : tile.color;
 
             Color col = Color::black;
             if (c != UINT8_MAX) {
@@ -72,7 +73,8 @@ void MinimapBlock::update()
 
 void MinimapBlock::updateTile(const int x, const int y, const MinimapTile& tile)
 {
-    if (m_tiles[getTileIndex(x, y)].color != tile.color)
+    const auto& old = m_tiles[getTileIndex(x, y)];
+    if (old.color != tile.color || (old.flags ^ tile.flags) & MinimapTileFromWorldFile)
         m_mustUpdate = true;
 
     m_tiles[getTileIndex(x, y)] = tile;
@@ -361,7 +363,15 @@ bool Minimap::loadOtmm(const std::string& fileName)
             if (ret != Z_OK || destLen != blockSize)
                 break;
 
-            memcpy(&block.getTiles(), decompressBuffer.data(), blockSize);
+            // junta com o que ja esta na memoria: o explorado vale mais que o do mapa completo
+            const auto* loaded = reinterpret_cast<const MinimapTile*>(decompressBuffer.data());
+            auto& tiles = block.getTiles();
+            for (size_t i = 0; i < tiles.size(); ++i) {
+                if (!loaded[i].hasFlag(MinimapTileWasSeen))
+                    continue;
+                if (!tiles[i].isExplored() || loaded[i].isExplored())
+                    tiles[i] = loaded[i];
+            }
             block.mustUpdate();
             block.justSaw();
         }
@@ -371,6 +381,18 @@ bool Minimap::loadOtmm(const std::string& fileName)
     } catch (const stdext::exception& e) {
         g_logger.error("Failed to load OTMM minimap: {}", e.what());
         return false;
+    }
+}
+
+void Minimap::setShowUnexplored(const bool show)
+{
+    if (m_showUnexplored == show)
+        return;
+
+    m_showUnexplored = show;
+    for (const auto& blocks : m_tileBlocks) {
+        for (const auto& [index, block] : blocks)
+            block->mustUpdate();
     }
 }
 
@@ -407,13 +429,25 @@ void Minimap::saveOtmm(const std::string& fileName)
                 if (!block->wasSeen())
                     continue;
 
+                // so o que o jogador viu; o mapa completo ja vem pronto no cliente
+                auto tiles = block->getTiles();
+                bool explored = false;
+                for (auto& tile : tiles) {
+                    if (tile.hasFlag(MinimapTileFromWorldFile))
+                        tile = MinimapTile();
+                    else if (tile.hasFlag(MinimapTileWasSeen))
+                        explored = true;
+                }
+                if (!explored)
+                    continue;
+
                 const auto& pos = getIndexPosition(index, z);
                 fin->addU16(pos.x);
                 fin->addU16(pos.y);
                 fin->addU8(pos.z);
 
                 unsigned long len = blockSize;
-                compress2(compressBuffer.data(), &len, (uint8_t*)&block->getTiles(), blockSize, COMPRESS_LEVEL);
+                compress2(compressBuffer.data(), &len, reinterpret_cast<const uint8_t*>(tiles.data()), blockSize, COMPRESS_LEVEL);
                 fin->addU16(len);
                 fin->write(compressBuffer.data(), len);
             }

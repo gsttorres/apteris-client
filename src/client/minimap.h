@@ -35,7 +35,8 @@ enum MinimapTileFlags
     MinimapTileWasSeen = 1,
     MinimapTileNotPathable = 2,
     MinimapTileNotWalkable = 4,
-    MinimapTileEmpty = 8
+    MinimapTileEmpty = 8,
+    MinimapTileFromWorldFile = 16 // Apteris: veio do mapa completo, o jogador ainda nao viu
 };
 
 #pragma pack(push,1) // disable memory alignment
@@ -46,6 +47,7 @@ struct MinimapTile
     uint8_t speed{ 10 };
     bool hasFlag(const MinimapTileFlags flag) const { return flags & flag; }
     int getSpeed() const { return speed * 10; }
+    bool isExplored() const { return (flags & MinimapTileWasSeen) && !(flags & MinimapTileFromWorldFile); }
     bool operator==(const MinimapTile& other) const { return color == other.color && flags == other.flags && speed == other.speed; }
     bool operator!=(const MinimapTile& other) const { return !(*this == other); }
 };
@@ -102,6 +104,11 @@ public:
     bool loadOtmm(const std::string& fileName);
     void saveOtmm(const std::string& fileName);
 
+    // Apteris: mostra (ou esconde) o que so se conhece pelo mapa completo do mundo
+    void setShowUnexplored(bool show);
+    bool isExplored(const Position& pos) { return getTile(pos).isExplored(); }
+    bool isShowUnexplored() const { return m_showUnexplored; }
+
 private:
     Rect calcMapRect(const Rect& screenRect, const Position& mapCenter, float scale) const;
     bool hasBlock(const Position& pos) { return m_tileBlocks[pos.z].contains(getBlockIndex(pos)); }
@@ -130,6 +137,7 @@ private:
     uint32_t getBlockIndex(const Position& pos) { return ((pos.y / MMBLOCK_SIZE) * (65536 / MMBLOCK_SIZE)) + (pos.x / MMBLOCK_SIZE); }
     std::vector<std::unordered_map<uint32_t, MinimapBlock_ptr>> m_tileBlocks;
     SpinLock m_lock;
+    bool m_showUnexplored{ true };
 };
 
 extern Minimap g_minimap;

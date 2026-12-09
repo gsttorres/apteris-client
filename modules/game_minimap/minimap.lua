@@ -1,7 +1,6 @@
 local iconTopMenu = nil
 -- @ Minimap
 local minimapWidget = nil -- bot fix
-local otmm = true
 local oldPos = nil
 local fullscreenWidget
 local virtualFloor = 7
@@ -31,12 +30,15 @@ local function onPositionChange()
         return
     end
 
-    if not minimapWidget.fullMapView then
+    -- sem seguir o personagem, o mapa so acompanha quando ele troca de andar
+    local camera = minimapWidget:getCameraPosition()
+    if not minimapWidget.fullMapView and (getSetting('follow') or not camera or camera.z ~= pos.z) then
         minimapWidget:setCameraPosition(pos)
     end
 
     minimapWidget:setCrossPosition(pos)
-    virtualFloor = pos.z
+    local shown = minimapWidget:getCameraPosition()
+    virtualFloor = shown and shown.z or pos.z
     refreshVirtualFloors()
 end
 
@@ -101,6 +103,41 @@ function mapController:onInit()
     self.ui.minimapBorder.minimap:getChildById('zoomInButton'):hide()
     self.ui.minimapBorder.minimap:getChildById('zoomOutButton'):hide()
     self.ui.minimapBorder.minimap:getChildById('resetButton'):hide()
+    startMarks()
+    initSettings()
+    getMiniMapUi().openMenu = openMenu
+    getMiniMapUi().onFlagAdded = function(_, flag) flag:setVisible(getSetting('flags')) end
+    getMiniMapUi().zoomToCursor = function() return getSetting('cursorZoom') end
+end
+
+-- Mapa completo do mundo para todos os jogadores (tools/minimap/build_minimap.py). Fica na
+-- memoria entre um login e outro; o que o jogador ve entra por cima e e so isso que vai para o
+-- /minimap.otmm dele (a opcao "Show unexplored areas" desligada mostra so essa parte).
+local FULL_MAP = '/minimap/apteris.otmm'
+local fullMapLoaded = false
+
+function loadWorldMap()
+    if fullMapLoaded then
+        return true
+    end
+    g_minimap.clean()
+    if g_resources.fileExists(FULL_MAP) then
+        fullMapLoaded = g_minimap.loadOtmm(FULL_MAP)
+        -- executavel antigo nao sabe juntar os dois mapas: fica so com o completo
+        if fullMapLoaded and not g_minimap.setShowUnexplored then
+            return true
+        end
+    end
+    if g_resources.fileExists('/minimap.otmm') then
+        g_minimap.loadOtmm('/minimap.otmm')
+    end
+    return fullMapLoaded
+end
+
+function saveWorldMap()
+    if not fullMapLoaded or g_minimap.setShowUnexplored then
+        g_minimap.saveOtmm('/minimap.otmm')
+    end
 end
 
 function mapController:onGameStart()
@@ -112,39 +149,21 @@ function mapController:onGameStart()
         onPositionChange = onPositionChange
     }):execute()
 
-    -- Load Map
-    g_minimap.clean()
-
-    local minimapFile = '/minimap'
-    local loadFnc = nil
-
-    if otmm then
-        minimapFile = minimapFile .. '.otmm'
-        loadFnc = g_minimap.loadOtmm
-    else
-        minimapFile = minimapFile .. '_' .. g_game.getClientVersion() .. '.otcm'
-        loadFnc = g_map.loadOtcm
-    end
-
-    if g_resources.fileExists(minimapFile) then
-        loadFnc(minimapFile)
-    end
+    loadWorldMap()
 
     self.ui.minimapBorder.minimap:load()
+    applySettings()
 end
 
 function mapController:onGameEnd()
-    -- Save Map
-    if otmm then
-        g_minimap.saveOtmm('/minimap.otmm')
-    else
-        g_map.saveOtcm('/minimap_' .. g_game.getClientVersion() .. '.otcm')
-    end
+    saveWorldMap()
 
     self.ui.minimapBorder.minimap:save()
 end
 
 function mapController:onTerminate()
+    stopMarks()
+    stopSettings()
     if iconTopMenu then
         iconTopMenu:destroy()
         iconTopMenu = nil

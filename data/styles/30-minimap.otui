@@ -6,9 +6,9 @@ MinimapFlag < UIWidget
 MinimapCross < UIWidget
   focusable: false
   phantom: true
-  clipping: true
-  image: /images/game/minimap/cross
-  size: 16 16
+  image-source: /images/game/minimap/player
+  image-clip: 34 0 17 17
+  size: 17 17
 
 MinimapFloorUpButton < Button
   size: 20 20
@@ -244,3 +244,23 @@ MinimapFlagWindow < MainWindow
     width: 64
     anchors.right: parent.right
     anchors.bottom: parent.bottom
+
+MinimapMark < UIWidget
+  size: 13 13
+  phantom: true
+  focusable: false
+
+MinimapMarksLayer < UIWidget
+  phantom: true
+  focusable: false
+  clipping: true
+
+MinimapChip < Label
+  phantom: true
+  font: verdana-11px-rounded
+  color: #f2d9a8
+  background-color: #14100cd0
+  text-auto-resize: true
+  text-wrap: false
+  padding: 1 4
+  margin: 2

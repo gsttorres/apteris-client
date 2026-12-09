@@ -1,0 +1,383 @@
+# nome do NPC|funcoes: B = banco, T = viagem, S = loja (gerado dos scripts em data-otservbr-global/npc)
+A Fluffy Squirrel|S
+A Ghostly Sage|T
+Ahmet|S
+Al Dee|S
+Alaistar|S
+Albinius|S
+Aldo|S
+Alesar|S
+Alexander|S
+Alissa|S
+Allen|S
+Alternative Rock|T
+Amra|S
+Anderson|T
+Andrew Lyze|S
+Anerui|S
+Angus|S
+Appaloosa|T
+Archery Rook|S
+Archery|S
+Ariella|S
+Arito|S
+Arkulius|S
+Armenius|S
+Asima|S
+Asnarus|S
+Asphota|S
+Atrad|S
+Atur|B
+Augustin|S
+Auron|S
+Azil|S
+Baltim|S
+Bashira|S
+Baxter|S
+Beatrice|S
+Benjamin|S
+Berenice|S
+Bertha|S
+Bezil|S
+Billy|S
+Black Bert|S
+Bolfona|S
+Bonifacius|S
+Boozer|S
+Borkas|S
+Brasith|S
+Brengus|S
+Briasol|S
+Brodrosch|T
+Buddel|TS
+Cael|S
+Captain Bluebear|T
+Captain Breezelda|T
+Captain Chelop|T
+Captain Cookie|T
+Captain Dreadnought|T
+Captain Fearless|T
+Captain Greyhound|T
+Captain Gulliver|T
+Captain Haba|T
+Captain Haba|TS
+Captain Harava|T
+Captain Jack Rat|T
+Captain Jack|T
+Captain Max|TS
+Captain Pelagia|T
+Captain Seagull|T
+Captain Seahorse|T
+Captain Sinbeard|T
+Captain Waverider|T
+Carina|S
+Carlos|S
+Carlson|T
+Cedrik|S
+Chantalle|S
+Charles|T
+Chartan|S
+Chemar|TS
+Chephan|S
+Chondur|S
+Christine|S
+Chrystal|S
+Chuckles|S
+Cledwyn|S
+Clyde|S
+Coltrayne|S
+Cornelia|S
+Cornell|T
+Cruleo|S
+Dalbrect|T
+Dane|S
+Dankwart|S
+Dario|S
+Digger|S
+Dixi|S
+Donald McRonald|S
+Dorbin|S
+Dorian|S
+Dove|S
+Duncan|S
+Ebenizer|B
+Eddy|S
+Edmund|S
+Edoch|S
+Edvard|S
+Eighty|B
+Elane|S
+Elgar|BS
+Eliyas|S
+Elvith|S
+Enpa-Deia Pema|S
+Eremo|TS
+Esrik|S
+Evan|S
+Eva|B
+Ezean|S
+Fadil|S
+Faloriel|S
+Fayla|S
+Feizuhl|S
+Fenech|S
+Ferks|B
+Ferryman Kamil|T
+Finarfin|B
+Fiona|S
+Flint|S
+Florentine|S
+Frans|S
+Frederik|S
+Frodo|S
+Fyodor|S
+Gail|S
+Galuna|S
+Gamel|S
+Gamon|S
+Gewen|T
+Ghorza|S
+Giri|S
+Gladys|S
+Gnomailion|S
+Gnomally|S
+Gnomegica|S
+Gnomejam|S
+Gnomerrow|S
+Gnomette|S
+Gnomfurry|S
+Gnomillion|B
+Gnomincia|S
+Gnomission|S
+Gnomux|S
+Gorn|S
+Gree Dee|S
+Grizzly Adams|S
+Gurbasch|T
+H.L.|S
+Haani|S
+Habdel|S
+Hairycles|S
+Halif|S
+Hamish|S
+Hanna|S
+Hardek|S
+Harlow|T
+Harog|S
+Haroun|S
+Hawkhurst|T
+Henricus|S
+Herbert|S
+Hofech|S
+Hyacinth|S
+Imalas|S
+Imbuement Assistant|S
+Imbul|T
+Inkaef|S
+Irea|S
+Iriana|S
+Irmana|S
+Ishina|S
+Isika|S
+Iskan|T
+Iwan|S
+Iwar|S
+Iyad|T
+Jack Drone|T
+Jack Fate|T
+Jack Springer|S
+Jakahr|S
+James|S
+Janz|S
+Jefrey|B
+Jessica|BS
+Jezzara|S
+John|S
+Julian|S
+Julius|S
+Junkar|T
+Karith|T
+Karl|S
+Kaya|B
+Kendra|T
+Kepar|B
+Khanna|S
+Kroox|S
+Lailene|S
+Larek|S
+Larry|S
+Lector|S
+Lee'Delle|S
+Legola|S
+Liane|S
+Lily|S
+Livielle|S
+Lokur|B
+Lorek|T
+Lubo|S
+Luna|S
+Lurik|S
+Lyonel|S
+Malunga|S
+Maria|S
+Maris|T
+Maro|S
+Maryza|S
+Maun|S
+Mehkesh|S
+Melfar|S
+Melian|T
+Memech|S
+Messenger of Santa|S
+Mirabell|S
+Miraia|S
+Mordecai|S
+Morpel|S
+Mortimer|S
+Mugluf|S
+Mugruu|S
+Murim|BS
+Muzir|B
+Nah'Bob|S
+Naji|B
+Nelliem|S
+Nelly|S
+Nezil|S
+Nicholas|S
+Nielson|T
+Nienna|S
+Nilsor|T
+Ninos|S
+Nipuna|S
+Norbert|S
+Norma|S
+Nydala|S
+Obi|S
+Odemara|S
+Oiriz|S
+Old Adall|T
+Olrik|S
+Omur|S
+Orockle|S
+Palomino|T
+Paulie|B
+Peggy|S
+Pemaret|TS
+Penny|S
+Perac|S
+Perod|S
+Petros|T
+Pino|T
+Plunderpurse|B
+Pompan|S
+Pugwah|S
+Quero|S
+Rabaz|S
+Rachel|S
+Raffael|B
+Rafzan|S
+Ramina|S
+Rapanaio|T
+Rashid of Island|S
+Rashid|S
+Ray|S
+Red Lilly|S
+Redward|S
+Richard|S
+Robert|S
+Rodney|S
+Rokyn|B
+Romella|S
+Romir|S
+Rose|S
+Rowenna|S
+Rudolph|S
+Runtel Blackspark|S
+Sam|S
+Sandra|S
+Sarina|S
+Satsu|S
+Scott|S
+Scrutinon|T
+Sebastian|T
+Serafin|S
+Sessek|S
+Shanar|S
+Sherry McRonald|S
+Shiantis|S
+Shiriel|S
+Siestaar|B
+Siflind|S
+Sigurd|S
+Silas|S
+Simon The Beggar|S
+Sissek|B
+Snake Eye|S
+Soilance|S
+Squeekquek|S
+Stan|S
+Sundara|S
+Suzy|B
+Svenson|T
+Swolt|S
+Taegen|S
+Talila|S
+Talphion|S
+Tamoril|S
+Tanaro|S
+Tandros|S
+Tanyt|T
+Tarak|T
+Tarun|S
+Telas|S
+Tesha|BS
+Test Server|S
+Tezila|S
+The Blind Prophet|T
+The Librarian|S
+The Lootmonger|S
+Thomas|S
+Thorgrin|T
+Timur|S
+Todd|S
+Tokel|S
+Tom|S
+Tonar|T
+Topsy|S
+Tothdral|S
+Turvy|S
+Ukea|S
+Ulrik|S
+Urkalio|S
+Urks The Mute|T
+Ustan|S
+Uzgod|S
+Uzon|T
+Valentina|S
+Valindara|S
+Velvet|S
+Vera|S
+Victor|S
+Vincent|S
+Virgil|B
+Wally|S
+Wentworth|B
+Willard|S
+Willie|S
+Xed|S
+Xelvar|S
+Xodet|S
+Yaman|S
+Yana|S
+Yanni|S
+Yasir|S
+Yoem|S
+Yonan|S
+Yulas|S
+Zaidal|S
+Zethra|S
+Ziyad|T
+Znozel|B
+Zora|S
+Zuma Magehide|S
+Zurak|T

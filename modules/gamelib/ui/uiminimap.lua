@@ -48,6 +48,9 @@ function UIMinimap:onCameraPositionChange(cameraPos)
     if self.cross then
         self:setCrossPosition(self.cross.pos)
     end
+    if self.onViewChange then
+        self:onViewChange()
+    end
 end
 
 function UIMinimap:hideFloor()
@@ -126,15 +129,11 @@ function UIMinimap:setCrossPosition(pos)
     local cross = self.cross
     if not self.cross then
         cross = g_ui.createWidget('MinimapCross', self)
-        if self:getParent():getId() == "MapBase" then
-            cross:setIcon('/game_cyclopedia/images/icon-map-player')
-        else
-            cross:setIcon('/images/game/minimap/cross')
-        end
         self.cross = cross
     end
 
-    pos.z = self:getCameraPosition().z
+    local camera = self:getCameraPosition()
+    pos = { x = pos.x, y = pos.y, z = camera and camera.z or pos.z }
     cross.pos = pos
     if pos then
         self:centerInPosition(cross, pos)
@@ -171,6 +170,9 @@ function UIMinimap:addFlag(pos, icon, description, temporary)
     end
     table.insert(self.flags, flag)
     self:centerInPosition(flag, pos)
+    if self.onFlagAdded then
+        self:onFlagAdded(flag)
+    end
 end
 
 function UIMinimap:addAlternativeWidget(widget, pos, maxZoom)
@@ -208,6 +210,10 @@ function UIMinimap:onZoomChange(zoom)
         else
             widget:hide()
         end
+    end
+
+    if self.onViewChange then
+        self:onViewChange()
     end
 end
 
@@ -252,6 +258,9 @@ end
 
 function UIMinimap:onMouseWheel(mousePos, direction)
     local keyboardModifiers = g_keyboard.getModifiers()
+    -- Apteris: opcao "Zoom towards the mouse": o ponto sob o mouse fica parado
+    local held = keyboardModifiers == KeyboardNoModifier and self.zoomToCursor and self:zoomToCursor() and
+        self:getTilePosition(mousePos)
     if direction == MouseWheelUp and keyboardModifiers == KeyboardNoModifier then
         self:zoomIn()
     elseif direction == MouseWheelDown and keyboardModifiers == KeyboardNoModifier then
@@ -260,6 +269,11 @@ function UIMinimap:onMouseWheel(mousePos, direction)
         self:floorUp(1)
     elseif direction == MouseWheelUp and g_keyboard.isPrimaryModifierOnly(keyboardModifiers) then
         self:floorDown(1)
+    end
+    local moved = held and self:getTilePosition(mousePos)
+    if moved then
+        local camera = self:getCameraPosition()
+        self:setCameraPosition({ x = camera.x + held.x - moved.x, y = camera.y + held.y - moved.y, z = camera.z })
     end
 end
 
@@ -295,6 +309,10 @@ function UIMinimap:onMouseRelease(pos, button)
         end
         return true
     elseif button == MouseRightButton then
+        if self.openMenu then
+            self.openMenu(pos, mapPos)
+            return true
+        end
         local menu = g_ui.createWidget('PopupMenu')
         menu:setGameMenu(true)
         menu:addOption(tr('Create mark'), function()

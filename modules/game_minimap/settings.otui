@@ -1,0 +1,71 @@
+MinimapOptionCheck < SmallReversedQtPanel
+  height: 22
+  margin-bottom: 3
+
+  UIWidget
+    id: icon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 24
+    size: 13 13
+    visible: false
+    phantom: true
+
+  QtCheckBox
+    id: box
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    color: #d9c9adff
+
+MinimapOptionScroll < SmallReversedQtPanel
+  height: 22
+  margin-bottom: 3
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.right: bar.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    text-align: left
+    color: #d9c9adff
+
+  HorizontalQtScrollBar
+    id: bar
+    step: 5
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 3
+    width: 174
+
+MinimapOptionReset < UIWidget
+  height: 28
+
+  Button
+    id: button
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 130
+    height: 22
+    !text: tr('Reset to default')
+
+UIWidget
+  anchors.fill: parent
+  visible: false
+
+  UIScrollArea
+    id: list
+    anchors.fill: parent
+    margin-right: 14
+    vertical-scrollbar: scroll
+    layout: verticalBox
+
+  VerticalQtScrollBar
+    id: scroll
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    step: 25
+    pixels-scroll: true

@@ -1,3 +1,12 @@
+MapKindBox < CheckBoxButton
+  size: 21 21
+  padding: 0
+  UIWidget
+    id: icon
+    anchors.centerIn: parent
+    size: 13 13
+    phantom: true
+
 UIWidget
   id: Cat4
   anchors.fill: parent
@@ -181,53 +190,32 @@ UIWidget
           margin-top: 8
           text-auto-resize: true
           color: #d9c9ad
-          !text: tr('Views')
+          !text: tr('Map Icons')
         UIWidget
-          id: ViewBase1
+          id: KindList
           anchors.left: parent.left
           anchors.right: parent.right
           anchors.top: ViewBaseLabel.bottom
           margin-left: 10
           margin-right: 10
           margin-top: 4
-          margin-bottom: 10
           height: 85
+          padding: 7 5
           image-source: /images/ui/panel_flat
           image-border: 10
-          CheckBoxCircle
-            id: SurfaceCheck
-            anchors.top: parent.top
-            anchors.left: parent.left
-            margin-top: 7
-            margin-left: 7
-            !text: tr('Surface View')
-            text-auto-resize: true
-          CheckBoxCircle
-            id: MapCheck
-            anchors.top: SurfaceCheck.bottom
-            anchors.left: SurfaceCheck.left
-            margin-top: 7
-            !text: tr('Map View')
-            text-auto-resize: true
-          Label
-            id: SeparatorLabel
-            anchors.left: MapCheck.left
-            anchors.bottom: SeparatorScroll.top
-            margin-bottom: 4
-            !text: tr('Level separator')
-            color: #efe3cf
-            $disabled:
-              color: #8c7a61
-          HorizontalScrollBar
-            id: SeparatorScroll
-            anchors.left: MapCheck.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            margin-right: 7
-            margin-bottom: 5
-            minimum: 0
-            maximum: 100
-            value: 100
+          layout:
+            type: grid
+            cell-size: 21 21
+            cell-spacing: 4
+            flow: true
+        CheckBox
+          id: ShowKinds
+          anchors.left: KindList.left
+          anchors.bottom: KindList.bottom
+          margin-left: 5
+          margin-bottom: 5
+          text-auto-resize: true
+          !text: tr('Show Icons')
       UIWidget
         id: NavigationBase
         height: 108
@@ -499,7 +487,7 @@ UIWidget
       cross: true
       color: black
       zoom: 1
-      min-zoom: -1
+      min-zoom: -3
       max-zoom: 5
 
 

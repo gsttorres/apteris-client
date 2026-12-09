@@ -4,6 +4,6 @@ Module
   author: edubart, BeniS
   website: https://github.com/edubart/otclient
   sandboxed: true
-  scripts: [ minimap ]
+  scripts: [ marks_data, marks, settings, minimap ]
   @onLoad: mapController:init()
   @onUnload: mapController:terminate()

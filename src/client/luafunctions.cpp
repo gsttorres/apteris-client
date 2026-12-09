@@ -222,6 +222,8 @@ void Client::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_minimap", "saveImage", &Minimap::saveImage, &g_minimap);
     g_lua.bindSingletonFunction("g_minimap", "loadOtmm", &Minimap::loadOtmm, &g_minimap);
     g_lua.bindSingletonFunction("g_minimap", "saveOtmm", &Minimap::saveOtmm, &g_minimap);
+    g_lua.bindSingletonFunction("g_minimap", "setShowUnexplored", &Minimap::setShowUnexplored, &g_minimap);
+    g_lua.bindSingletonFunction("g_minimap", "isExplored", &Minimap::isExplored, &g_minimap);
 
     g_lua.registerSingletonClass("g_satelliteMap");
     g_lua.bindSingletonFunction("g_satelliteMap", "loadDirectory", &SatelliteMap::loadDirectory, &g_satelliteMap);
