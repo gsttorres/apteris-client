@@ -667,11 +667,15 @@ function EnterGame.apterisLayout()
         top = themes.lowerLogo(APTERIS_FORM_HEIGHT + 40) or top
     end
     enterGame:setMarginTop(top)
-    loginMenu:getChildById('column'):setMarginTop(top)
+    local panel = loginMenu:getChildById('formPanel')
+    panel:setMarginTop(top - 26)
+    -- a coluna comeca logo abaixo da linha de baixo do container do login (se couber na janela)
+    local column = loginMenu:getChildById('column')
+    column:setMarginTop(math.min(top - 26 + panel:getHeight() + 12, loginMenu:getHeight() - column:getHeight() - 24))
     -- janela estreita: o formulario vai um pouco para a direita para nao cobrir a coluna
     local shift = math.max(0, 84 + 220 + 20 + 232 - math.floor(loginMenu:getWidth() / 2))
     enterGame:setMarginLeft(shift)
-    loginMenu:getChildById('formPanel'):setMarginLeft(shift)
+    panel:setMarginLeft(shift)
     loginMenu:getChildById('news'):setVisible(loginMenu:getWidth() >= 1260)
 end
 

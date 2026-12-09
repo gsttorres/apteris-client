@@ -28,7 +28,22 @@ Panel
     anchors.top: parent.top
     anchors.horizontalCenter: parent.horizontalCenter
     margin-top: 40
+    margin-left: 1
     size: 540 180
+    phantom: true
+
+  UIWidget
+    id: playersOnline
+    image-source: /images/ui/apteris_login_menu
+    image-clip: 0 0 220 38
+    font: apteris-text-bold-9
+    color: #f0d7a8
+    text-align: center
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 14
+    size: 220 38
+    visible: false
     phantom: true
 
   LoginThemeArrow

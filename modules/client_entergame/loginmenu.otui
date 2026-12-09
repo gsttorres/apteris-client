@@ -27,7 +27,7 @@ UIWidget
     anchors.top: parent.top
     margin-left: 84
     margin-top: 380
-    size: 220 260
+    size: 220 251
     phantom: true
 
     ApterisMenuButton
@@ -62,8 +62,8 @@ UIWidget
   UIWidget
     id: formPanel
     anchors.horizontalCenter: parent.horizontalCenter
-    anchors.top: column.top
-    margin-top: -26
+    anchors.top: parent.top
+    margin-top: 354
     size: 464 350
     image-source: /images/ui/apteris_login_form
     phantom: true
@@ -71,7 +71,7 @@ UIWidget
   UIWidget
     id: news
     anchors.right: parent.right
-    anchors.top: column.top
+    anchors.top: formPanel.top
     margin-right: 84
     size: 300 190
     image-source: /images/ui/apteris_login_news

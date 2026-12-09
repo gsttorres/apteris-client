@@ -144,6 +144,21 @@ local function encodePng(mask, w, h)
         chunk('IDAT', table.concat(blocks)) .. chunk('IEND', '')
 end
 
+-- retangulo que a montanha realmente ocupa dentro do painel do diorama, em pixels de tela
+function dioramaBounds(map, tileSize)
+    local mask, w, h = buildMask(map, tileSize)
+    local x1, y1, x2, y2 = w, h, 0, 0
+    for y = 0, h - 1 do
+        for x = 0, w - 1 do
+            if mask[y * w + x + 1] > 0 then
+                x1, x2 = min(x1, x), max(x2, x + 1)
+                y1, y2 = min(y1, y), max(y2, y + 1)
+            end
+        end
+    end
+    return { left = x1 * CELL - PAD, top = y1 * CELL - PAD, right = x2 * CELL - PAD, bottom = y2 * CELL - PAD }
+end
+
 -- monta a sombra no widget, que fica centralizado no diorama
 function applyDioramaShadow(widget, map, tileSize)
     if not cached then

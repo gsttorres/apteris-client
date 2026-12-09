@@ -95,6 +95,19 @@ function init()
     })
 
     topMenu = g_ui.displayUI('topmenu')
+    -- Apteris: a barra so existe dentro do jogo; no login e na selecao de personagem ela nao aparece
+    topMenu.onVisibilityChange = function(widget, visible)
+        if visible and not g_game.isOnline() then
+            addEvent(function()
+                if not widget:isDestroyed() and not g_game.isOnline() then
+                    widget:hide()
+                end
+            end)
+        end
+    end
+    if not g_game.isOnline() then
+        topMenu:hide()
+    end
 
     topLeftButtonsPanel = topMenu:getChildById('topLeftButtonsPanel')
     topLeftTogglesPanel = topMenu:getChildById('topLeftTogglesPanel')
@@ -180,6 +193,9 @@ function hide()
 end
 
 function show()
+    if not g_game.isOnline() then
+        return
+    end
     topMenu:show()
     topMenu:raise()
     topMenu:focus()
@@ -235,6 +251,12 @@ end
 
 function offline()
     hideGameButtons()
+    -- depois que a interface do jogo devolver a barra ao lugar
+    addEvent(function()
+        if topMenu and not topMenu:isDestroyed() and not g_game.isOnline() then
+            topMenu:hide()
+        end
+    end)
     pingLabel:hide()
     if pingPanel then
         pingPanel:hide()

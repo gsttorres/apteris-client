@@ -840,6 +840,38 @@ local function buildDiorama()
     return panel
 end
 
+-- logo, montanha, placa do nome e ENTER/EXIT no mesmo eixo: o centro da tela. A montanha e
+-- centralizada pelo que aparece dela (dioramaBounds), nao pelo painel, que tem tiles vazios.
+local dioramaBox
+function apterisSelectLayout()
+    if not charactersWindow or not charactersWindow.apterisCards or not DIORAMA_MAP then
+        return
+    end
+    local panel = charactersWindow:recursiveGetChildById('diorama')
+    local plate = charactersWindow:recursiveGetChildById('selectedName')
+    if not panel or not plate then
+        return
+    end
+    dioramaBox = dioramaBox or dioramaBounds(DIORAMA_MAP, DIO_TILE)
+    local box = dioramaBox
+    local gap = 20
+    local needed = box.bottom - box.top + gap + plate:getHeight()
+    local bottom = charactersWindow:getHeight() - charactersWindow:getChildById('bottomBar'):getHeight() - 16
+    local top = 62
+    local themes = modules.client_loginthemes
+    if themes and themes.raiseLogo then
+        top = themes.raiseLogo(bottom - needed - top) or top
+    end
+    top = top + math.max(0, math.floor((bottom - top - needed) / 2))
+    -- janela estreita: montanha e placa saem um pouco para a direita para nao cobrir a lista
+    local half = math.floor((box.right - box.left) / 2)
+    local shift = math.max(0, 504 + half - math.floor(charactersWindow:getWidth() / 2))
+    panel:setMarginTop(top - box.top)
+    panel:setMarginLeft(math.floor(DIORAMA_MAP.width * DIO_TILE / 2 - (box.left + box.right) / 2) + shift)
+    plate:setMarginTop(box.bottom + gap)
+    plate:setMarginLeft(shift)
+end
+
 local function showInDiorama(characterInfo)
     if not charactersWindow or not charactersWindow.apterisCards then
         return
@@ -960,6 +992,7 @@ function CharacterList.create(characters, account, otui)
     updatePremiumBenefitsVisibility(account)
 
     CharacterList.rebuildCharactersList()
+    apterisSelectLayout()
 
     autoReconnectButton.onClick = function(widget)
         local autoReconnect = not g_settings.getBoolean('autoReconnect', false)

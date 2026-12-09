@@ -168,7 +168,9 @@ function isUnlocked(id)
     return theme ~= nil and (theme.unlocked or savedUnlocks()[id] == true)
 end
 
-local LOGO_TOP = 40 -- selecao de personagem: o logo fica no alto, acima do diorama
+local LOGO_TOP = 56 -- selecao de personagem: o logo fica no alto, abaixo do contador de jogadores
+local LOGO_FULL = 206
+local logoLimit = LOGO_FULL -- altura maxima do logo na tela atual
 
 local function resizeLogo()
     if not overlay then
@@ -177,6 +179,7 @@ local function resizeLogo()
     local logo = overlay:getChildById('logo')
     -- logo.png tem 618x206 (3:1): no tamanho maximo e desenhado 1:1, sem reescala
     local width = math.max(279, math.min(618, math.floor(overlay:getWidth() * 0.42)))
+    width = math.min(width, logoLimit * 3)
     logo:setSize({ width = width, height = math.floor(width / 3) })
 end
 
@@ -185,6 +188,7 @@ function lowerLogo(formHeight)
     if not overlay then
         return
     end
+    logoLimit = LOGO_FULL
     resizeLogo()
     local logo = overlay:getChildById('logo')
     local gap = 50
@@ -194,16 +198,56 @@ function lowerLogo(formHeight)
     return top + logo:getHeight() + gap
 end
 
-function raiseLogo()
-    if overlay then
-        overlay:getChildById('logo'):setMarginTop(LOGO_TOP)
+-- selecao de personagem: logo no alto, com no maximo maxHeight; devolve onde ele termina
+function raiseLogo(maxHeight)
+    if not overlay then
+        return
     end
+    logoLimit = math.max(90, math.min(LOGO_FULL, maxHeight or LOGO_FULL))
+    resizeLogo()
+    local logo = overlay:getChildById('logo')
+    logo:setMarginTop(LOGO_TOP)
+    return LOGO_TOP + logo:getHeight()
+end
+
+-- contador de jogadores: le o numero na pagina inicial do site (bloco "Server Status"), que o
+-- proprio site ja atualiza; sem resposta o contador some em vez de mostrar numero velho
+local ONLINE_REFRESH = 60 * 1000
+local onlineEvent
+
+local function showOnline(text)
+    local widget = overlay and overlay:getChildById('playersOnline')
+    if widget then
+        widget:setText(text or '')
+        widget:setVisible(text ~= nil)
+    end
+end
+
+local function refreshOnline()
+    local site = Services and Services.apterisWebsite
+    if not overlay or g_game.isOnline() or not site or site == '' then
+        return
+    end
+    HTTP.get(site, function(page, err)
+        if err or type(page) ~= 'string' then
+            return showOnline(nil)
+        end
+        local count = tonumber(page:match('ap%-status__count.-<strong>(%d+)</strong>'))
+        if page:find('ap-status__state is-online', 1, true) and count then
+            showOnline(count == 1 and tr('1 player online') or tr('%d players online', count))
+        elseif page:find('ap-status__state', 1, true) then
+            showOnline(tr('Server offline'))
+        else
+            showOnline(nil)
+        end
+    end)
 end
 
 -- ao voltar do jogo o client_background religa a neblina padrao; aqui volta o efeito do fundo
 local function onGameEnd()
     currentEffect = nil
     apply(findTheme(currentId) or getAvailable()[1])
+    refreshOnline()
 end
 
 function init()
@@ -223,11 +267,15 @@ function init()
     end
     apply(theme)
     connect(g_game, { onGameEnd = onGameEnd })
+    refreshOnline()
+    onlineEvent = cycleEvent(refreshOnline, ONLINE_REFRESH)
 end
 
 function terminate()
     disconnect(g_game, { onGameEnd = onGameEnd })
     stopGusts()
+    removeEvent(onlineEvent)
+    onlineEvent = nil
     currentEffect = nil
     if overlay then
         overlay:destroy()

@@ -137,8 +137,8 @@ UIWindow
   focusable: true
   phantom: false
   &apterisCards: true
-  @onSetup: if modules.client_loginthemes then modules.client_loginthemes.raiseLogo() end
-  @onVisibilityChange: if self:isVisible() and modules.client_loginthemes then modules.client_loginthemes.raiseLogo() end
+  @onVisibilityChange: if self:isVisible() then apterisSelectLayout() end
+  @onGeometryChange: if self:isVisible() then apterisSelectLayout() end
   @onEnter: CharacterList.doLogin()
   @onEscape: CharacterList.hide(true)
 
@@ -247,10 +247,8 @@ UIWindow
   UIWidget
     id: diorama
     size: 768 832
-    anchors.verticalCenter: parent.verticalCenter
+    anchors.top: parent.top
     anchors.horizontalCenter: parent.horizontalCenter
-    margin-left: 120
-    margin-top: 10
     phantom: true
 
   UIWidget
@@ -259,9 +257,8 @@ UIWindow
     color: #f0d7a8
     text-align: center
     image-source: /images/ui/apteris_nameplate
-    anchors.top: diorama.bottom
-    anchors.horizontalCenter: diorama.horizontalCenter
-    margin-top: -32
+    anchors.top: diorama.top
+    anchors.horizontalCenter: parent.horizontalCenter
     size: 340 44
     phantom: true
 
