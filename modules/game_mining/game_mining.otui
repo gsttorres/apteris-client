@@ -1,12 +1,12 @@
 MiningWindow < MainWindow
   id: miningWindow
-  !text: tr('Mineracao')
+  !text: tr('Mining')
   size: 360 170
   @onEscape: modules.game_mining.cancel()
 
   Label
     id: info
-    text: Espaco ou clique na barra para bater
+    !text: tr('Press Space or click the bar to strike')
     text-align: center
     anchors.top: parent.top
     anchors.left: parent.left
@@ -57,7 +57,7 @@ MiningWindow < MainWindow
 
   Label
     id: counter
-    text: Acertos 0/3   Erros 0/3
+    !text: tr('Hits %d/%d   Misses in a row %d/%d', 0, 3, 0, 3)
     text-align: center
     anchors.top: bar.bottom
     anchors.left: parent.left
@@ -76,7 +76,7 @@ MiningWindow < MainWindow
 
   Button
     id: cancelButton
-    !text: tr('Parar')
+    !text: tr('Stop')
     width: 70
     anchors.bottom: parent.bottom
     anchors.right: parent.right

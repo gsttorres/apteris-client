@@ -191,7 +191,7 @@ Regras para o que vier depois:
    (`findContentPanelAvailable` + `addChild`), ainda funciona: o ciclo de 300 ms solta a janela.
 3. **Nao ancore nada nas colunas laterais nem no rodape** (`gameRightPanel`, `bottomSplitter`...):
    no layout livre elas ficam escondidas. Para saber o modo: `modules.game_apterislayout.isFreeLayout()`.
-4. **Textos com `tr('...')`** e a traducao em `data/locales/pt.lua` (arquivo em cp1252).
+4. **Textos em ingles, sempre com `tr('...')`**: o jogo e todo em ingles (`APTERIS_FIXED_LOCALE = 'en'` em `modules/client_locales/locales.lua`). A traducao em `data/locales/pt.lua` (cp1252) e opcional e so vale se o idioma fixo for desligado. Mensagens do servidor (scripts em `docker/apteris/scripts`) tambem em ingles.
 5. Testar abrindo a janela logado no layout livre (tela cheia) e no classico.
 
 ## Lote 3 (ajustes do layout livre)

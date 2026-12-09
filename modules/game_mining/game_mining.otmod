@@ -1,6 +1,6 @@
 Module
   name: game_mining
-  description: Apteris - minigame de mineracao
+  description: Apteris mining minigame
   author: Apteris
   website: https://github.com/gsttorres/apteris-client
   sandboxed: true

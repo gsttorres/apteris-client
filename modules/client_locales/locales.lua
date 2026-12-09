@@ -2,6 +2,7 @@ dofile 'neededtranslations'
 
 -- private variables
 local defaultLocaleName = 'en'
+APTERIS_FIXED_LOCALE = 'en'
 local installedLocales
 local currentLocale
 
@@ -72,7 +73,12 @@ function init()
     installLocales('/locales')
 
     local userLocaleName = g_settings.get('locale', 'false')
-    if userLocaleName ~= 'false' and setLocale(userLocaleName) then
+    -- Apteris: o jogo e todo em ingles. Ignora o idioma salvo e nao pergunta na primeira
+    -- execucao. Para voltar a deixar o jogador escolher, ponha APTERIS_FIXED_LOCALE = nil
+    -- (o pt.lua continua instalado como traducao opcional).
+    if APTERIS_FIXED_LOCALE and setLocale(APTERIS_FIXED_LOCALE) then
+        pdebug('Apteris: locale fixo ' .. APTERIS_FIXED_LOCALE)
+    elseif userLocaleName ~= 'false' and setLocale(userLocaleName) then
         pdebug('Using configured locale: ' .. userLocaleName)
     else
         setLocale(defaultLocaleName)

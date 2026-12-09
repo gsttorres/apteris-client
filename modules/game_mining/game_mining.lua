@@ -61,7 +61,7 @@ local function updatePointer()
 end
 
 local function setCounter(hits, hitsNeeded, misses, maxMisses)
-    counter:setText(string.format('Acertos %d/%d   Erros seguidos %d/%d', hits, hitsNeeded, misses, maxMisses))
+    counter:setText(tr('Hits %d/%d   Misses in a row %d/%d', hits, hitsNeeded, misses, maxMisses))
 end
 
 local function showWindow()
@@ -118,15 +118,15 @@ local function onStart(parts)
 end
 
 local RESULT_TEXT = {
-    miss = { 'Errou!', '#e05050' },
-    hit = { 'Acertou!', '#7fd17f' },
-    perfect = { 'Perfeito!', '#e8c33a' },
+    miss = { 'Miss!', '#e05050' },
+    hit = { 'Hit!', '#7fd17f' },
+    perfect = { 'Perfect!', '#e8c33a' },
 }
 
 local function onResult(parts)
     local kind = parts[2]
     local info = RESULT_TEXT[kind] or { kind, '#ffffff' }
-    resultLabel:setText(info[1])
+    resultLabel:setText(tr(info[1]))
     resultLabel:setColor(info[2])
     pointer:setBackgroundColor(info[2])
     setCounter(tonumber(parts[3]) or 0, tonumber(parts[4]) or 3, tonumber(parts[5]) or 0, tonumber(parts[6]) or 3)
@@ -143,7 +143,7 @@ local function onEnd(parts)
     local reason = parts[2]
     local message = parts[3] or ''
     if reason == 'success' then
-        resultLabel:setText('Minerio extraido!')
+        resultLabel:setText(tr('Ore extracted!'))
         resultLabel:setColor('#e8c33a')
     elseif message ~= '' then
         resultLabel:setText(message)

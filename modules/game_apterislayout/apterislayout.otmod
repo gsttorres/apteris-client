@@ -1,6 +1,6 @@
 Module
   name: game_apterislayout
-  description: Layout livre do Apteris: chat e hotkeys soltos sobre o mapa em tela cheia
+  description: Apteris free layout: chat, hotkeys and windows floating over a full screen map
   author: Apteris
   sandboxed: true
   scripts: [ apterislayout, hotbars ]

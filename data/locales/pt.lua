@@ -561,6 +561,14 @@ locale = {
     ["Farthest (21x15)"] = "Mais longe (21x15)",
     ["Previous background"] = "Fundo anterior",
     ["Next background"] = "Próximo fundo",
+    ["Mining"] = "Mineração",
+    ["Press Space or click the bar to strike"] = "Espaço ou clique na barra para bater",
+    ["Hits %d/%d   Misses in a row %d/%d"] = "Acertos %d/%d   Erros seguidos %d/%d",
+    ["Miss!"] = "Errou!",
+    ["Hit!"] = "Acertou!",
+    ["Perfect!"] = "Perfeito!",
+    ["Ore extracted!"] = "Minério extraído!",
+    ["Stop"] = "Parar",
   }
 }
 

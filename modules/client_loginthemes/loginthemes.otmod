@@ -1,6 +1,6 @@
 Module
   name: client_loginthemes
-  description: Fundos selecionaveis e logo da tela de login do Apteris
+  description: Apteris login screen backgrounds and logo
   author: Apteris
   sandboxed: true
   scripts: [ loginthemes ]
