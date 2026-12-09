@@ -57,6 +57,7 @@ local function addButton(id, description, icon, callback, panel, toggle, front)
     else
         button:setText(description)
     end
+    button.apterisCallback = callback -- usado pela barra de menus do layout livre
     button.onMouseRelease = function(widget, mousePos, mouseButton)
         if widget:containsPoint(mousePos) and mouseButton ~= MouseMidButton then
             callback()

@@ -298,11 +298,8 @@ end
 local function fitMenu()
   local menu = topMenu()
   if not (menu and menuGrip) then return end
-  local width = 18
-  for _, id in ipairs({ 'topLeftTogglesPanel', 'topLeftButtonsPanel' }) do
-    local panel = menu:getChildById(id)
-    if panel and panel:isVisible() then width = width + panel:getWidth() + 2 end
-  end
+  local width = MenuBar.width()
+  if width == menu:getWidth() then return end
   menu:setWidth(width)
   clamp(menu)
 end
@@ -329,7 +326,7 @@ local function makeMenu(saved)
   -- cabecalho igual ao das mini-janelas: arrasta por ele; o cadeado trava a posicao
   if menuGrip then menuGrip:destroy() end
   if not menu.apterisHeight then menu.apterisHeight = menu:getHeight() end
-  menu:setHeight(menu.apterisHeight + 15)
+  menu:setHeight(MenuBar.HEIGHT + 15)
   menu:setPaddingTop(15)
   menuGrip = g_ui.createWidget('ApterisHeader', menu)
   menuGrip:setId('apterisMenuGrip')
@@ -364,6 +361,7 @@ local function makeMenu(saved)
     save()
     return true
   end
+  MenuBar.enable(menu)
   fitMenu()
   local m = saved.menu
   local wr = rootWidget:getRect()
@@ -381,6 +379,7 @@ local function undoMenu()
   local menu = topMenu()
   if menuGrip then menuGrip:destroy() menuGrip = nil end
   if not menu then return end
+  MenuBar.disable()
   menu:setPaddingTop(0)
   if menu.apterisHeight then menu:setHeight(menu.apterisHeight) menu.apterisHeight = nil end
   menu:setImageSource('/images/ui/top_bar_login')
@@ -1162,6 +1161,7 @@ end
 
 function init()
   g_ui.importStyle('apterislayout')
+  g_ui.importStyle('menubar')
   origApply = gi().applyExtendedViewLayout
   gi().applyExtendedViewLayout = function(extendedView)
     removeEvent(applyEvent)

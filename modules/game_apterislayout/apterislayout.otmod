@@ -3,7 +3,7 @@ Module
   description: Apteris free layout: chat, hotkeys and windows floating over a full screen map
   author: Apteris
   sandboxed: true
-  scripts: [ apterislayout, hotbars ]
+  scripts: [ menubar, apterislayout, hotbars ]
   dependencies: [ game_interface, game_console, game_actionbar ]
   @onLoad: init()
   @onUnload: terminate()

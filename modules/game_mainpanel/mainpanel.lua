@@ -118,6 +118,7 @@ local function createButton_large(id, description, image, callback, special, fro
     button:setTooltip(description)
     button:setImageSource(image)
     button:setImageClip('0 0 108 20')
+    button.apterisCallback = callback -- usado pela barra de menus do layout livre
     button.onMouseRelease = function(widget, mousePos, mouseButton)
         if widget:containsPoint(mousePos) and mouseButton ~= MouseMidButton then
             callback()
@@ -153,6 +154,7 @@ local function createButton(id, description, image, callback, special, front, in
     button:setSize('20 20')
     button:setImageSource(image)
     button:setImageClip('0 0 20 20')
+    button.apterisCallback = callback -- usado pela barra de menus do layout livre
     button.onMouseRelease = function(widget, mousePos, mouseButton)
         if widget:containsPoint(mousePos) and mouseButton ~= MouseMidButton then
             callback()
