@@ -1,7 +1,10 @@
 uniform sampler2D u_Tex0;
 varying vec2 v_TexCoord;
-// SRC_SIZE substituido pelo Lua: tamanho em pixels do framebuffer do mapa
-const vec2 SRC = SRC_SIZE;
+// tamanho da textura em pixels, tirado da matriz que o cliente ja usa para normalizar
+// as coordenadas (serve para o framebuffer do mapa e para os blocos do minimapa)
+uniform highp mat3 u_TextureMatrix;
+
+vec2 SRC;
 
 float diff(vec3 a, vec3 b) {
   vec3 d = a - b;
@@ -14,6 +17,7 @@ bool eq(vec3 a, vec3 b) { return diff(a, b) < 1.6; }
 vec3 px(vec2 c, vec2 o) { return texture2D(u_Tex0, (c + o + 0.5) / SRC).rgb; }
 
 void main() {
+  SRC = 1.0 / abs(vec2(u_TextureMatrix[0][0], u_TextureMatrix[1][1]));
   vec2 p = v_TexCoord * SRC - 0.5;
   vec2 c = floor(p + 0.5);
   vec2 f = p - c + 0.5;            // posicao dentro do texel, 0..1

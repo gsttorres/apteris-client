@@ -765,12 +765,11 @@ function getMapZoom()
 end
 
 -- Graficos do mapa "HD (xBR)" (Opcoes > Graphics, valor 3): filtro de pixel art que
--- arredonda as escadinhas das bordas e mantem as texturas nitidas. O filtro precisa do
--- tamanho do framebuffer do mapa ((tiles visiveis + 3) * 32 px), entao e gerado um por
--- dimensao e trocado quando o zoom muda.
+-- arredonda as escadinhas das bordas e mantem as texturas nitidas (xbr.frag). Vale para
+-- o mapa e para o minimapa explorado (subsolo).
 local XBR_MODE = 3
-local xbrCode, xbrCurrent = nil, nil
-local xbrCreated = {}
+local XBR_NAME = 'Apteris xBR'
+local xbrCreated, xbrOn = false, false
 
 function applyMapGraphics(mode)
   local map = gi() and gi().getMapPanel()
@@ -779,31 +778,30 @@ function applyMapGraphics(mode)
     local opts = modules.client_options
     mode = opts and opts.getOption and opts.getOption('antialiasingMode')
   end
+  local minimap = modules.game_minimap and modules.game_minimap.getMiniMapUi and modules.game_minimap.getMiniMapUi()
   if mode ~= XBR_MODE then
-    if xbrCurrent then
+    if xbrOn then
       map:setShader('Default', 0, 0)
-      xbrCurrent = nil
+      if minimap then minimap:setShader('') end
+      xbrOn = false
     end
     return
   end
   map:setAntiAliasingMode(0)
-  local d = map:getVisibleDimension()
-  local name = string.format('Apteris xBR %dx%d', d.width, d.height)
-  if name == xbrCurrent then return end
-  if not xbrCode then
-    xbrCode = g_resources.readFileContents('/game_apterislayout/xbr.frag')
+  if xbrOn then return end
+  if not xbrCreated then
+    g_shaders.createFragmentShader(XBR_NAME, '/game_apterislayout/xbr.frag', false)
+    g_shaders.setupMapShader(XBR_NAME)
+    xbrCreated = true
   end
-  if not xbrCreated[name] then
-    local code = xbrCode:gsub('SRC_SIZE', string.format('vec2(%d.0, %d.0)', (d.width + 3) * 32, (d.height + 3) * 32))
-    g_shaders.createFragmentShaderFromCode(name, code, false)
-    g_shaders.setupMapShader(name)
-    xbrCreated[name] = true
-  end
-  xbrCurrent = name
+  xbrOn = true
   -- o filtro e criado na proxima volta do dispatcher
   scheduleEvent(function()
     local m = gi().getMapPanel()
-    if m and xbrCurrent == name then m:setShader(name, 0, 0) end
+    if not (m and xbrOn) then return end
+    m:setShader(XBR_NAME, 0, 0)
+    local mm = modules.game_minimap and modules.game_minimap.getMiniMapUi and modules.game_minimap.getMiniMapUi()
+    if mm then mm:setShader(XBR_NAME) end
   end, 100)
 end
 
@@ -1015,7 +1013,7 @@ function apply()
     if opts and opts.setOption then opts.setOption('antialiasingMode', XBR_MODE) end
   end
   -- o game_shaders poe o filtro 'Default' no mapa ao entrar no jogo: aplica depois dele
-  scheduleEvent(function() xbrCurrent = nil applyMapGraphics() end, 1500)
+  scheduleEvent(function() xbrOn = false applyMapGraphics() end, 1500)
 
   -- a linha divisoria do rodape classico nao tem mais o que dividir
   local splitter = root:getChildById('bottomSplitter')
@@ -1065,7 +1063,7 @@ function apply()
 end
 
 function undo()
-  xbrCurrent = nil
+  xbrOn = false
   removeEvent(saveEvent)
   removeEvent(applyEvent)
   applyEvent = nil
