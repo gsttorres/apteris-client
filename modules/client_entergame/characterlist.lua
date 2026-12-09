@@ -729,6 +729,7 @@ end
 -- aqui so desenhamos: andar de baixo primeiro, tiles por linha, a pilha de cada tile em ordem,
 -- e itens grandes ancorados no canto inferior direito do tile, como o cliente faz no mapa.
 dofile('diorama_map')
+dofile('diorama_shadow')
 local DIO_SCALE = 2
 local DIO_TILE = 32 * DIO_SCALE
 local dioramaCreature
@@ -740,6 +741,10 @@ local function buildDiorama()
     end
     panel.built = true
     panel:setSize({ width = DIORAMA_MAP.width * DIO_TILE, height = DIORAMA_MAP.height * DIO_TILE })
+    local shadow = charactersWindow:recursiveGetChildById('dioramaShadow')
+    if shadow then
+        applyDioramaShadow(shadow, DIORAMA_MAP, DIO_TILE)
+    end
     -- O tamanho real do sprite (getExactSize) so e conhecido depois que a textura carrega; antes
     -- disso vem 0. Um sprite 2x2 (como a montanha 1128) medido cedo demais saia encolhido pela
     -- metade dentro de um tile. Entao cada item se reajusta ate o tamanho ficar conhecido.

@@ -207,8 +207,6 @@ UIWindow
 
   UIWidget
     id: dioramaShadow
-    size: 820 820
-    image-source: /images/ui/apteris_diorama_shadow
     anchors.centerIn: diorama
     phantom: true
 
