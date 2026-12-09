@@ -86,6 +86,16 @@ function UIMiniWindow:maximize(dontSave)
 end
 
 function UIMiniWindow:setup()
+    -- Apteris: janelas com titulo proprio (miniwindowTitle) nao desenham tambem o texto da
+    -- janela, senao os dois aparecem sobrepostos no cabecalho (ex.: Analytics Selector).
+    local title = self:getChildById('miniwindowTitle')
+    if title then
+        if title:getText() == '' then
+            title:setText(self:getText())
+        end
+        self:setColor('#00000000')
+    end
+
     self:getChildById('closeButton').onClick = function()
         self:close()
     end
