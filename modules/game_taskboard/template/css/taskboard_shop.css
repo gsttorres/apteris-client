@@ -36,7 +36,7 @@
     right: 0;
     text-align: center;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
 }
 
 .shopPreview {
@@ -88,7 +88,7 @@
     max-width: 201px;
     margin-right: 0;
     font: verdana-11px-antialised;
-    color: #c0c0c0;
+    color: #d9c9ad;
     text-wrap: true;
     --text-auto-resize: false;
     white-space: normal;
@@ -145,7 +145,7 @@
     text-align: right;
     float: right;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
     margin-right: 19px
 }
 

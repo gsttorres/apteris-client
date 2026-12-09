@@ -93,8 +93,7 @@ function TaskBoardController:onBountyServerData(header, monsters, talisman)
                 cost = isMaxed and '-' or tostring(upgradeCost),
                 statType = i - 1,
                 isMaxed = isMaxed,
-                upgradeable = not isMaxed,
-                showSeparator = i > 1
+                upgradeable = not isMaxed
             })
         end
     end

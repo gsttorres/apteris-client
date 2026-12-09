@@ -16,7 +16,7 @@
     display: inline-block;
     vertical-align: middle;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
     margin-right: 6px;
 }
 
@@ -38,7 +38,9 @@
 
 .setupBtnWithIcon {
     --icon: /game_taskboard/assets/images/icon-currency-taskreroll;
-    --icon-offset: 40 1;
+    --icon-offset: 52 1;
+    --text-offset: -8 0;
+    width: 132px;
     margin-left: 15px;
 }
 
@@ -61,7 +63,7 @@
     right: 16px;
     text-align: left;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
 }
 
 .rerollBoxIcon {
@@ -113,7 +115,7 @@
 .taskBackdropLabel {
     display: inline-block;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
     line-height: 10px;
 }
 
@@ -121,6 +123,7 @@
     display: block;
     text-align: center;
     width: 276px;
+    margin-left: 10px;
     margin-top: 6px;
 }
 
@@ -156,13 +159,14 @@
     display: block;
     text-align: center;
     width: 276px;
+    margin-left: 10px;
     margin-top: 4px;
 }
 
 .taskKillsLabel {
     display: inline-block;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
 }
 
 .taskRewardTitle {
@@ -170,7 +174,7 @@
     margin-left: 10px;
     margin-bottom: 2px;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
 }
 
 .taskRewardRow {
@@ -178,7 +182,7 @@
     height: 15px;
     margin: 2px 10px 0 14px;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
 }
 
 .taskBullet {
@@ -198,7 +202,7 @@
 .taskActionBtn {
     position: absolute;
     bottom: 8px;
-    left: 10px;
+    left: 5px;
     width: 276px;
     height: 0px;
     padding: 0;
@@ -226,18 +230,17 @@
     display: inline-block;
     vertical-align: top;
     white-space: normal;
-    width: 24%;
-    height: 100%;
-}
-
-.talismanSep {
-    height: 68px;
-    vertical-align: top;
+    width: 220px;
+    height: 84px;
+    margin-right: 4px;
+    --image-source: /images/ui/2pixel_up_frame_borderimage;
+    --image-border: 4;
 }
 
 .talismanEntry {
-    width: 220px;
-    height: 68px;
+    width: 210px;
+    height: 78px;
+    margin: 4px;
     display: inline-block;
     vertical-align: top;
 }
@@ -255,33 +258,33 @@
 .talismanMeta {
     display: inline-block;
     vertical-align: top;
-    width: 80%;
-    height: 80%;
+    width: 156px;
+    height: 48px;
 }
 
 .talismanTitle {
     display: block;
-    width: 178px;
+    width: 156px;
     height: 26px;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
     margin-top: 2px;
     white-space: normal;
 }
 
 .talismanCurVal {
     display: block;
-    width: 178px;
+    width: 156px;
     font: verdana-11px-antialised;
-    color: #aaaaaa;
-    margin-top: 8px;
+    color: #a89878;
+    margin-top: 4px;
     white-space: nowrap;
     --text-auto-resize: false;
 }
 
 .talismanUpgradeBtn {
-    margin-left: 15px;
-    width: 50%;
+    margin-left: 6px;
+    width: 118px;
     display: inline-block;
     height: 0px;
     vertical-align: top;
@@ -293,7 +296,7 @@
     display: inline-block;
     vertical-align: top;
     height: 20px;
-    width: 40%;
+    width: 66px;
     --image-source: /images/ui/infoPanel;
     --image-border: 2;
     position: relative;
@@ -301,7 +304,7 @@
 
 .talismanCostLabel {
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
     text-align: right;
     float: right;
     width: 80px;

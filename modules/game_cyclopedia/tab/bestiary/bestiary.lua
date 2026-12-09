@@ -98,35 +98,232 @@ function Cyclopedia.onBestiaryTrackCheckChange(widget)
     Cyclopedia.setBestiaryTrackerStatus(raceId, checked, widget.trackerData, true)
 end
 
-function Cyclopedia.loadBestiaryOverview(name, creatures, animusMasteryPoints)
-    if (name == "Result" or name == "") and #creatures > 0 then
-        if #creatures == 1 then
-            if Cyclopedia.pendingBestiaryDetailBackStage == STAGES.SEARCH then
-                Cyclopedia.loadBestiarySearchCreatures(creatures)
+local pendingRequests = {}
+
+-- Lista do bestiario: todas as criaturas num lugar so, filtradas no cliente por classe, progresso,
+-- dificuldade e nome. Um pedido de busca com todos os ids traz o progresso de quem ja foi encontrado.
+local ALL = 'All'
+local PER_PAGE = 12
+local entries, entryById
+local filter = { class = ALL, progress = 'all', difficulty = -1, name = '' }
+
+local PROGRESS = {
+    { 'all', 'All', function() return true end },
+    { 'unknown', 'Undiscovered', function(e) return e.level < 1 end },
+    { 'progress', 'In progress', function(e) return e.level >= 1 and e.level < 4 end },
+    { 'complete', 'Complete', function(e) return e.level >= 4 end },
+    { 'soulpit', 'Soul Pit completed', function(e) return e.animus > 0 end }
+}
+local DIFFICULTY = { [0] = 'Harmless', 'Trivial', 'Easy', 'Medium', 'Hard', 'Challenging' }
+
+local function bestiaryOpen()
+    return UI and not UI:isDestroyed() and UI.ClassList ~= nil
+end
+
+local function titleCase(name)
+    return (name:gsub("(%l)(%w*)", function(first, rest)
+        return first:upper() .. rest
+    end))
+end
+
+local function addEntry(id, class, stars)
+    local race = g_things.getRaceData(id)
+    if entryById[id] or not race or not race.name or race.name == '' then
+        return entryById[id]
+    end
+    local entry = { id = id, name = titleCase(race.name), class = class, stars = stars, level = 0, animus = 0 }
+    entryById[id] = entry
+    entries[#entries + 1] = entry
+    return entry
+end
+
+local function buildEntries()
+    entries, entryById = {}, {}
+    for class, byStars in pairs(Cyclopedia.BestiaryRaces or {}) do
+        for stars, ids in pairs(byStars) do
+            for _, id in ipairs(ids) do
+                addEntry(id, class, stars)
             end
-
-            Cyclopedia.openBestiaryCreatureDetail(creatures[1].id,
-                Cyclopedia.pendingBestiaryDetailBackStage or Cyclopedia.Bestiary.Stage)
-            Cyclopedia.pendingBestiaryDetailBackStage = nil
-        else
-        Cyclopedia.loadBestiarySearchCreatures(creatures)
         end
-    else
-        Cyclopedia.loadBestiaryCreatures(creatures)
+    end
+    table.sort(entries, function(a, b)
+        if a.name ~= b.name then
+            return a.name < b.name
+        end
+        return a.id < b.id
+    end)
+end
+
+-- 'skip' e o filtro que fica de fora, para contar quantas criaturas cada opcao dele mostraria
+local function matches(entry, skip)
+    if skip ~= 'class' and filter.class ~= ALL and entry.class ~= filter.class then
+        return false
+    end
+    if skip ~= 'difficulty' and filter.difficulty >= 0 and entry.stars ~= filter.difficulty then
+        return false
+    end
+    if filter.name ~= '' and (entry.level < 1 or not entry.name:lower():find(filter.name, 1, true)) then
+        return false
+    end
+    if skip ~= 'progress' then
+        for _, option in ipairs(PROGRESS) do
+            if option[1] == filter.progress then
+                return option[3](entry)
+            end
+        end
+    end
+    return true
+end
+
+local function fillCombo(combo, options, current)
+    combo.onOptionChange = nil
+    combo:clearOptions()
+    for _, option in ipairs(options) do
+        combo:addOption(option.text, option.data)
+    end
+    combo.currentIndex = -1
+    combo:setCurrentOptionByData(current, true)
+end
+
+local function refreshCombos()
+    local progress, difficulty = {}, {}
+    for _, option in ipairs(PROGRESS) do
+        local count = 0
+        for _, entry in ipairs(entries) do
+            if matches(entry, 'progress') and option[3](entry) then
+                count = count + 1
+            end
+        end
+        progress[#progress + 1] = { text = tr(option[2]) .. ' (' .. count .. ')', data = option[1] }
+    end
+    local counts, total = {}, 0
+    for _, entry in ipairs(entries) do
+        if matches(entry, 'difficulty') then
+            total = total + 1
+            counts[entry.stars] = (counts[entry.stars] or 0) + 1
+        end
+    end
+    difficulty[1] = { text = tr('Any difficulty') .. ' (' .. total .. ')', data = -1 }
+    for stars = 0, #DIFFICULTY do
+        difficulty[#difficulty + 1] = { text = tr(DIFFICULTY[stars]) .. ' (' .. (counts[stars] or 0) .. ')', data = stars }
     end
 
-    if animusMasteryPoints and animusMasteryPoints > 0 then
-        animusMasteryPoints = animusMasteryPoints
+    fillCombo(UI.ProgressFilter, progress, filter.progress)
+    fillCombo(UI.DifficultyFilter, difficulty, filter.difficulty)
+    UI.ProgressFilter.onOptionChange = function(_, _, data)
+        filter.progress = data
+        Cyclopedia.filterBestiary()
     end
+    UI.DifficultyFilter.onOptionChange = function(_, _, data)
+        filter.difficulty = data
+        Cyclopedia.filterBestiary()
+    end
+end
+
+local function refreshClasses()
+    local known, total = {}, {}
+    for _, entry in ipairs(entries) do
+        for _, class in ipairs({ ALL, entry.class }) do
+            total[class] = (total[class] or 0) + 1
+            known[class] = (known[class] or 0) + (entry.level > 0 and 1 or 0)
+        end
+    end
+    local classes = {}
+    for class in pairs(total) do
+        if class ~= ALL then
+            classes[#classes + 1] = class
+        end
+    end
+    table.sort(classes)
+    table.insert(classes, 1, ALL)
+
+    for index, class in ipairs(classes) do
+        local row = UI.ClassList:getChildByIndex(index) or g_ui.createWidget('BestiaryClassRow', UI.ClassList)
+        row:setText(#class > 15 and class:sub(1, 11) .. '...' or tr(class))
+        row:setTooltip(#class > 15 and class or '')
+        row.Count:setText(string.format('%d/%d', known[class] or 0, total[class] or 0))
+        row:setOn(class == filter.class)
+        row.onClick = function()
+            filter.class = class
+            Cyclopedia.filterBestiary()
+        end
+    end
+end
+
+-- refaz a grade com os filtros atuais; keepPage mantem a pagina aberta
+function Cyclopedia.filterBestiary(keepPage)
+    if not bestiaryOpen() then
+        return
+    end
+    if not entries then
+        buildEntries()
+    end
+
+    local found = {}
+    for _, entry in ipairs(entries) do
+        if matches(entry) then
+            found[#found + 1] = entry
+        end
+    end
+    Cyclopedia.Bestiary.Found = found
+    Cyclopedia.Bestiary.TotalPages = math.max(1, math.ceil(#found / PER_PAGE))
+    local page = keepPage and Cyclopedia.Bestiary.Page or 1
+    Cyclopedia.Bestiary.Page = math.min(page, Cyclopedia.Bestiary.TotalPages)
+
+    refreshCombos()
+    refreshClasses()
+    Cyclopedia.loadBestiaryCreature(Cyclopedia.Bestiary.Page)
+    Cyclopedia.verifyBestiaryButtons()
+end
+
+function Cyclopedia.noteBestiaryCreature(id, level, stars)
+    local entry = entryById and entryById[id]
+    if not entry then
+        return
+    end
+    entry.level = level or entry.level
+    entry.stars = stars or entry.stars
+    Cyclopedia.filterBestiary(true)
+end
+
+function Cyclopedia.loadBestiaryOverview(name, creatures, points)
+    if not entries then
+        buildEntries()
+    end
+    animusMasteryPoints = points or animusMasteryPoints
+
+    local request = (name == '' or name == 'Result') and table.remove(pendingRequests, 1) or nil
+    if request == 'all' then
+        for _, entry in ipairs(entries) do
+            entry.level, entry.animus = 0, 0
+        end
+    end
+    for _, data in ipairs(creatures) do
+        local entry = addEntry(data.id, tr('Other'), -2)
+        if entry then
+            entry.level = data.currentLevel
+            entry.animus = data.creatureAnimusMasteryBonus or 0
+        end
+    end
+
+    Cyclopedia.filterBestiary(true)
+    if request == 'detail' and #creatures > 0 and bestiaryOpen() then
+        Cyclopedia.openBestiaryCreatureDetail(creatures[1].id, STAGES.CATEGORY)
+    end
+end
+
+local function requestAll()
+    local ids = {}
+    for _, entry in ipairs(entries) do
+        ids[#ids + 1] = entry.id
+    end
+    pendingRequests = { 'all' }
+    g_game.requestBestiaryOverview('Result', true, ids)
 end
 
 function showBestiary()
     UI = g_ui.loadUI("bestiary", contentContainer)
     UI:show()
-
-    UI.ListBase.CategoryList:setVisible(true)
-    UI.ListBase.CreatureList:setVisible(false)
-    UI.ListBase.CreatureInfo:setVisible(false)
 
     Cyclopedia.Bestiary.Stage = STAGES.CATEGORY
     controllerCyclopedia.ui.CharmsBase:setVisible(true)
@@ -135,19 +332,18 @@ function showBestiary()
     if g_game.getClientVersion() >= 1410 then
         controllerCyclopedia.ui.CharmsBase1410:hide()
     end
-    
+
     Cyclopedia.initializeTrackerData()
     Cyclopedia.ensureStoredRaceIDsPopulated()
 
-    -- Bind Enter key to search when SearchEdit is focused
-    g_keyboard.bindKeyDown('Enter', function()
-        if UI and UI:isVisible() and UI.SearchEdit:getText() ~= "" then
-            Cyclopedia.BestiarySearch()
-        end
-    end, UI.SearchEdit)
-
+    buildEntries()
+    filter = { class = ALL, progress = 'all', difficulty = -1, name = '' }
     Cyclopedia.Bestiary.Page = 1
+    Cyclopedia.onStageChange()
+    Cyclopedia.filterBestiary()
+
     g_game.requestBestiary()
+    requestAll()
 end
 
 Cyclopedia.Bestiary = {}
@@ -298,6 +494,11 @@ function Cyclopedia.loadBestiarySelectedCreature(data)
         4
     }
 
+    if not bestiaryOpen() then
+        return
+    end
+    Cyclopedia.noteBestiaryCreature(data.id, data.currentLevel, data.difficulty)
+
     local raceData = g_things.getRaceData(data.id)
     local formattedName = raceData.name:gsub("(%l)(%w*)", function(first, rest)
         return first:upper() .. rest
@@ -441,158 +642,23 @@ function Cyclopedia.ShowBestiaryCreature()
     Cyclopedia.onStageChange()
 end
 
-function Cyclopedia.openBestiaryCreatureDetail(raceId, backStage)
+function Cyclopedia.openBestiaryCreatureDetail(raceId)
     raceId = tonumber(raceId)
     if not raceId then
         return false
     end
 
-    Cyclopedia.Bestiary.DetailBackStage = backStage or Cyclopedia.Bestiary.Stage or STAGES.CATEGORY
     g_game.requestBestiarySearch(raceId)
     Cyclopedia.ShowBestiaryCreature()
     return true
 end
 
-function Cyclopedia.ShowBestiaryCreatures(Category)
-    UI.ListBase.CreatureList:destroyChildren()
-    UI.ListBase.CategoryList:setVisible(false)
-    UI.ListBase.CreatureInfo:setVisible(false)
-    UI.ListBase.CreatureList:setVisible(true)
-    g_game.requestBestiaryOverview(Category, false, {})
-end
-
-function Cyclopedia.CreateBestiaryCategoryItem(Data)
-    local widget = g_ui.createWidget("BestiaryCategory", UI.ListBase.CategoryList)
-    widget:setText(Data.name)
-    widget.ClassIcon:setImageSource("/game_cyclopedia/images/bestiary/creatures/" .. Data.name:lower():gsub(" ", "_"))
-    widget.Category = Data.name
-    widget:setColor("#C0C0C0")
-    widget.TotalValue:setText(string.format("Total: %d", Data.amount))
-    widget.KnownValue:setText(string.format("Known: %d", Data.know))
-
-    function widget.ClassBase:onClick()
-        UI.BackPageButton:setEnabled(true)
-        Cyclopedia.ShowBestiaryCreatures(self:getParent().Category)
-        Cyclopedia.Bestiary.Stage = STAGES.CREATURES
-        Cyclopedia.onStageChange()
-    end
-end
-
-function Cyclopedia.loadBestiarySearchCreatures(data)
-    UI.ListBase.CategoryList:setVisible(false)
-    UI.ListBase.CreatureInfo:setVisible(false)
-    UI.ListBase.CreatureList:setVisible(true)
-    UI.BackPageButton:setEnabled(true)
-
-    Cyclopedia.Bestiary.Stage = STAGES.SEARCH
-    Cyclopedia.onStageChange()
-    Cyclopedia.Bestiary.Search = {}
-    Cyclopedia.Bestiary.Page = Cyclopedia.Bestiary.Page or 1
-
-    local maxCategoriesPerPage = 15
-    Cyclopedia.Bestiary.TotalSearchPages = math.ceil(#data / maxCategoriesPerPage)
-
-    if Cyclopedia.Bestiary.TotalSearchPages < 1 then
-        Cyclopedia.Bestiary.TotalSearchPages = 1
-    end
-
-    if Cyclopedia.Bestiary.Page > Cyclopedia.Bestiary.TotalSearchPages then
-        Cyclopedia.Bestiary.Page = Cyclopedia.Bestiary.TotalSearchPages
-    end
-
-    UI.PageValue:setText(string.format("%d / %d", Cyclopedia.Bestiary.Page, Cyclopedia.Bestiary.TotalSearchPages))
-
-    local page = 1
-    Cyclopedia.Bestiary.Search[page] = {}
-
-    for i = 1, #data do
-        if (i - 1) % maxCategoriesPerPage == 0 and i > 1 then
-            page = page + 1
-            Cyclopedia.Bestiary.Search[page] = {}
-        end
-        local creature = {
-            id = data[i].id,
-            currentLevel = data[i].currentLevel,
-            AnimusMasteryBonus = data[i].creatureAnimusMasteryBonus or 0,
-        }
-
-        table.insert(Cyclopedia.Bestiary.Search[page], creature)
-    end
-
-    Cyclopedia.Bestiary.Stage = STAGES.SEARCH
-    Cyclopedia.loadBestiaryCreature(Cyclopedia.Bestiary.Page, true)
-    Cyclopedia.verifyBestiaryButtons()
-end
-
-function Cyclopedia.loadBestiaryCreatures(data)
-    Cyclopedia.Bestiary.Creatures = {}
-    Cyclopedia.Bestiary.Page = Cyclopedia.Bestiary.Page or 1
-
-    local maxCategoriesPerPage = 15
-    Cyclopedia.Bestiary.TotalCreaturesPages = math.ceil(#data / maxCategoriesPerPage)
-
-    if Cyclopedia.Bestiary.TotalCreaturesPages < 1 then
-        Cyclopedia.Bestiary.TotalCreaturesPages = 1
-    end
-
-    if Cyclopedia.Bestiary.Page > Cyclopedia.Bestiary.TotalCreaturesPages then
-        Cyclopedia.Bestiary.Page = Cyclopedia.Bestiary.TotalCreaturesPages
-    end
-
-    UI.PageValue:setText(string.format("%d / %d", Cyclopedia.Bestiary.Page, Cyclopedia.Bestiary.TotalCreaturesPages))
-
-    local page = 1
-    Cyclopedia.Bestiary.Creatures[page] = {}
-
-    for i = 1, #data do
-        if (i - 1) % maxCategoriesPerPage == 0 and i > 1 then
-            page = page + 1
-            Cyclopedia.Bestiary.Creatures[page] = {}
-        end
-
-        local creature = {
-            id = data[i].id,
-            currentLevel = data[i].currentLevel,
-            AnimusMasteryBonus = data[i].creatureAnimusMasteryBonus,
-
-        }
-
-        table.insert(Cyclopedia.Bestiary.Creatures[page], creature)
-    end
-
-    Cyclopedia.loadBestiaryCreature(Cyclopedia.Bestiary.Page, false)
-    Cyclopedia.verifyBestiaryButtons()
-end
-
--- note: this one needs refactor
--- expected result:
--- when a string is entered
--- the list should generate client-side
--- the list of search results that match the search string
--- looks identical to category view
-function Cyclopedia.BestiarySearch()
-    local text = UI.SearchEdit:getText()
-    local raceList = g_things.getRacesByName(text)
-    local list = {}
-    for _, race in pairs(raceList) do
-        list[#list + 1] = race.raceId
-    end
-
-    g_game.requestBestiaryOverview("Result", true, list)
-    UI.SearchEdit:setText("")
-end
-
 function Cyclopedia.BestiarySearchText(text)
-    if text ~= "" then
-        UI.SearchButton:enable(true)
-    else
-        UI.SearchButton:disable(false)
-    end
+    filter.name = text:lower():trim()
+    Cyclopedia.filterBestiary()
 end
 
-function Cyclopedia.CreateBestiaryCreaturesItem(data)
-    local raceData = g_things.getRaceData(data.id)
-
+function Cyclopedia.CreateBestiaryCreaturesItem(entry)
     local function verify(name)
         if #name > 18 then
             return name:sub(1, 15) .. "..."
@@ -602,228 +668,94 @@ function Cyclopedia.CreateBestiaryCreaturesItem(data)
     end
 
     local widget = g_ui.createWidget("BestiaryCreature", UI.ListBase.CreatureList)
-    widget:setId(data.id)
-
-    local formattedName = raceData.name:gsub("(%l)(%w*)", function(first, rest)
-        return first:upper() .. rest
-    end)
-
-    widget.Name:setText(verify(formattedName))
-    widget.Sprite:setOutfit(raceData.outfit)
+    widget:setId(entry.id)
+    widget.Name:setText(verify(entry.name))
+    widget.Sprite:setOutfit(g_things.getRaceData(entry.id).outfit)
     widget.Sprite:getCreature():setStaticWalking(1000)
 
-    if data.AnimusMasteryBonus > 0 then
-        widget.AnimusMastery:setTooltip("The Animus Mastery for this creature is unlocked.\nIt yields ".. data.AnimusMasteryBonus.. "% bonus experience points, plus an additional 0.1% for every 10 Animus Masteries unlocked, up to a maximum of 4%.\nYou currently benefit from ".. data.AnimusMasteryBonus.. "% bonus experience points due to having unlocked ".. animusMasteryPoints.." Animus Masteries.")
-        widget.AnimusMastery:setVisible(true)
-    else
-        widget.AnimusMastery:removeTooltip()
-        widget.AnimusMastery:setVisible(false)
+    widget.AnimusMastery:setVisible(entry.animus > 0 and entry.level > 0)
+    if entry.animus > 0 then
+        local bonus = entry.animus / 10
+        widget.AnimusMastery:setTooltip("The Animus Mastery for this creature is unlocked.\nIt yields " .. bonus .. "% bonus experience points, plus an additional 0.1% for every 10 Animus Masteries unlocked, up to a maximum of 4%.\nYou currently benefit from " .. bonus .. "% bonus experience points due to having unlocked " .. animusMasteryPoints .. " Animus Masteries.")
     end
 
-    if data.currentLevel >= 4 then
-        widget.Finalized:setVisible(true)
-        widget.KillsLabel:setVisible(false)
+    local complete, known = entry.level >= 4, entry.level > 0
+    widget.Finalized:setVisible(complete)
+    widget.KillsLabel:setVisible(not complete)
+    if known then
+        widget.KillsLabel:setText(string.format("%d / 3", entry.level - 1))
         widget.Sprite:getCreature():setShader("")
     else
-        widget.Finalized:setVisible(false)
-        widget.KillsLabel:setVisible(true)
-        if data.currentLevel < 1 then
-            widget.KillsLabel:setText("?")
-            widget.Sprite:getCreature():setShader("Outfit - cyclopedia-black")
-            widget.Name:setText("Unknown")
-            widget.AnimusMastery:setVisible(false)
-        else
-            widget.KillsLabel:setText(string.format("%d / 3", data.currentLevel - 1))
-            widget.Sprite:getCreature():setShader("")
-        end
+        widget.KillsLabel:setText("?")
+        widget.Sprite:getCreature():setShader("Outfit - cyclopedia-black")
+        widget.Name:setText(tr("Unknown"))
+    end
+    local difficulty = DIFFICULTY[entry.stars]
+    if difficulty then
+        widget.ClassBase:setTooltip((known and entry.name .. '\n' or '') .. tr('Difficulty') .. ': ' .. tr(difficulty))
     end
 
     function widget.ClassBase:onClick()
-        if data.currentLevel < 1 then
-            return
+        if known then
+            Cyclopedia.openBestiaryCreatureDetail(entry.id)
         end
-
-        UI.BackPageButton:setEnabled(true)
-        Cyclopedia.openBestiaryCreatureDetail(widget:getId(), Cyclopedia.Bestiary.Stage)
     end
 end
 
-function Cyclopedia.loadBestiaryCreature(page, search)
-    local state = "Creatures"
-    if search then
-        state = "Search"
-    end
-
-    if not Cyclopedia.Bestiary[state][page] then
-        return
-    end
-
+function Cyclopedia.loadBestiaryCreature(page)
     UI.ListBase.CreatureList:destroyChildren()
-
-    for _, data in ipairs(Cyclopedia.Bestiary[state][page]) do
-        Cyclopedia.CreateBestiaryCreaturesItem(data)
+    local found = Cyclopedia.Bestiary.Found or {}
+    local first = (page - 1) * PER_PAGE
+    for index = first + 1, math.min(#found, first + PER_PAGE) do
+        Cyclopedia.CreateBestiaryCreaturesItem(found[index])
     end
+    UI.EmptyLabel:setVisible(#found == 0 and Cyclopedia.Bestiary.Stage ~= STAGES.CREATURE)
 end
 
-function Cyclopedia.loadBestiaryCategories(data)
-    Cyclopedia.Bestiary.Categories = {}
-    Cyclopedia.Bestiary.Page = 1
-
-    local maxCategoriesPerPage = 15
-    Cyclopedia.Bestiary.TotalCategoriesPages = math.ceil(#data / maxCategoriesPerPage)
-
-    if UI == nil or UI.PageValue == nil then -- I know, don't change it
-        return
-    end
-
-    UI.PageValue:setText(string.format("%d / %d", Cyclopedia.Bestiary.Page, Cyclopedia.Bestiary.TotalCategoriesPages))
-
-    local page = 1
-    Cyclopedia.Bestiary.Categories[page] = {}
-
-    for i = 1, #data do
-        if (i - 1) % maxCategoriesPerPage == 0 and i > 1 then
-            page = page + 1
-            Cyclopedia.Bestiary.Categories[page] = {}
-        end
-
-        local category = {
-            name = data[i].bestClass,
-            amount = data[i].count,
-            know = data[i].unlockedCount,
-            AnimusMasteryBonus = data[i].AnimusMasteryBonus,
-        }
-
-        table.insert(Cyclopedia.Bestiary.Categories[page], category)
-    end
-
-    Cyclopedia.loadBestiaryCategory(Cyclopedia.Bestiary.Page)
-    Cyclopedia.verifyBestiaryButtons()
-end
-
-function Cyclopedia.loadBestiaryCategory(page)
-    if not Cyclopedia.Bestiary.Categories[page] then
-        return
-    end
-
-    UI.ListBase.CategoryList:destroyChildren()
-
-    for _, data in ipairs(Cyclopedia.Bestiary.Categories[page]) do
-        Cyclopedia.CreateBestiaryCategoryItem(data)
-    end
+-- a lista de classes e montada no cliente; o pacote so e pedido pelos pontos de charm
+function Cyclopedia.loadBestiaryCategories()
 end
 
 function Cyclopedia.onStageChange()
-    Cyclopedia.Bestiary.Page = 1
-
-    if Cyclopedia.Bestiary.Stage == STAGES.CATEGORY then
-        UI.BackPageButton:setEnabled(false)
-        UI.ListBase.CategoryList:setVisible(true)
-        UI.ListBase.CreatureList:setVisible(false)
-        UI.ListBase.CreatureInfo:setVisible(false)
+    if not bestiaryOpen() then
+        return
     end
-
-    if Cyclopedia.Bestiary.Stage == STAGES.CREATURES then
-        UI.BackPageButton:setEnabled(true)
-        UI.ListBase.CategoryList:setVisible(false)
-        UI.ListBase.CreatureList:setVisible(true)
-        UI.ListBase.CreatureInfo:setVisible(false)
-
-        function UI.BackPageButton.onClick()
-            Cyclopedia.Bestiary.Stage = STAGES.CATEGORY
-            Cyclopedia.onStageChange()
-        end
+    local detail = Cyclopedia.Bestiary.Stage == STAGES.CREATURE
+    for _, id in ipairs({ 'SearchEdit', 'ClassList', 'ClassScroll', 'ClassFrame', 'ProgressFilter', 'DifficultyFilter', 'EmptyLabel' }) do
+        UI[id]:setVisible(not detail)
     end
-
-    if Cyclopedia.Bestiary.Stage == STAGES.SEARCH then
-        UI.BackPageButton:setEnabled(true)
-        UI.ListBase.CategoryList:setVisible(false)
-        UI.ListBase.CreatureList:setVisible(true)
-        UI.ListBase.CreatureInfo:setVisible(false)
-
-        function UI.BackPageButton.onClick()
-            Cyclopedia.Bestiary.Stage = STAGES.CATEGORY
-            Cyclopedia.onStageChange()
-        end
+    UI.ListBase:setMarginLeft(detail and 0 or 157)
+    UI.ListBase:setMarginTop(detail and 10 or 32)
+    UI.ListBase.CreatureList:setVisible(not detail)
+    UI.ListBase.CreatureInfo:setVisible(detail)
+    UI.BackPageButton:setVisible(detail)
+    UI.BackPageButton.onClick = function()
+        Cyclopedia.Bestiary.Stage = STAGES.CATEGORY
+        Cyclopedia.onStageChange()
+        Cyclopedia.filterBestiary(true)
     end
-
-    if Cyclopedia.Bestiary.Stage == STAGES.CREATURE then
-        UI.BackPageButton:setEnabled(true)
-        UI.ListBase.CategoryList:setVisible(false)
-        UI.ListBase.CreatureList:setVisible(false)
-        UI.ListBase.CreatureInfo:setVisible(true)
-
-        function UI.BackPageButton.onClick()
-            Cyclopedia.Bestiary.Stage = Cyclopedia.Bestiary.DetailBackStage or STAGES.CREATURES
-            Cyclopedia.onStageChange()
-        end
+    if not detail then
+        UI.EmptyLabel:setVisible(Cyclopedia.Bestiary.Found ~= nil and #Cyclopedia.Bestiary.Found == 0)
     end
-
     Cyclopedia.verifyBestiaryButtons()
 end
 
 function Cyclopedia.changeBestiaryPage(prev, next)
-    if next then
-        Cyclopedia.Bestiary.Page = Cyclopedia.Bestiary.Page + 1
-    end
-
-    if prev then
-        Cyclopedia.Bestiary.Page = Cyclopedia.Bestiary.Page - 1
-    end
-
-    local stage = Cyclopedia.Bestiary.Stage
-    if stage == STAGES.CATEGORY then
-        Cyclopedia.loadBestiaryCategory(Cyclopedia.Bestiary.Page)
-    elseif stage == STAGES.CREATURES then
-        Cyclopedia.loadBestiaryCreature(Cyclopedia.Bestiary.Page, false)
-    elseif stage == STAGES.SEARCH then
-        Cyclopedia.loadBestiaryCreature(Cyclopedia.Bestiary.Page, true)
-    end
-
+    local page = Cyclopedia.Bestiary.Page + (next and 1 or 0) - (prev and 1 or 0)
+    Cyclopedia.Bestiary.Page = math.max(1, math.min(page, Cyclopedia.Bestiary.TotalPages or 1))
+    Cyclopedia.loadBestiaryCreature(Cyclopedia.Bestiary.Page)
     Cyclopedia.verifyBestiaryButtons()
 end
 
 function Cyclopedia.verifyBestiaryButtons()
-    local function updateButtonState(button, condition)
-        if condition then
-            button:enable()
-        else
-            button:disable()
-        end
-    end
-
-    local function updatePageValue(currentPage, totalPages)
-        UI.PageValue:setText(string.format("%d / %d", currentPage, totalPages))
-    end
-
-    updateButtonState(UI.SearchButton, UI.SearchEdit:getText() ~= "")
-
-    local stage = Cyclopedia.Bestiary.Stage
-    local totalSearchPages = Cyclopedia.Bestiary.TotalSearchPages
-    local page = Cyclopedia.Bestiary.Page
-    if stage == STAGES.SEARCH and totalSearchPages then
-        local totalPages = totalSearchPages
-        updateButtonState(UI.PrevPageButton, page > 1)
-        updateButtonState(UI.NextPageButton, page < totalPages)
-        updatePageValue(page, totalPages)
+    if not bestiaryOpen() then
         return
     end
-
-    if stage == STAGES.CREATURE then
-        UI.PrevPageButton:disable()
-        UI.NextPageButton:disable()
-        updatePageValue(1, 1)
-        return
-    end
-
-    local totalCategoriesPages = Cyclopedia.Bestiary.TotalCategoriesPages
-    local totalCreaturesPages = Cyclopedia.Bestiary.TotalCreaturesPages
-    if stage == STAGES.CATEGORY and totalCategoriesPages or stage == STAGES.CREATURES and totalCreaturesPages then
-        local totalPages = stage == STAGES.CATEGORY and totalCategoriesPages or totalCreaturesPages
-        updateButtonState(UI.PrevPageButton, page > 1)
-        updateButtonState(UI.NextPageButton, page < totalPages)
-        updatePageValue(page, totalPages)
-    end
+    local detail = Cyclopedia.Bestiary.Stage == STAGES.CREATURE
+    local page, total = Cyclopedia.Bestiary.Page or 1, Cyclopedia.Bestiary.TotalPages or 1
+    UI.PrevPageButton:setEnabled(not detail and page > 1)
+    UI.NextPageButton:setEnabled(not detail and page < total)
+    UI.PageValue:setText(string.format("%d / %d", detail and 1 or page, detail and 1 or total))
 end
 
 --[[
@@ -885,7 +817,7 @@ function Cyclopedia.openTrackedCreature(trackerType, raceId)
         return false
     end
 
-    Cyclopedia.pendingBestiaryDetailBackStage = STAGES.SEARCH
+    table.insert(pendingRequests, 'detail')
     g_game.requestBestiaryOverview("Result", true, {raceId})
     return true
 end

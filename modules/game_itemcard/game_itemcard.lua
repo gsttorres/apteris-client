@@ -84,7 +84,9 @@ local function nameOf(item)
     local market = item:getMarketData()
     local name = market and market.name
     if not name or #name == 0 then
-        name = item:getName()
+        -- getName so existe nas builds com editor; sem ele o titulo vira 'Item <id>'
+        local thing = g_things.getThingType(id, ThingCategoryItem)
+        name = item.getName and item:getName() or thing and thing.getName and thing:getName()
     end
     if name and #name > 0 then
         return name

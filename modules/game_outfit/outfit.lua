@@ -893,7 +893,7 @@ function showOutfits()
         if state then
             button.state = state
             if state ~= statesOutft.available then
-                button:setImageSource("/images/ui/button-blue-qt")
+                button:setImageSource("/images/ui/button-ember-qt")
             end
         end
 
@@ -954,7 +954,7 @@ function showMounts()
         if state then
             button.state = state
             if state ~= statesOutft.available then
-                button:setImageSource("/images/ui/button-blue-qt")
+                button:setImageSource("/images/ui/button-ember-qt")
             end
         end
     end

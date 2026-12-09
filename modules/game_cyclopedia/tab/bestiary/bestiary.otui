@@ -3,30 +3,71 @@ UIWidget
   anchors.fill: parent
   visible: false
 
-  Button
-    id: SearchButton
-    size: 40 20
-    anchors.bottom: parent.bottom
-    anchors.right: parent.right
-    margin-bottom: 35
-    !text: tr('Search')
-    font: small-9px
-    text-offset: 0 -1
-    color: #d9c9ad
-    @onClick:  modules.game_cyclopedia.Cyclopedia.BestiarySearch(self:getText())
   TextEdit
     id: SearchEdit
-    size: 130 17
-    anchors.right: SearchButton.left
-    anchors.bottom: SearchButton.bottom
-    margin-bottom: 1
-    placeholder: Type to search
+    size: 150 20
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 8
+    placeholder: Search creature
     placeholder-color: #8c7a61
     font: verdana-11px-monochrome
     color: #d9c9ad
-    padding-top: 1
-    shader: Map - Party
+    padding-top: 3
     @onTextChange: modules.game_cyclopedia.Cyclopedia.BestiarySearchText(self:getText())
+  UIWidget
+    id: ClassFrame
+    anchors.top: SearchEdit.bottom
+    anchors.left: SearchEdit.left
+    anchors.right: SearchEdit.right
+    anchors.bottom: parent.bottom
+    margin-top: 5
+    margin-bottom: 60
+    image-source: /images/ui/panel_flat
+    image-border: 3
+    phantom: true
+  UIScrollArea
+    id: ClassList
+    anchors.top: ClassFrame.top
+    anchors.left: ClassFrame.left
+    anchors.bottom: ClassFrame.bottom
+    anchors.right: ClassScroll.left
+    margin: 3
+    margin-right: 0
+    vertical-scrollbar: ClassScroll
+    layout: verticalBox
+  VerticalScrollBar
+    id: ClassScroll
+    anchors.top: ClassFrame.top
+    anchors.bottom: ClassFrame.bottom
+    anchors.right: ClassFrame.right
+    margin: 2
+    step: 18
+    pixels-scroll: true
+  ComboBox
+    id: ProgressFilter
+    anchors.top: SearchEdit.top
+    anchors.left: SearchEdit.right
+    margin-left: 10
+    size: 190 20
+    text-align: center
+  ComboBox
+    id: DifficultyFilter
+    anchors.top: SearchEdit.top
+    anchors.left: ProgressFilter.right
+    margin-left: 8
+    size: 190 20
+    text-align: center
+  Label
+    id: EmptyLabel
+    anchors.top: ProgressFilter.bottom
+    anchors.left: SearchEdit.right
+    anchors.right: parent.right
+    margin-top: 60
+    text-align: center
+    !text: tr('No creature matches these filters.')
+    color: #a89878
+    visible: false
   UIWidget
     id: PageValue
     anchors.horizontalCenter: parent.horizontalCenter
@@ -73,32 +114,22 @@ UIWidget
       image-source: /game_cyclopedia/images/button_back_disabled
   Panel
     id: ListBase
-    anchors.bottom: SearchButton.top
+    anchors.bottom: parent.bottom
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: parent.right
-    margin-top: 10
-    margin-bottom: 5
-    UIScrollArea
-      id: CategoryList
-      anchors.fill: parent
-      padding-left: 5
-      padding-top: 5
-      layout:
-        type: grid
-        cell-size: 127 120
-        cell-spacing: 5
-        flow: true
+    margin-left: 157
+    margin-top: 32
+    margin-bottom: 60
     UIScrollArea
       id: CreatureList
       anchors.fill: parent
-      padding-left: 5
-      padding-top: 5
-      visible: false
+      padding-left: 3
+      padding-top: 4
       layout:
         type: grid
-        cell-size: 127 120
-        cell-spacing: 5
+        cell-size: 123 119
+        cell-spacing: 3
         flow: true
     UIWidget
       id: CreatureInfo

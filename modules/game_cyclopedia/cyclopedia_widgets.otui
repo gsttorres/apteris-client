@@ -980,6 +980,27 @@ BosstiaryItem < UIWidget
     anchors.horizontalCenter: parent.horizontalCenter
     margin-bottom: 5
     size: 64 64
+BestiaryClassRow < UIWidget
+  height: 17
+  padding-left: 4
+  background-color: alpha
+  text-align: left
+  font: verdana-11px-antialised
+  color: #b9a88d
+  $hover:
+    background-color: #ffffff10
+  $on:
+    color: #ffd79a
+    background-color: #7a4a1c66
+  Label
+    id: Count
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 5
+    text-auto-resize: true
+    font: verdana-11px-antialised
+    color: #8c7a61
+    phantom: true
 BestiaryCreature < UIWidget
   image-source: /images/ui/outfits/minipanel
   image-border: 20

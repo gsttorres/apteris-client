@@ -95,7 +95,7 @@
     display: block;
     text-align: center;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
     height: 14px;
 }
 
@@ -103,7 +103,7 @@
     display: block;
     text-align: center;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
     height: 16px;
 }
 
@@ -123,8 +123,10 @@
 }
 
 .weeklyDeliverBtn {
-    width: 23px;
+    width: 56px;
     height: 0px;
+    padding: 0;
+    margin-left: -10px;
     display: block;
 }
 
@@ -137,13 +139,13 @@
     padding: 0;
     display: block;
     text-align: center;
-    --image-source: /images/ui/button-blue-qt;
+    --image-source: /images/ui/button-ember-qt;
     --image-clip: 0 0 98 40;
     --image-border: 10;
 }
 
 .weeklyStoreBtn:pressed {
-    --image-source: /images/ui/button-blue-qt;
+    --image-source: /images/ui/button-ember-qt;
     --image-clip: 0 40 98 40;
     --image-border: 10;
 }
@@ -155,25 +157,23 @@
     margin: 25px auto 8px auto;
     position: relative;
     top: 22px;
-    left: 129px;
+    left: 108px;
 }
 
 .weeklyStoreBtnLabel {
     display: block;
     font: verdana-11px-rounded;
     
-    color: #ffffff;
+    color: #ffd79a;
     text-align: center;
     white-space: normal;
-    
-
 }
 
 .weeklyXpLabel {
     display: block;
     text-align: center;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
     height: 16px;
     margin-top: 4px;
     margin-bottom: 0;
@@ -219,7 +219,7 @@
     top: 0;
     left: 0;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
 }
 
 .weeklyProgLabelBottom {
@@ -228,7 +228,7 @@
     bottom: 0;
     left: 0;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
 }
 
 .weeklyProgRightCol {
@@ -248,7 +248,7 @@
     display: inline-block;
     text-align: center;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
     vertical-align: top;
 }
 
@@ -323,7 +323,7 @@
 
 .rewardPanelLabel {
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
     text-align: right;
     float: right;
     width: 80px;
@@ -344,6 +344,6 @@
     display: block;
     text-align: center;
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
     margin-top: 2px;
 }

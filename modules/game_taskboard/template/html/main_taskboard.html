@@ -39,7 +39,6 @@
                 <div class="setupRow">
                     <div class="helpIcon"
                         *tooltip="'Select one of three Bounty tasks to complete and earn a reward.\n\nTasks are grouped by difficulty:\n\n   Beginner tasks include easy creatures.\n   Adept tasks include easy and medium creatures.\n   Expert tasks include medium and hard creatures.\n   Master tasks include hard and challenging creatures.\n\nYou can change the difficulty at any time, but it only takes effect\nwhen selecting your next task.\n\nUse the Preferred List to customise which tasks can appear when\nyou roll.\n\nTasks can be re-rolled using Reroll Tokens. One token can be\nclaimed for free each day. You can store up to 10 Reroll Tokens at\na time.\n\nThere is a chance for Silver and Gold tasks to appear, which grant\ngreater rewards.'"></div>
-                    <div class="vSep VerticalSeparator"></div>
                     <label class="setupLabel">Task Difficulty:</label>
                     <select id="dailyDifficultySelect" class="setupCombo" onchange="self:changeDifficulty(event)">
                         <option data="1">Beginner</option>
@@ -101,15 +100,14 @@
                         <label>{{task.reroll}}</label>
                         <img class="taskRewardIcon" src="/game_taskboard/assets/images/icon-currency-taskreroll" />
                     </div>
-                    <button class="taskActionBtn" disabled="true" *visible="task.isCompleted">Completed</button>
+                    <button class="taskActionBtn" disabled="true" *visible="task.isCompleted" text="Completed"></button>
                     <button class="taskActionBtn"
                         *visible="not task.isCompleted and not task.isActive and task.raceId ~= 0"
-                        onclick="self:selectTask(task.taskIndex)">Select Task</button>
+                        onclick="self:selectTask(task.taskIndex)" text="Select Task"></button>
                     <button class="taskActionBtn" disabled="true"
-                        *visible="not task.isCompleted and task.isActive and not task.canClaim">In
-                        Progress</button>
+                        *visible="not task.isCompleted and task.isActive and not task.canClaim" text="In Progress"></button>
                     <button class="taskActionBtn" *visible="not task.isCompleted and task.isActive and task.canClaim"
-                        onclick="self:claimReward()">Claim Reward</button>
+                        onclick="self:claimReward()" text="Claim Reward"></button>
                 </div>
             </div>
 
@@ -118,9 +116,7 @@
                 <div class="talismanRow">
                     <img class="talismanHelpIcon" src="/images/skin/show-gui-help-grey"
                         *tooltip="'Upgrades to your Bounty Talisman are permanent and bound to\nyour character.\n\nEquip your Bounty Talisman to activate its effects, but they only\napply when battling creatures from your active Bounty Task.\n\nYou can buy a Bounty Talisman from any Jeweller for 5,000 gold.'" />
-                    <div class="vSep VerticalSeparator talismanSep"></div>
                     <div *for="local t in self.talismans" class="talismanItemWrap">
-                        <div class="vSep VerticalSeparator talismanSep" *visible="t.showSeparator"></div>
                         <div class="talismanEntry">
                             <img class="talismanIcon" *src="t.icon" />
                             <div class="talismanMeta">
@@ -128,8 +124,8 @@
                                 <span class="talismanCurVal" *text="t.current"></span>
                             </div>
                             <div>
-                                <button class="talismanUpgradeBtn" *visible="t.upgradeable"
-                                    onclick="self:upgradeTalisman(t.statType)">{{t.buttonText}}</button>
+                                <button class="talismanUpgradeBtn" *visible="t.upgradeable" *text="t.buttonText"
+                                    onclick="self:upgradeTalisman(t.statType)"></button>
                                 <div class="talismanCostBox" *visible="t.upgradeable">
                                     <img class="talismanCostIcon"
                                         src="/game_taskboard/assets/images/icon-currency-bountypoints" />
@@ -281,8 +277,8 @@
                         <label class="diffLabel">Select the difficulty for your next tasks.</label>
                         <div class="diffButtonsPanel">
                             <div *for="local d in self.weeklyDifficulties" class="diffButtonWrap" *tooltip="d.tooltip">
-                                <button class="diffBtn" *enabled="d.canSelect"
-                                    onclick="self:selectDifficulty(d.id)">{{d.name}}</button>
+                                <button class="diffBtn" *enabled="d.canSelect" *text="d.name"
+                                    onclick="self:selectDifficulty(d.id)"></button>
                             </div>
                         </div>
                     </div>
@@ -319,8 +315,7 @@
                                         <button class="shopBuyBtn"
                                             *enabled="item.canAfford"
                                             onclick="self:buyItem(item.id)">
-                                            <img src="/images/ui/icon-yes" *visible="item.bought" style="image-offset-y: 5"/>
-                                            <label class="infoPanelLabel" *text="item.bought and 'Bought' or 'Buy'"></label>
+                                            <label class="infoPanelLabel" style="text-align: center; width: 100%; margin-right: 0;" *text="item.bought and 'Bought' or 'Buy'"></label>
                                         </button>
                                         <div class="shopPriceBox"  style="width:106px;" >
                                             <label class="shopPriceLabel">{{item.displayPrice}}</label>

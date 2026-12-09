@@ -41,7 +41,7 @@
 }
 
 .tabBtn:hover {
-    color: #c0c0c0;
+    color: #d9c9ad;
 }
 
 .tabActive {
@@ -59,7 +59,7 @@
 }
 
 .tablabel {
-    color: #c0c0c0;
+    color: #d9c9ad;
     --text-offset: 0 10;
     vertical-align: middle;
 }
@@ -106,7 +106,7 @@
 
 .infoPanelLabel {
     font: verdana-11px-rounded;
-    color: #c0c0c0;
+    color: #d9c9ad;
     text-align: right;
     float: right;
     width: 80px;

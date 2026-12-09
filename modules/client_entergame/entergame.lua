@@ -815,6 +815,9 @@ function EnterGame.tryHttpLogin(clientVersion, httpLogin)
 
     if httpsScheme or G.port == 443 then
         httpLogin = false
+    elseif G.host:find("^http://") then
+        -- endereco http:// nao fala HTTPS: tentar antes so dava "SSL connection failed"
+        httpLogin = true
     end
 
     math.randomseed(os.time())

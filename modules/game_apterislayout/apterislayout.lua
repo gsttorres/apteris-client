@@ -143,7 +143,8 @@ local function updateXp(player, level, percent)
   player = player or g_game.getLocalPlayer()
   if not player then return end
   level = level or player:getLevel()
-  percent = percent or player:getLevelPercent()
+  -- o valor que vem no evento e cru (200 = 2%); getLevelPercent() ja converte
+  percent = player:getLevelPercent()
   xpBar:setPercent(percent)
   xpBar:setText(tr('Level') .. ' ' .. level .. '  -  ' .. percent .. '%')
 end

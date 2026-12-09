@@ -34,7 +34,7 @@
     height: 16px;
     text-align: center;
     font: "verdana-11px-rounded";
-    color: #c0c0c0;
+    color: #d9c9ad;
 }
 
 .diffBackdropWrap {
@@ -61,7 +61,7 @@
 .diffSummaryLabel {
     display: block;
     font: "verdana-11px-rounded";
-    color: #c0c0c0;
+    color: #d9c9ad;
     margin-bottom: 2px;
     text-align: center;
 
@@ -79,7 +79,7 @@
     display: inline-block;
     vertical-align: middle;
     font: "verdana-11px-rounded";
-    color: #c0c0c0;
+    color: #d9c9ad;
 }
 
 .diffSummaryEarnedIcon {
@@ -104,7 +104,7 @@
     margin: 0 auto 10px auto;
     text-align: center;
     font: "verdana-11px-rounded";
-    color: #c0c0c0;
+    color: #d9c9ad;
     margin-left: 25px
 }
 
@@ -140,7 +140,7 @@
     display: block;
     text-align: center;
     font: verdana-11px-antialised;
-    color: #c0c0c0;
+    color: #d9c9ad;
     margin-top: 2px;
 }
 
