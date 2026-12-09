@@ -669,10 +669,10 @@ function EnterGame.apterisLayout()
     enterGame:setMarginTop(top)
     loginMenu:getChildById('column'):setMarginTop(top)
     -- janela estreita: o formulario vai um pouco para a direita para nao cobrir a coluna
-    local shift = math.max(0, 84 + 340 + 20 + 232 - math.floor(loginMenu:getWidth() / 2))
+    local shift = math.max(0, 84 + 220 + 20 + 232 - math.floor(loginMenu:getWidth() / 2))
     enterGame:setMarginLeft(shift)
     loginMenu:getChildById('formPanel'):setMarginLeft(shift)
-    loginMenu:getChildById('news'):setVisible(loginMenu:getWidth() >= 1320)
+    loginMenu:getChildById('news'):setVisible(loginMenu:getWidth() >= 1260)
 end
 
 local function apterisSiteUrl(path)

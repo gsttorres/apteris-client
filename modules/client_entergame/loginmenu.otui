@@ -1,19 +1,19 @@
 ApterisMenuButton < UIButton
-  font: apteris-runic-15
+  font: apteris-runic-10
   color: #f0d7a8
-  size: 340 58
+  size: 220 38
   image-source: /images/ui/apteris_login_menu
-  image-clip: 0 0 340 58
+  image-clip: 0 0 220 38
   anchors.left: parent.left
   change-cursor-image: true
   cursor: pointer
 
   $hover !disabled:
-    image-clip: 0 58 340 58
+    image-clip: 0 38 220 38
     color: #fff0d6
 
   $pressed:
-    image-clip: 0 116 340 58
+    image-clip: 0 76 220 38
 
 UIWidget
   id: apterisLoginMenu
@@ -27,7 +27,7 @@ UIWidget
     anchors.top: parent.top
     margin-left: 84
     margin-top: 380
-    size: 340 400
+    size: 220 260
     phantom: true
 
     ApterisMenuButton
@@ -38,25 +38,25 @@ UIWidget
     ApterisMenuButton
       !text: tr('MANAGE ACCOUNT')
       anchors.top: prev.bottom
-      margin-top: 14
+      margin-top: 9
       @onClick: modules.client_entergame.EnterGame.apterisManageAccount()
 
     ApterisMenuButton
       !text: tr('WEBSITE')
       anchors.top: prev.bottom
-      margin-top: 14
+      margin-top: 9
       @onClick: modules.client_entergame.EnterGame.apterisWebsite()
 
     ApterisMenuButton
       !text: tr('OPTIONS')
       anchors.top: prev.bottom
-      margin-top: 14
+      margin-top: 9
       @onClick: modules.client_options.toggle()
 
     ApterisMenuButton
       !text: tr('EXIT')
       anchors.top: prev.bottom
-      margin-top: 54
+      margin-top: 34
       @onClick: g_app.exit()
 
   UIWidget

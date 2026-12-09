@@ -1,79 +1,55 @@
 ApterisCharCard < UIWidget
-  height: 58
+  height: 68
   focusable: true
   phantom: false
-  background-color: #17120ecc
-  border-width: 1
-  border-color: #2a2018
-  margin-bottom: 4
+  image-source: /images/ui/apteris_card
+  image-clip: 0 0 96 68
+  image-border: 14
+  margin-bottom: 8
+  cursor: pointer
   &updateOnStates: |
     function(self)
       local focused = self:isFocused()
-      self:setBackgroundColor(focused and '#3a2c1ee6' or '#17120ecc')
-      self:setBorderColor(focused and '#b0884e' or '#2a2018')
+      self:setImageClip({ x = 0, y = focused and 136 or 0, width = 96, height = 68 })
       local name = self:getChildById('name')
-      if name then name:setColor(focused and '#fff2d8' or '#e6d6b8') end
+      if name then name:setColor(focused and '#fff0d6' or '#f0d7a8') end
     end
   @onFocusChange: self:updateOnStates()
   $hover !focus:
-    background-color: #221a13dd
+    image-clip: 0 68 96 68
+  $focus:
+    image-clip: 0 136 96 68
 
   Label
     id: name
-    font: apteris-text-9
-    color: #e6d6b8
+    font: apteris-runic-10
+    color: #f0d7a8
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: world.left
-    margin-top: 8
-    margin-left: 12
-    height: 19
+    margin-top: 13
+    margin-left: 18
+    height: 21
     text-auto-resize: false
     phantom: true
 
   Label
     id: info
     font: apteris-text-9
-    color: #a8977c
+    color: #b8a684
     anchors.top: name.bottom
     anchors.left: name.left
-    anchors.right: name.right
-    margin-top: 3
-    height: 19
-    phantom: true
-
-  Label
-    id: world
-    font: apteris-text-bold-9
-    color: #e9dcc2
-    text-align: right
-    anchors.top: parent.top
-    anchors.right: parent.right
-    margin-top: 6
-    margin-right: 12
-    width: 150
-    height: 19
-    phantom: true
-
-  Label
-    id: pvp
-    font: apteris-text-bold-9
-    color: #e8892f
-    text-align: right
-    anchors.top: world.bottom
-    anchors.right: world.right
-    margin-top: 0
-    width: 150
+    anchors.right: pvp.left
+    margin-top: 2
     height: 19
     phantom: true
 
   UICheckBox
     id: pin
     size: 11 11
-    anchors.bottom: parent.bottom
+    anchors.verticalCenter: parent.verticalCenter
     anchors.right: parent.right
-    margin-bottom: 5
-    margin-right: 10
+    margin-right: 16
     image-source: /images/ui/apteris_pin
     image-clip: 0 0 11 11
     !tooltip: tr('Pin character')
@@ -81,24 +57,79 @@ ApterisCharCard < UIWidget
       image-clip: 11 0 11 11
     @onCheckChange: onPinCharacter(self, self:isChecked())
 
+  Label
+    id: world
+    font: apteris-text-bold-9
+    color: #e2d2b2
+    text-align: right
+    anchors.top: parent.top
+    anchors.right: pin.left
+    margin-right: 10
+    margin-top: 14
+    width: 66
+    height: 19
+    phantom: true
+
+  Label
+    id: pvp
+    font: apteris-text-bold-9
+    color: #e0a050
+    text-align: right
+    anchors.top: parent.top
+    margin-top: 36
+    anchors.right: pin.left
+    margin-right: 10
+    width: 110
+    height: 19
+    phantom: true
+
+ApterisPanel < UIWidget
+  image-source: /images/ui/apteris_panel
+  image-border: 16
+
+ApterisLine < UIWidget
+  height: 1
+  background-color: #7a5830
+
+ApterisPanelLabel < Label
+  font: apteris-text-9
+  color: #d8c8aa
+  text-align: center
+  anchors.top: prev.bottom
+  anchors.left: parent.left
+  anchors.right: parent.right
+  margin-top: 2
+  height: 19
+
 ApterisBarIcon < UIButton
-  size: 26 26
-  image-color: #cbb89a
-  $hover:
-    image-color: #fff2d8
+  size: 42 42
+  image-source: /images/ui/apteris_bar_slot
+  image-clip: 0 0 42 42
+  icon-color: #f0d7a8
+  anchors.verticalCenter: parent.verticalCenter
+  change-cursor-image: true
+  cursor: pointer
+  $hover !disabled:
+    image-clip: 0 42 42 42
+    icon-color: #fff0d6
   $pressed:
-    image-color: #8a7658
+    image-clip: 0 84 42 42
   $disabled:
-    image-color: #5a4c3c
+    icon-color: #5a4c3c
 
-ApterisBigButton < ButtonBrasa
-  size: 132 34
-  font: apteris-runic-13
-  padding: 0
-  text-offset: 0 0
-
+ApterisBarButton < UIButton
+  size: 220 38
+  font: apteris-runic-11
+  color: #f0d7a8
+  image-clip: 0 0 220 38
+  anchors.verticalCenter: parent.verticalCenter
+  change-cursor-image: true
+  cursor: pointer
+  $hover !disabled:
+    image-clip: 0 38 220 38
+    color: #fff0d6
   $pressed:
-    text-offset: 0 0
+    image-clip: 0 76 220 38
 
 UIWindow
   id: charactersWindow
@@ -111,7 +142,7 @@ UIWindow
   @onEnter: CharacterList.doLogin()
   @onEscape: CharacterList.hide(true)
 
-  UIWidget
+  ApterisPanel
     id: charPanel
     anchors.top: parent.top
     anchors.bottom: bottomBar.top
@@ -119,56 +150,52 @@ UIWindow
     width: 400
     margin-top: 120
     margin-bottom: 40
-    margin-left: 80
-    background-color: #0c0907e0
-    border-width: 1
-    border-color: #4a3a28
-    padding: 14
+    margin-left: 84
+    padding: 22
     phantom: false
 
     Label
       id: title
       !text: tr('SELECT CHARACTER')
       font: apteris-runic-13
-      color: #f0dfbf
+      color: #f0d7a8
       text-align: center
       anchors.top: parent.top
       anchors.left: parent.left
       anchors.right: parent.right
-      margin-top: 4
       height: 27
 
     UIButton
       id: sortButton
-      font: apteris-text-bold-9
-      color: #a8977c
+      font: apteris-text-9
+      color: #cfae78
       text-align: center
       anchors.top: title.bottom
       anchors.horizontalCenter: parent.horizontalCenter
       margin-top: 4
-      size: 220 19
+      size: 220 20
+      change-cursor-image: true
+      cursor: pointer
       @onClick: onApterisSortClick()
       $hover:
-        color: #f0dfbf
+        color: #ffd9a0
 
-    UIWidget
+    ApterisLine
       id: listSeparator
       anchors.top: sortButton.bottom
       anchors.left: parent.left
       anchors.right: parent.right
-      margin-top: 10
-      height: 1
-      background-color: #4a3a28
+      margin-top: 12
 
     TextList
       id: characters
       anchors.top: listSeparator.bottom
       anchors.left: parent.left
       anchors.right: characterListScrollBar.left
-      anchors.bottom: accountStatusLabel.top
-      margin-top: 10
-      margin-bottom: 12
-      margin-right: 4
+      anchors.bottom: accountLine.top
+      margin-top: 16
+      margin-bottom: 16
+      margin-right: 8
       background-color: alpha
       border-width: 0
       padding: 0
@@ -179,16 +206,23 @@ UIWindow
     VerticalScrollBar
       id: characterListScrollBar
       anchors.top: listSeparator.bottom
-      anchors.bottom: accountStatusLabel.top
+      anchors.bottom: accountLine.top
+      margin-top: 16
+      margin-bottom: 16
       anchors.right: parent.right
-      margin-top: 10
-      margin-bottom: 12
-      step: 62
+      step: 76
       pixels-scroll: true
+
+    ApterisLine
+      id: accountLine
+      anchors.bottom: accountStatusLabel.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 14
 
     UIWidget
       id: accountStatusIcon
-      size: 16 16
+      size: 22 19
       anchors.verticalCenter: accountStatusLabel.verticalCenter
       anchors.right: accountStatusLabel.left
       margin-right: 6
@@ -197,10 +231,10 @@ UIWindow
     Label
       id: accountStatusLabel
       font: apteris-text-bold-9
-      color: #e8892f
+      color: #e0a050
       anchors.bottom: parent.bottom
       anchors.horizontalCenter: parent.horizontalCenter
-      margin-bottom: 6
+      margin-left: 14
       text-auto-resize: true
       $on:
         color: #ff5a3a
@@ -219,120 +253,78 @@ UIWindow
     margin-top: 10
     phantom: true
 
-  Label
+  UIWidget
     id: selectedName
     font: apteris-runic-13
-    color: #f0dfbf
+    color: #f0d7a8
     text-align: center
+    image-source: /images/ui/apteris_nameplate
     anchors.top: diorama.bottom
     anchors.horizontalCenter: diorama.horizontalCenter
-    margin-top: -44
-    width: 400
-    height: 27
+    margin-top: -32
+    size: 340 44
     phantom: true
 
-  UIWidget
+  ApterisPanel
     id: newsPanel
     anchors.top: charPanel.top
     anchors.right: parent.right
-    margin-right: 80
-    size: 280 240
-    background-color: #0c0907e0
-    border-width: 1
-    border-color: #4a3a28
-    padding: 12
+    margin-right: 84
+    size: 300 222
+    padding: 22
 
     Label
       id: newsTitle
       !text: tr('APTERIS')
       font: apteris-runic-13
-      color: #e8892f
+      color: #f0d7a8
       text-align: center
       anchors.top: parent.top
       anchors.left: parent.left
       anchors.right: parent.right
       height: 27
 
-    Label
+    ApterisPanelLabel
       id: newsSubtitle
       !text: tr('Low rates - Open PvP')
       font: apteris-text-bold-9
       color: #8fd36a
-      text-align: center
+
+    ApterisLine
       anchors.top: prev.bottom
       anchors.left: parent.left
       anchors.right: parent.right
-      margin-top: 2
-      height: 19
+      margin-top: 12
 
-    UIWidget
-      anchors.top: prev.bottom
-      anchors.left: parent.left
-      anchors.right: parent.right
-      margin-top: 10
-      height: 1
-      background-color: #4a3a28
-
-    Label
-      !text: tr('EVENTS')
-      font: apteris-text-bold-9
-      color: #e8892f
-      text-align: center
-      anchors.top: prev.bottom
-      anchors.left: parent.left
-      anchors.right: parent.right
-      margin-top: 8
-      height: 19
-
-    Label
+    ApterisPanelLabel
       id: newsActive
       !text: tr('Active events')
-      font: apteris-text-9
-      color: #e0b25a
-      anchors.top: prev.bottom
-      anchors.left: parent.left
-      margin-top: 10
-      text-auto-resize: true
+      font: apteris-text-bold-9
+      color: #e0a050
+      margin-top: 16
 
-    Label
+    ApterisPanelLabel
       id: newsActiveList
       !text: tr('No events running')
-      font: apteris-text-9
-      color: #d8c8aa
-      anchors.top: prev.bottom
-      anchors.left: parent.left
-      margin-top: 4
-      margin-left: 8
-      text-auto-resize: true
 
-    Label
+    ApterisPanelLabel
       id: newsUpcoming
       !text: tr('Upcoming events')
-      font: apteris-text-9
-      color: #a8977c
-      anchors.top: prev.bottom
-      anchors.left: parent.left
-      margin-top: 12
-      text-auto-resize: true
+      font: apteris-text-bold-9
+      color: #e0a050
+      margin-top: 14
 
-    Label
+    ApterisPanelLabel
       id: newsUpcomingList
       !text: tr('To be announced')
-      font: apteris-text-9
-      color: #d8c8aa
-      anchors.top: prev.bottom
-      anchors.left: parent.left
-      margin-top: 4
-      margin-left: 8
-      text-auto-resize: true
 
   UIWidget
     id: bottomBar
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    height: 56
-    background-color: #0a0806f0
+    height: 68
+    background-color: #0c0908f0
     phantom: false
 
     UIWidget
@@ -340,71 +332,74 @@ UIWindow
       anchors.left: parent.left
       anchors.right: parent.right
       height: 2
-      background-color: #6a5236
+      background-color: #7a5830
 
     ApterisBarIcon
       id: optionsIcon
-      image-source: /images/topbuttons/options
+      icon: /images/ui/apteris_icon_options
       anchors.left: parent.left
-      anchors.verticalCenter: parent.verticalCenter
-      margin-left: 80
+      margin-left: 84
       !tooltip: tr('Options')
       @onClick: modules.client_options.toggle()
 
     ApterisBarIcon
       id: siteIcon
-      image-source: /images/topbuttons/login
+      icon: /images/ui/apteris_icon_website
       anchors.left: prev.right
-      anchors.verticalCenter: parent.verticalCenter
-      margin-left: 18
+      margin-left: 10
       !tooltip: tr('Website')
       @onClick: apterisOpenLink('apterisWebsite')
 
     UIButton
       id: autoReconnect
-      font: apteris-text-bold-9
-      color: #cbb89a
+      font: apteris-text-9
+      color: #e2d2b2
       text-align: left
+      text-offset: 30 0
+      image-source: /images/ui/apteris_login_check
+      image-rect: 0 0 20 20
+      image-clip: 0 0 20 20
       anchors.left: prev.right
       anchors.verticalCenter: parent.verticalCenter
       margin-left: 22
-      size: 150 19
+      size: 140 20
+      change-cursor-image: true
+      cursor: pointer
       !tooltip: tr('Reconnect automatically when the connection drops')
       $on:
-        color: #8fd36a
+        image-clip: 0 20 20 20
       $hover:
-        color: #fff2d8
+        color: #ffe9c4
 
-    ApterisBigButton
+    ApterisBarButton
       id: buttonOk
       !text: tr('ENTER')
+      color: #fff0d6
+      image-source: /images/ui/apteris_btn_enter
       anchors.right: parent.horizontalCenter
-      anchors.verticalCenter: parent.verticalCenter
-      margin-right: 8
+      margin-right: 7
       @onClick: CharacterList.doLogin()
 
-    ApterisBigButton
+    ApterisBarButton
       id: buttonCancel
       !text: tr('EXIT')
+      image-source: /images/ui/apteris_login_menu
       anchors.left: parent.horizontalCenter
-      anchors.verticalCenter: parent.verticalCenter
-      margin-left: 8
+      margin-left: 7
       @onClick: CharacterList.hide(true)
 
     ApterisBarIcon
       id: youtubeIcon
-      image-source: /images/icons/icon_youtube
+      icon: /images/ui/apteris_icon_youtube
       anchors.right: parent.right
-      anchors.verticalCenter: parent.verticalCenter
-      margin-right: 80
+      margin-right: 84
       !tooltip: tr('YouTube')
       @onClick: apterisOpenLink('apterisYoutube')
 
     ApterisBarIcon
       id: discordIcon
-      image-source: /images/icons/icon_discord
+      icon: /images/ui/apteris_icon_discord
       anchors.right: prev.left
-      anchors.verticalCenter: parent.verticalCenter
-      margin-right: 18
+      margin-right: 10
       !tooltip: tr('Discord')
       @onClick: apterisOpenLink('apterisDiscord')

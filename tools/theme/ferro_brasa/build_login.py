@@ -107,6 +107,7 @@ def write_font(name, path, cap, spacing, weight=None, runic=False, dots=False):
 
 
 def build_fonts():
+    write_font("apteris-runic-10", CINZEL, 10, 1, 800, True)
     for cap, sp in ((11, 2), (13, 2), (15, 2), (18, 3)):
         write_font(f"apteris-runic-{cap}", CINZEL, cap, sp, 800, True)
     write_font("apteris-text-9", NOTO, 9, 0)
@@ -129,39 +130,39 @@ def diamond(d, cx, cy, r, fill, edge):
     d.polygon([(cx - r, cy), (cx, cy - r), (cx + r, cy), (cx, cy + r)], fill=fill, outline=edge)
 
 
-def plate(w, h, top, bottom, frame, light, gem=None, inset=False):
+def plate(w, h, top, bottom, frame, light, gem=None, inset=False, c=8, gem_r=5, gem_x=16, noise=True):
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     mask = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(mask).polygon(outline(w, h, 0, 8), fill=255)
+    ImageDraw.Draw(mask).polygon(outline(w, h, 0, c), fill=255)
     fill = Image.new("RGBA", (w, h))
     fd = ImageDraw.Draw(fill)
     for y in range(h):
         fd.line([(0, y), (w, y)], fill=mix(top, bottom, y / (h - 1)))
     # grao discreto de metal
-    noise = Image.effect_noise((w, h), 16).point(lambda v: max(0, min(255, v)))
-    tint = Image.merge("RGBA", (noise, noise, noise, Image.new("L", (w, h), 14)))
+    grain = Image.effect_noise((w, h), 16).point(lambda v: max(0, min(255, v)))
+    tint = Image.merge("RGBA", (grain, grain, grain, Image.new("L", (w, h), 14 if noise else 0)))
     fill.alpha_composite(tint)
     fill.putalpha(ImageChops.multiply(fill.getchannel("A"), mask))
     img.paste(fill, (0, 0))
     d = ImageDraw.Draw(img)
     for i, col in ((0, (8, 5, 3)), (1, frame), (2, frame), (3, (12, 8, 5))):
-        d.polygon(outline(w, h, i, 8), outline=col + (255,))
+        d.polygon(outline(w, h, i, c), outline=col + (255,))
     # filete claro em cima da moldura, escuro embaixo (relevo)
-    d.line([(10, 1), (w - 11, 1)], fill=light + (255,))
-    d.line([(10, h - 3), (w - 11, h - 3)], fill=mix(frame, (0, 0, 0), 0.45) + (255,))
+    d.line([(c + 2, 1), (w - c - 3, 1)], fill=light + (255,))
+    d.line([(c + 2, h - 3), (w - c - 3, h - 3)], fill=mix(frame, (0, 0, 0), 0.45) + (255,))
     if inset:
         sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         sd = ImageDraw.Draw(sh)
         for k in range(8):
-            sd.polygon(outline(w, h, 4 + k, 8), outline=(0, 0, 0, 150 - k * 18))
+            sd.polygon(outline(w, h, 4 + k, c), outline=(0, 0, 0, 150 - k * 18))
         img.alpha_composite(sh)
         d = ImageDraw.Draw(img)
     else:
-        d.polygon(outline(w, h, 6, 7), outline=mix(bottom, frame, 0.35) + (255,))
+        d.polygon(outline(w, h, 5 if c < 8 else 6, c - 1), outline=mix(bottom, frame, 0.35) + (255,))
     if gem:
         cy = (h - 1) // 2
-        for cx in (16, w - 17):
-            diamond(d, cx, cy, 5, gem + (255,), light + (255,))
+        for cx in (gem_x, w - 1 - gem_x):
+            diamond(d, cx, cy, gem_r, gem + (255,), light + (255,))
     img.putalpha(ImageChops.multiply(img.getchannel("A"), mask))
     return img
 
@@ -175,16 +176,80 @@ def strip(name, states):
     print("arte", name, out.size)
 
 
+def build_icons():
+    """icones 22x22 da barra de baixo (brancos: a cor vem do icon-color)"""
+    import math
+    n, c = 22 * SS, 11 * SS
+    def new():
+        m = Image.new("L", (n, n), 0)
+        return m, ImageDraw.Draw(m)
+    def ball(d, r, f, x=c, y=c):
+        d.ellipse([x - r, y - r, x + r, y + r], fill=f)
+    icons = {}
+    m, d = new()  # engrenagem
+    for k in range(8):
+        a = k * math.pi / 4
+        pts = [(c + math.cos(a + da) * q * SS, c + math.sin(a + da) * q * SS)
+               for da, q in ((-.26, 6), (-.17, 10.2), (.17, 10.2), (.26, 6))]
+        d.polygon(pts, fill=255)
+    ball(d, 7.4 * SS, 255)
+    ball(d, 3.2 * SS, 0)
+    icons["options"] = m
+    m, d = new()  # globo
+    lw = int(1.5 * SS)
+    d.ellipse([SS, SS, n - SS, n - SS], outline=255, width=lw)
+    d.ellipse([7 * SS, SS, 15 * SS, n - SS], outline=255, width=lw)
+    for y in (7, 11, 15):
+        x = math.sqrt(100 - (y - 11) ** 2) * SS
+        d.line([(c - x, y * SS), (c + x, y * SS)], fill=255, width=lw)
+    icons["website"] = m
+    m, d = new()  # balao de conversa
+    d.rounded_rectangle([1 * SS, 2 * SS, 21 * SS, 16 * SS], 4 * SS, fill=255)
+    d.polygon([(6 * SS, 15 * SS), (6 * SS, 21 * SS), (12 * SS, 15 * SS)], fill=255)
+    for x in (6.5, 11, 15.5):
+        ball(d, 1.5 * SS, 0, x * SS, 9 * SS)
+    icons["discord"] = m
+    m, d = new()  # video
+    d.rounded_rectangle([0, 3 * SS, n, 19 * SS], 4 * SS, fill=255)
+    d.polygon([(8.5 * SS, 7 * SS), (8.5 * SS, 15 * SS), (15.5 * SS, 11 * SS)], fill=0)
+    icons["youtube"] = m
+    for name, m in icons.items():
+        img = Image.new("RGBA", (22, 22), (255, 255, 255, 0))
+        img.putalpha(m.resize((22, 22), Image.BOX))
+        img.save(UI / f"apteris_icon_{name}.png", optimize=True)
+
+
 def build_art():
     UI.mkdir(parents=True, exist_ok=True)
     bronze, hot, light = (122, 88, 48), (190, 132, 66), (214, 174, 112)
     strip("apteris_login_field.png", [
         plate(400, 52, (8, 6, 5, 240), (20, 15, 11, 240), bronze, (160, 120, 70), inset=True),
         plate(400, 52, (12, 8, 6, 248), (28, 20, 13, 248), hot, (236, 190, 120), inset=True)])
-    strip("apteris_login_menu.png", [
-        plate(340, 58, (46, 36, 27, 246), (20, 15, 11, 246), bronze, light, (92, 44, 18)),
-        plate(340, 58, (74, 52, 33, 252), (34, 22, 14, 252), hot, (240, 200, 136), (226, 112, 38)),
-        plate(340, 58, (16, 12, 9, 252), (34, 26, 18, 252), bronze, (130, 98, 58), (150, 70, 26))])
+    small = dict(c=6, gem_r=3, gem_x=12)
+    menu = [
+        plate(220, 38, (46, 36, 27, 246), (20, 15, 11, 246), bronze, light, (92, 44, 18), **small),
+        plate(220, 38, (74, 52, 33, 252), (34, 22, 14, 252), hot, (240, 200, 136), (226, 112, 38), **small),
+        plate(220, 38, (16, 12, 9, 252), (34, 26, 18, 252), bronze, (130, 98, 58), (150, 70, 26), **small)]
+    strip("apteris_login_menu.png", menu)
+    # selecao de personagem: ENTER laranja do mesmo tamanho dos botoes do login
+    strip("apteris_btn_enter.png", [
+        plate(220, 38, (176, 84, 28, 255), (92, 36, 12, 255), (150, 106, 56), (240, 196, 128), (64, 24, 8), **small),
+        plate(220, 38, (214, 110, 40, 255), (122, 50, 16, 255), (204, 150, 80), (255, 226, 164), (255, 190, 96), **small),
+        plate(220, 38, (84, 34, 12, 255), (140, 62, 20, 255), (130, 90, 46), (170, 124, 70), (64, 24, 8), **small)])
+    # moldura esticavel (image-border 16): paineis de tamanho variavel
+    strip("apteris_panel.png", [plate(96, 96, (12, 9, 8, 215), (12, 9, 8, 215), bronze, (160, 120, 70), noise=False)])
+    # cartao de personagem (image-border 14, altura 68): normal, mouse em cima, escolhido
+    strip("apteris_card.png", [
+        plate(96, 68, (8, 6, 5, 235), (20, 15, 11, 235), (78, 58, 34), (104, 78, 46), inset=True, noise=False),
+        plate(96, 68, (30, 22, 15, 240), (24, 17, 12, 240), bronze, (160, 120, 70), noise=False),
+        plate(96, 68, (84, 50, 24, 248), (36, 21, 12, 248), hot, (240, 200, 136), noise=False)])
+    strip("apteris_nameplate.png", [plate(340, 44, (12, 9, 8, 235), (24, 18, 13, 235), bronze, light, (226, 112, 38))])
+    slots = dict(c=6, noise=False)
+    strip("apteris_bar_slot.png", [
+        plate(42, 42, (40, 31, 23, 246), (18, 13, 10, 246), bronze, light, **slots),
+        plate(42, 42, (74, 52, 33, 252), (34, 22, 14, 252), hot, (240, 200, 136), **slots),
+        plate(42, 42, (16, 12, 9, 252), (34, 26, 18, 252), bronze, (130, 98, 58), **slots)])
+    build_icons()
     strip("apteris_login_enter.png", [
         plate(400, 62, (176, 84, 28, 255), (92, 36, 12, 255), (150, 106, 56), (240, 196, 128), (64, 24, 8)),
         plate(400, 62, (214, 110, 40, 255), (122, 50, 16, 255), (204, 150, 80), (255, 226, 164), (255, 190, 96)),

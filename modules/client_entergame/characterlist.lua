@@ -732,7 +732,19 @@ dofile('diorama_map')
 dofile('diorama_shadow')
 local DIO_SCALE = 2
 local DIO_TILE = 32 * DIO_SCALE
+-- Filtro que escurece a montanha para combinar com os fundos (cor multiplicada em cada item).
+-- Lava, fogo e o que mais emite luz ficam com o brilho normal, assim como o personagem.
+local DIO_TINT = '#a0a8ba'
 local dioramaCreature
+
+local function dioramaGlows(id)
+    -- 14840-14900: paredes da montanha; algumas tem luz por causa das plantas, mas sao pedra
+    if id >= 14840 and id <= 14900 then
+        return false
+    end
+    local tt = g_things.getThingType(id, ThingCategoryItem)
+    return tt and tt:hasLight()
+end
 
 local function buildDiorama()
     local panel = charactersWindow and charactersWindow:recursiveGetChildById('diorama')
@@ -782,6 +794,9 @@ local function buildDiorama()
             item:setSize({ width = DIO_TILE, height = DIO_TILE })
             item:setMarginLeft(tx)
             item:setMarginTop(ty)
+            if not dioramaGlows(id) then
+                item:setColor(DIO_TINT)
+            end
             if not fit(item) then
                 table.insert(pending, item)
             end
@@ -955,6 +970,9 @@ function CharacterList.create(characters, account, otui)
             statusText = autoReconnect and 'Auto reconnect:\n On' or 'Auto reconnect:\n off'
         end
 
+        if charactersWindow.apterisCards then
+            statusText = tr('Auto reconnect') -- a caixa marcada ja mostra o estado
+        end
         autoReconnectButton:setText(statusText)
     end
 end
@@ -1097,7 +1115,9 @@ function CharacterList.show()
     local autoReconnect = g_settings.getBoolean('autoReconnect', false)
     autoReconnectButton:setOn(autoReconnect)
     local reconnectStatus = autoReconnect and 'On' or 'Off'
-    if not shouldShowAppearance() then
+    if charactersWindow.apterisCards then
+        autoReconnectButton:setText(tr('Auto reconnect'))
+    elseif not shouldShowAppearance() then
         autoReconnectButton:setText('Auto reconnect:\n ' .. reconnectStatus)
     else
         autoReconnectButton:setText('Auto reconnect: ' .. reconnectStatus)
