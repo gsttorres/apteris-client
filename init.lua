@@ -8,6 +8,12 @@ Services = {
     --websites = "http://localhost/?subtopic=accountmanagement", --./client_entergame "Forgot password and/or email"
     --createAccount = "http://localhost/clientcreateaccount.php", --./client_entergame -- createAccount.lua
     --getCoinsUrl = "http://localhost/?subtopic=shop&step=terms", --./game_market
+    -- Apteris: links da tela de login e da selecao de personagem (site MyAAC)
+    apterisWebsite = "http://192.168.1.10/",
+    apterisCreateAccountPath = "?account/create",
+    apterisLostAccountPath = "?account/lost",
+    apterisDiscord = "",
+    apterisYoutube = "",
     clientAssets = {
         enabled = true,
         repository = "dudantas/tibia-client",

@@ -1,0 +1,401 @@
+ApterisCharCard < UIWidget
+  height: 58
+  focusable: true
+  phantom: false
+  background-color: #17120ecc
+  border-width: 1
+  border-color: #2a2018
+  margin-bottom: 4
+  &updateOnStates: |
+    function(self)
+      local focused = self:isFocused()
+      self:setBackgroundColor(focused and '#3a2c1ee6' or '#17120ecc')
+      self:setBorderColor(focused and '#b0884e' or '#2a2018')
+      local name = self:getChildById('name')
+      if name then name:setColor(focused and '#fff2d8' or '#e6d6b8') end
+    end
+  @onFocusChange: self:updateOnStates()
+  $hover !focus:
+    background-color: #221a13dd
+
+  Label
+    id: name
+    font: verdana-11px-rounded
+    color: #e6d6b8
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: world.left
+    margin-top: 10
+    margin-left: 12
+    text-auto-resize: false
+    phantom: true
+
+  Label
+    id: info
+    font: verdana-11px-rounded
+    color: #a8977c
+    anchors.top: name.bottom
+    anchors.left: name.left
+    anchors.right: name.right
+    margin-top: 5
+    phantom: true
+
+  Label
+    id: world
+    font: verdana-9px-bold
+    color: #e9dcc2
+    text-align: right
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 9
+    margin-right: 12
+    width: 150
+    phantom: true
+
+  Label
+    id: pvp
+    font: verdana-9px-bold
+    color: #e8892f
+    text-align: right
+    anchors.top: world.bottom
+    anchors.right: world.right
+    margin-top: 3
+    width: 150
+    phantom: true
+
+  UICheckBox
+    id: pin
+    size: 11 11
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-bottom: 5
+    margin-right: 10
+    image-source: /images/ui/apteris_pin
+    image-clip: 0 0 11 11
+    !tooltip: tr('Pin character')
+    $checked:
+      image-clip: 11 0 11 11
+    @onCheckChange: onPinCharacter(self, self:isChecked())
+
+ApterisBarIcon < UIButton
+  size: 26 26
+  image-color: #cbb89a
+  $hover:
+    image-color: #fff2d8
+  $pressed:
+    image-color: #8a7658
+  $disabled:
+    image-color: #5a4c3c
+
+ApterisBigButton < ButtonBrasa
+  size: 132 34
+  font: cinzel-bold-14px
+  text-offset: 0 1
+
+UIWindow
+  id: charactersWindow
+  anchors.fill: parent
+  focusable: true
+  phantom: false
+  &apterisCards: true
+  @onEnter: CharacterList.doLogin()
+  @onEscape: CharacterList.hide(true)
+
+  UIWidget
+    id: charPanel
+    anchors.top: parent.top
+    anchors.bottom: bottomBar.top
+    anchors.left: parent.left
+    width: 400
+    margin-top: 120
+    margin-bottom: 40
+    margin-left: 80
+    background-color: #0c0907e0
+    border-width: 1
+    border-color: #4a3a28
+    padding: 14
+    phantom: false
+
+    Label
+      id: title
+      !text: tr('SELECT CHARACTER')
+      font: cinzel-bold-14px
+      color: #f0dfbf
+      text-align: center
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4
+      height: 20
+
+    UIButton
+      id: sortButton
+      font: verdana-9px-bold
+      color: #a8977c
+      text-align: center
+      anchors.top: title.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 4
+      size: 220 14
+      @onClick: onApterisSortClick()
+      $hover:
+        color: #f0dfbf
+
+    UIWidget
+      id: listSeparator
+      anchors.top: sortButton.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10
+      height: 1
+      background-color: #4a3a28
+
+    TextList
+      id: characters
+      anchors.top: listSeparator.bottom
+      anchors.left: parent.left
+      anchors.right: characterListScrollBar.left
+      anchors.bottom: accountStatusLabel.top
+      margin-top: 10
+      margin-bottom: 12
+      margin-right: 4
+      background-color: alpha
+      border-width: 0
+      padding: 0
+      vertical-scrollbar: characterListScrollBar
+      focusable: false
+      auto-focus: first
+
+    VerticalScrollBar
+      id: characterListScrollBar
+      anchors.top: listSeparator.bottom
+      anchors.bottom: accountStatusLabel.top
+      anchors.right: parent.right
+      margin-top: 10
+      margin-bottom: 12
+      step: 62
+      pixels-scroll: true
+
+    UIWidget
+      id: accountStatusIcon
+      size: 16 16
+      anchors.verticalCenter: accountStatusLabel.verticalCenter
+      anchors.right: accountStatusLabel.left
+      margin-right: 6
+      image-source: /images/game/entergame/nopremium
+
+    Label
+      id: accountStatusLabel
+      font: verdana-9px-bold
+      color: #e8892f
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-bottom: 6
+      text-auto-resize: true
+      $on:
+        color: #ff5a3a
+
+  UIWidget
+    id: dioramaShadow
+    size: 760 760
+    image-source: /images/ui/apteris_diorama_shadow
+    anchors.centerIn: diorama
+    phantom: true
+
+  UIWidget
+    id: diorama
+    size: 576 576
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-left: 120
+    margin-top: 40
+    phantom: true
+
+  Label
+    id: selectedName
+    font: cinzel-bold-14px
+    color: #f0dfbf
+    text-align: center
+    anchors.top: diorama.bottom
+    anchors.horizontalCenter: diorama.horizontalCenter
+    margin-top: 6
+    width: 400
+    height: 20
+    phantom: true
+
+  UIWidget
+    id: newsPanel
+    anchors.top: charPanel.top
+    anchors.right: parent.right
+    margin-right: 80
+    size: 280 230
+    background-color: #0c0907e0
+    border-width: 1
+    border-color: #4a3a28
+    padding: 12
+
+    Label
+      id: newsTitle
+      !text: tr('APTERIS')
+      font: cinzel-bold-14px
+      color: #e8892f
+      text-align: center
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 20
+
+    Label
+      id: newsSubtitle
+      !text: tr('Low rates - Open PvP')
+      font: verdana-9px-bold
+      color: #8fd36a
+      text-align: center
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 2
+
+    UIWidget
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10
+      height: 1
+      background-color: #4a3a28
+
+    Label
+      !text: tr('EVENTS')
+      font: verdana-9px-bold
+      color: #e8892f
+      text-align: center
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8
+
+    Label
+      id: newsActive
+      !text: tr('Active events')
+      font: verdana-11px-rounded
+      color: #e0b25a
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 10
+      text-auto-resize: true
+
+    Label
+      id: newsActiveList
+      !text: tr('No events running')
+      font: verdana-11px-rounded
+      color: #d8c8aa
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 4
+      margin-left: 8
+      text-auto-resize: true
+
+    Label
+      id: newsUpcoming
+      !text: tr('Upcoming events')
+      font: verdana-11px-rounded
+      color: #a8977c
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 12
+      margin-left: -8
+      text-auto-resize: true
+
+    Label
+      id: newsUpcomingList
+      !text: tr('To be announced')
+      font: verdana-11px-rounded
+      color: #d8c8aa
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      margin-top: 4
+      margin-left: 8
+      text-auto-resize: true
+
+  UIWidget
+    id: bottomBar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 56
+    background-color: #0a0806f0
+    phantom: false
+
+    UIWidget
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 2
+      background-color: #6a5236
+
+    ApterisBarIcon
+      id: optionsIcon
+      image-source: /images/topbuttons/options
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 80
+      !tooltip: tr('Options')
+      @onClick: modules.client_options.toggle()
+
+    ApterisBarIcon
+      id: siteIcon
+      image-source: /images/topbuttons/login
+      anchors.left: prev.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 18
+      !tooltip: tr('Website')
+      @onClick: apterisOpenLink('apterisWebsite')
+
+    UIButton
+      id: autoReconnect
+      font: verdana-9px-bold
+      color: #cbb89a
+      text-align: left
+      anchors.left: prev.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 22
+      size: 150 16
+      !tooltip: tr('Reconnect automatically when the connection drops')
+      $on:
+        color: #8fd36a
+      $hover:
+        color: #fff2d8
+
+    ApterisBigButton
+      id: buttonOk
+      !text: tr('ENTER')
+      anchors.right: parent.horizontalCenter
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 8
+      @onClick: CharacterList.doLogin()
+
+    ApterisBigButton
+      id: buttonCancel
+      !text: tr('EXIT')
+      anchors.left: parent.horizontalCenter
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 8
+      @onClick: CharacterList.hide(true)
+
+    ApterisBarIcon
+      id: youtubeIcon
+      image-source: /images/icons/icon_youtube
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 80
+      !tooltip: tr('YouTube')
+      @onClick: apterisOpenLink('apterisYoutube')
+
+    ApterisBarIcon
+      id: discordIcon
+      image-source: /images/icons/icon_discord
+      anchors.right: prev.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 18
+      !tooltip: tr('Discord')
+      @onClick: apterisOpenLink('apterisDiscord')

@@ -349,13 +349,14 @@ local function buildCharacters(pinnedLookup)
 
     local showAppearance = shouldShowAppearance()
     local showHidden = not showAppearance or getShowHiddenCharacters()
+    local apterisLayout = charactersWindow and charactersWindow.apterisCards
     for _, characterInfo in ipairs(G.characters) do
         if showHidden or not characterInfo.hidden then
             table.insert(characters, characterInfo)
         end
     end
 
-    if showAppearance then
+    if showAppearance or apterisLayout then
         local sortColumn = getSortColumn()
         local sortAscending = getSortAscending()
         table.sort(characters, function(a, b)
@@ -679,23 +680,170 @@ function CharacterList.terminate()
     CharacterList = nil
 end
 
-function CharacterList.create(characters, account, otui)
-    if not otui then
-        otui = 'characterlist'
+-- ---------------------------------------------------------------------------
+-- Apteris: tela cheia de selecao (charselect.otui)
+-- ---------------------------------------------------------------------------
+local APTERIS_SORTS = {
+    { column = SORT_COLUMN.Level, ascending = false, text = 'Descending by level' },
+    { column = SORT_COLUMN.Level, ascending = true, text = 'Ascending by level' },
+    { column = SORT_COLUMN.Character, ascending = true, text = 'Name A-Z' },
+    { column = SORT_COLUMN.Character, ascending = false, text = 'Name Z-A' },
+}
+
+local function apterisSortIndex()
+    local column, ascending = getSortColumn(), getSortAscending()
+    for i, sort in ipairs(APTERIS_SORTS) do
+        if sort.column == column and sort.ascending == ascending then
+            return i
+        end
     end
+    return 1
+end
+
+local function updateApterisSortButton()
+    local button = charactersWindow and charactersWindow:recursiveGetChildById('sortButton')
+    if button then
+        button:setText(tr(APTERIS_SORTS[apterisSortIndex()].text) .. '  v')
+    end
+end
+
+function onApterisSortClick()
+    local nextSort = APTERIS_SORTS[apterisSortIndex() % #APTERIS_SORTS + 1]
+    g_settings.set(SORT_COLUMN_SETTING, nextSort.column)
+    g_settings.set(SORT_ASCENDING_SETTING, nextSort.ascending)
+    CharacterList.rebuildCharactersList()
+    updateApterisSortButton()
+end
+
+-- links da barra (init.lua: Services.apterisWebsite, apterisDiscord, apterisYoutube)
+function apterisOpenLink(key)
+    local url = Services and Services[key]
+    if url and url ~= '' then
+        g_platform.openUrl(url)
+    end
+end
+
+-- Diorama: ilha montada com sprites do proprio jogo; o personagem fica no centro.
+-- R = borda de pedra, G = grama, C = centro (terra + personagem), . = vazio
+local DIORAMA_SHAPE = {
+    '...RRR...',
+    '..RGGGRR.',
+    '.RGGGGGGR',
+    'RGGGGGGGR',
+    'RGGGCGGGR',
+    'RGGGGGGR.',
+    '.RGGGGGR.',
+    '..RRGGR..',
+    '....RR...',
+}
+local DIORAMA_W = 9
+local DIORAMA_GRASS = { 4515, 4516, 4517, 4518, 4519, 4520, 4521, 4522, 4523, 4524, 4525, 4526 }
+local DIORAMA_EARTH = { 351, 352, 353, 354, 355 }
+local DIORAMA_ROCK = { 4460, 4461, 4462, 4463, 4464, 4465, 4466, 4467, 4468 }
+-- enfeites por (linha - 1) * 9 + coluna
+local DIORAMA_DECOR = {
+    [1 * 9 + 6] = 3615, [2 * 9 + 3] = 5708, [3 * 9 + 8] = 3613, [5 * 9 + 2] = 4607,
+    [6 * 9 + 7] = 5707, [2 * 9 + 7] = 4605, [6 * 9 + 4] = 3622,
+}
+local dioramaCreature
+
+local function buildDiorama()
+    local panel = charactersWindow and charactersWindow:recursiveGetChildById('diorama')
+    if not panel or panel.built then
+        return panel
+    end
+    panel.built = true
+    local tile = math.floor(panel:getWidth() / DIORAMA_W)
+    local function place(id, col, row)
+        local item = g_ui.createWidget('UIItem', panel)
+        item:setVirtual(true)
+        item:setPhantom(true)
+        item:setSize({ width = tile, height = tile })
+        item:addAnchor(AnchorTop, 'parent', AnchorTop)
+        item:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+        item:setMarginTop(row * tile)
+        item:setMarginLeft(col * tile)
+        item:setItemId(id)
+        return item
+    end
+    for row, line in ipairs(DIORAMA_SHAPE) do
+        for col = 1, #line do
+            local c = line:sub(col, col)
+            local seed = row * 7 + col
+            if c == 'R' then
+                place(DIORAMA_GRASS[(seed * 3) % #DIORAMA_GRASS + 1], col - 1, row - 1)
+                place(DIORAMA_ROCK[seed % #DIORAMA_ROCK + 1], col - 1, row - 1)
+            elseif c == 'G' then
+                place(DIORAMA_GRASS[(seed * 5) % #DIORAMA_GRASS + 1], col - 1, row - 1)
+                local decor = DIORAMA_DECOR[(row - 1) * DIORAMA_W + col]
+                if decor then
+                    place(decor, col - 1, row - 1)
+                end
+            elseif c == 'C' then
+                place(DIORAMA_GRASS[1], col - 1, row - 1)
+            end
+        end
+    end
+    local creature = g_ui.createWidget('UICreature', panel)
+    creature:setPhantom(true)
+    creature:setSize({ width = tile * 2, height = tile * 2 })
+    creature:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
+    creature:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
+    dioramaCreature = creature
+    return panel
+end
+
+local function showInDiorama(characterInfo)
+    if not charactersWindow or not charactersWindow.apterisCards then
+        return
+    end
+    buildDiorama()
+    local label = charactersWindow:recursiveGetChildById('selectedName')
+    if label then
+        label:setText(characterInfo and characterInfo.name or '')
+    end
+    if not dioramaCreature then
+        return
+    end
+    if not characterInfo or not characterInfo.outfitid or characterInfo.outfitid == 0 then
+        dioramaCreature:setVisible(false)
+        return
+    end
+    local creature = Creature.create()
+    creature:setOutfit({
+        type = characterInfo.outfitid,
+        head = characterInfo.headcolor or 0,
+        body = characterInfo.torsocolor or 0,
+        legs = characterInfo.legscolor or 0,
+        feet = characterInfo.detailcolor or 0,
+        addons = characterInfo.addonsflags or 0
+    })
+    creature:setDirection(2)
+    dioramaCreature:setCreature(creature)
+    dioramaCreature:setVisible(true)
+end
+
+function CharacterList.create(characters, account, otui)
+    -- Apteris: sempre a tela cheia nova (APTERIS_CLASSIC_CHARLIST = true volta a janela antiga)
+    if APTERIS_CLASSIC_CHARLIST then
+        otui = otui or 'characterlist'
+    else
+        otui = 'charselect'
+    end
+    dioramaCreature = nil
 
     if charactersWindow then
         charactersWindow:destroy()
     end
 
     charactersWindow = g_ui.displayUI(otui)
-    characterList = charactersWindow:getChildById('characters')
-    panelSort = charactersWindow:getChildById('characterTable')
-    autoReconnectButton = charactersWindow:getChildById('autoReconnect')
+    characterList = charactersWindow:recursiveGetChildById('characters')
+    panelSort = charactersWindow:recursiveGetChildById('characterTable')
+    autoReconnectButton = charactersWindow:recursiveGetChildById('autoReconnect')
     showHiddenCheckbox = charactersWindow:recursiveGetChildById('checkBoxHidden')
     showOutfitsCheckbox = charactersWindow:recursiveGetChildById('checkBoxOutfit')
-    premiumBenefitsPanel = charactersWindow:getChildById('premiumBenefitsPanel')
-    premiumButton = charactersWindow:getChildById('premiumButton')
+    premiumBenefitsPanel = charactersWindow:recursiveGetChildById('premiumBenefitsPanel')
+    premiumButton = charactersWindow:recursiveGetChildById('premiumButton')
 
     characterList.onChildFocusChange = function(self, focusedChild, oldFocusedChild)
         removeAutoReconnectEvent()
@@ -703,17 +851,25 @@ function CharacterList.create(characters, account, otui)
         if focusedChild then
             focusedChild:updateOnStates()
             self:ensureChildVisible(focusedChild)
+            showInDiorama(focusedChild.characterInfo)
         end
     end
+
+    if charactersWindow.apterisCards and not g_settings.getBoolean('apterisCharSortDefault') then
+        g_settings.set('apterisCharSortDefault', true)
+        g_settings.set(SORT_COLUMN_SETTING, SORT_COLUMN.Level)
+        g_settings.set(SORT_ASCENDING_SETTING, false)
+    end
+    updateApterisSortButton()
 
     -- characters
     G.characters = characters
     G.characterAccount = account
 
-    local accountStatusLabel = charactersWindow:getChildById('accountStatusLabel')
+    local accountStatusLabel = charactersWindow:recursiveGetChildById('accountStatusLabel')
     local accountStatusIcon = nil
-    if shouldShowAppearance() then
-        accountStatusIcon = charactersWindow:getChildById('accountStatusIcon')
+    if shouldShowAppearance() or charactersWindow.apterisCards then
+        accountStatusIcon = charactersWindow:recursiveGetChildById('accountStatusIcon')
     end
 
     if showHiddenCheckbox then
@@ -797,8 +953,22 @@ function CharacterList.rebuildCharactersList()
     local focusLabel
     characterList:destroyChildren()
 
+    local apterisLayout = charactersWindow and charactersWindow.apterisCards
     for i, characterInfo in ipairs(characters) do
-        local widget = g_ui.createWidget('CharacterWidget', characterList)
+        local widget
+        if apterisLayout then
+            widget = g_ui.createWidget('ApterisCharCard', characterList)
+            widget.characterInfo = characterInfo
+            widget:getChildById('name'):setText(characterInfo.name or '')
+            local info = tr('Level %d', tonumber(characterInfo.level) or 0)
+            if characterInfo.vocation and characterInfo.vocation ~= '' then
+                info = info .. ' ' .. characterInfo.vocation
+            end
+            widget:getChildById('info'):setText(info)
+            widget:getChildById('world'):setText(string.upper(tostring(characterInfo.worldName or '')))
+            widget:getChildById('pvp'):setText(string.upper(getPvpTypeText(characterInfo.pvptype) or ''))
+        else
+            widget = g_ui.createWidget('CharacterWidget', characterList)
         local rowColor = (i % 2 == 0) and evenRowColor or oddRowColor
         widget.rowColor = rowColor
         widget:setBackgroundColor(rowColor)
@@ -825,6 +995,7 @@ function CharacterList.rebuildCharactersList()
         if showAppearance then
             CharacterList.updateCharactersAppearance(widget, characterInfo, showOutfits)
         end
+        end -- classic CharacterWidget
 
         -- these are used by login
         widget.characterName = characterInfo.name

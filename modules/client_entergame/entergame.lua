@@ -145,6 +145,14 @@ local function onUpdateNeeded(protocol, signature)
 end
 
 local function updateLabelText()
+    if enterGame.apterisForm then
+        -- formulario Apteris: sem titulo de janela, rotulos fixos em caixa alta
+        enterGame:setText('')
+        local newLogin = enterGame:getChildById('clientComboBox') and (tonumber(enterGame:getChildById('clientComboBox'):getText()) or 0) > 1080
+        enterGame:getChildById('emailLabel'):setText(newLogin and tr('E-MAIL') or tr('ACCOUNT NAME'))
+        enterGame:getChildById('rememberEmailBox'):setText(tr('Remember me'))
+        return
+    end
     if enterGame:getChildById('clientComboBox') and tonumber(enterGame:getChildById('clientComboBox'):getText()) > 1080 then
         enterGame:setText("Journey Onwards")
         enterGame:getChildById('emailLabel'):setText("Email:")
@@ -286,6 +294,10 @@ function EnterGame.init()
     end
 
     updateLabelText()
+
+    -- Apteris: os campos de servidor/porta/versao ficam escondidos (engrenagem mostra);
+    -- com um servidor unico (Servers_init) nem a engrenagem aparece
+    EnterGame.apterisSetDev(false)
 
     enterGame:hide()
 
@@ -592,9 +604,76 @@ function EnterGame.clearAccountFields()
     g_settings.remove('password')
 end
 
+-- ---------------------------------------------------------------------------
+-- Apteris: formulario de login sem janela (entergame.otui)
+-- ---------------------------------------------------------------------------
+local APTERIS_FORM_HEIGHT = 330
+local APTERIS_DEV_HEIGHT = 170
+local APTERIS_DEV_IDS = { 'devPanel', 'serverLabel', 'serverListButton', 'serverHostTextEdit', 'clientLabel',
+    'clientComboBox', 'portLabel', 'serverPortTextEdit', 'autoLoginBox', 'httpLoginBox' }
+
+function EnterGame.apterisSetDev(show)
+    if not enterGame or not enterGame.apterisForm then
+        return
+    end
+    local unique = Servers_init and table.size(Servers_init) == 1
+    if unique then
+        show = false
+    end
+    enterGame.apterisDevShown = show
+    for _, id in ipairs(APTERIS_DEV_IDS) do
+        local widget = enterGame:getChildById(id)
+        if widget then
+            widget:setVisible(show)
+        end
+    end
+    local toggle = enterGame:getChildById('devToggle')
+    if toggle then
+        toggle:setVisible(not unique)
+    end
+    enterGame:setHeight(APTERIS_FORM_HEIGHT + (show and APTERIS_DEV_HEIGHT or 0))
+end
+
+function EnterGame.apterisToggleDev()
+    EnterGame.apterisSetDev(not enterGame.apterisDevShown)
+end
+
+local function apterisSiteUrl(path)
+    local site = Services and Services.apterisWebsite
+    if not site or site == '' then
+        return nil
+    end
+    return site .. (path or '')
+end
+
+function EnterGame.apterisForgotPassword()
+    local url = (Services and Services.websites) or apterisSiteUrl(Services and Services.apterisLostAccountPath)
+    if url then
+        g_platform.openUrl(url)
+    end
+end
+
+function EnterGame.apterisCreateAccount(button)
+    if Services and Services.createAccount and createWidgetAccount then
+        if button then button:disable() end
+        createWidgetAccount()
+        return
+    end
+    local url = apterisSiteUrl(Services and Services.apterisCreateAccountPath)
+    if url then
+        g_platform.openUrl(url)
+    end
+end
+
 function EnterGame.toggleStayLoggedBox(clientVersion, init)
     local enabled = (clientVersion >= 1074)
     if enabled == enterGame.stayLoggedBoxEnabled then
+        return
+    end
+    if enterGame.apterisForm then
+        -- o formulario tem altura fixa; a caixa so liga/desliga
+        enterGame:getChildById('stayLoggedBox'):setOn(enabled)
+        enterGame.stayLoggedBoxEnabled = enabled
         return
     end
 
@@ -939,17 +1018,21 @@ function EnterGame.setUniqueServer(host, port, protocol, windowWidth, windowHeig
     serverListButton:setWidth(0)
 
     local rememberEmailBox = enterGame:getChildById('rememberEmailBox')
-    rememberEmailBox:setMarginTop(5)
+    if not enterGame.apterisForm then rememberEmailBox:setMarginTop(5) end
 
-    if not windowWidth then
-        windowWidth = 380
-    end
-    enterGame:setWidth(windowWidth)
-    if not windowHeight then
-        windowHeight = 229
-    end
+    if enterGame.apterisForm then
+        EnterGame.apterisSetDev(false)
+    else
+        if not windowWidth then
+            windowWidth = 380
+        end
+        enterGame:setWidth(windowWidth)
+        if not windowHeight then
+            windowHeight = 229
+        end
 
-    enterGame:setHeight(windowHeight)
+        enterGame:setHeight(windowHeight)
+    end
     enterGame.disableToken = true
     local server = Servers_init[host]
     enterGame.disableToken = not (server and server.useAuthenticator)
