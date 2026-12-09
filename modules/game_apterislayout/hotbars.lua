@@ -196,6 +196,7 @@ local function makeFrame(n)
   frame.header = header
 
   local handle = g_ui.createWidget('ApterisResizeEdge', frame)
+  handle:getChildById('corner'):setSize({ width = 8, height = 8 })
   handle:setId('apterisHotbarSize' .. n)
   handle:setTooltip(tr('Drag to show more or fewer slots'))
   handle:setDraggable(true)

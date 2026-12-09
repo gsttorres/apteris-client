@@ -42,8 +42,16 @@ ApterisHeader < UIWidget
     $on pressed:
       image-clip: 84 28 14 14
 
-// alca de tamanho discreta, como a borda de redimensionar das mini-janelas
+// alca de redimensionar do tema: o mesmo canto (triangulo com frisos dourados) no
+// minimapa e na ponta das barras de hotkeys
 ApterisResizeEdge < UIWidget
   background-color: #00000000
-  $hover:
-    background-color: #c8a06a55
+
+  UIWidget
+    id: corner
+    size: 12 12
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    image-source: /images/ui/apteris_resize_corner
+    image-color: #ffffffcc
+    phantom: true
