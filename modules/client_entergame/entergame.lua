@@ -725,6 +725,8 @@ end
 
 function EnterGame.apterisTabsInit()
     if not loginMenu or not loginMenu:getChildById('accountTabs') then return end
+    -- atras do formulario: a borda de cima dele passa por cima da base das etiquetas
+    loginMenu:getChildById('accountTabs'):lower()
     local saved = g_settings.getNode(TABS_KEY)
     local count = type(saved) == 'table' and tonumber(saved.count) or 0
     if count > 0 then
