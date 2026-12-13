@@ -506,7 +506,8 @@ return {
         end
     },
     creatureInformationScale          = {
-        value = g_platform.isMobile() and 2 or 0,
+        -- Apteris: 2x by default (slider 3); with HD sprites and the 21x15 view, 1x names/bars/icons look tiny
+        value = 3,
         action = function(value, options, controller, panels, extraWidgets)
             if value == 0 then
                 value = g_window.getDisplayDensity() - 0.5
