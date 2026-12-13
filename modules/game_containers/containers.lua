@@ -931,6 +931,20 @@ function onContainerOpen(container, previousContainer)
         containerWindow = g_ui.createWidget('ContainerWindow')
     end
     containerWindow:setId('container' .. container:getId())
+    -- Apteris: chave estavel para guardar a posicao no layout livre. O id 'containerN' muda a cada
+    -- login (o servidor numera na ordem de abertura); o tipo do item nao. Duas bolsas iguais
+    -- abertas ao mesmo tempo viram tipo#1, tipo#2.
+    local containerItem = container:getContainerItem()
+    local base = 'bag' .. (containerItem and containerItem:getId() or 0)
+    local n = 1
+    local used = {}
+    for _, c in pairs(g_game.getContainers()) do
+        if c ~= container and c.window and c.window ~= containerWindow and c.window.apterisKey then
+            used[c.window.apterisKey] = true
+        end
+    end
+    while used[base .. '#' .. n] do n = n + 1 end
+    containerWindow.apterisKey = base .. '#' .. n
     local containerPanel = containerWindow:getChildById('contentsPanel')
     local containerItemWidget = containerWindow:getChildById('containerItemWidget')
     containerWindow.onClose = function()

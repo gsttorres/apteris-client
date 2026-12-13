@@ -618,12 +618,56 @@ end
 -- posicao solta que o jogador ja tinha dado a esta janela (CharMiniWindows)
 -- posicao escolhida para cada janela solta, guardada aqui (algumas janelas, como
 -- minimapa e inventario, nao gravam a propria posicao no CharMiniWindows)
+-- bolsas usam a chave do tipo de item (containers.lua), estavel entre logins
+local function windowKey(w)
+  return w.apterisKey or w:getId()
+end
+
+local lastBag = nil -- ultima bolsa aberta ou arrastada: a proxima abre perto dela
+
 local function remember(w)
   local rr = gi().getRootPanel():getRect()
   local data = load()
   data.windows = data.windows or {}
-  data.windows[w:getId()] = { x = w:getX() - rr.x, y = w:getY() - rr.y }
+  data.windows[windowKey(w)] = { x = w:getX() - rr.x, y = w:getY() - rr.y }
   store(data)
+  if w.apterisKey then lastBag = w end
+end
+
+-- primeiro lugar livre colado na ultima bolsa: esquerda, embaixo, direita, em cima;
+-- depois segue na mesma linha para a esquerda e para baixo
+local function findSpotNear(w, anchor)
+  if not anchor or anchor:isDestroyed() or not anchor:isVisible() or anchor:getParent() ~= gi().getRootPanel() then
+    return nil
+  end
+  local rr = gi().getRootPanel():getRect()
+  local occupied = {}
+  for _, o in ipairs(freeMiniWindows()) do
+    if o ~= w then table.insert(occupied, o:getRect()) end
+  end
+  table.insert(occupied, gi().getBottomPanel():getRect())
+  local a = anchor:getRect()
+  local width, height = w:getWidth(), math.min(w:getHeight(), 260, rr.height - 16)
+  local function free(x, y)
+    if x < rr.x + 4 or y < rr.y + 4 or x + width > rr.x + rr.width - 4 or y + height > rr.y + rr.height - 4 then
+      return false
+    end
+    local r = { x = x, y = y, width = width, height = height }
+    for _, o in ipairs(occupied) do
+      if overlaps(r, o) then return false end
+    end
+    return true
+  end
+  local candidates = {
+    { a.x - width - 6, a.y }, { a.x, a.y + a.height + 4 }, { a.x + a.width + 6, a.y }, { a.x, a.y - height - 4 },
+  }
+  for step = 2, 6 do
+    table.insert(candidates, { a.x - (width + 6) * step, a.y })
+    table.insert(candidates, { a.x - (width + 6) * (step - 1), a.y + a.height + 4 })
+  end
+  for _, c in ipairs(candidates) do
+    if free(c[1], c[2]) then return { x = c[1], y = c[2] } end
+  end
 end
 
 local function track(w)
@@ -642,11 +686,13 @@ end
 
 savedPosition = function(w)
   local mine = load().windows
-  local p = mine and mine[w:getId()]
+  local p = mine and mine[windowKey(w)]
   if p then
     local rr = gi().getRootPanel():getRect()
     return { x = rr.x + p.x, y = rr.y + p.y }
   end
+  -- bolsas: o id 'containerN' do CharMiniWindows aponta para outra bolsa no proximo login
+  if w.apterisKey then return nil end
   local all = g_settings.getNode('CharMiniWindows')
   local mine = all and all[g_game.getCharacterName()]
   local cfg = mine and mine[w:getId()]
@@ -668,9 +714,11 @@ local function float(w, pos)
   if w.floatWidth then w:setWidth(w.floatWidth) end
   track(w)
   local saved = not pos and savedPosition(w)
-  w:setPosition(pos or saved or findSpot(w))
-  if not saved then remember(w) end
+  local spot = pos or saved or (w.apterisKey and findSpotNear(w, lastBag)) or findSpot(w)
+  w:setPosition(spot)
   clamp(w)
+  if not saved then remember(w) end
+  if w.apterisKey then lastBag = w end
   w:saveParent(root)
 end
 
