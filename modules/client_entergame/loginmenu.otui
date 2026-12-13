@@ -16,47 +16,25 @@ ApterisMenuButton < UIButton
     image-clip: 0 76 220 38
 
 ApterisAccountTab < UIButton
-  font: apteris-text-8
+  size: 36 26
+  font: apteris-runic-11
   color: #b9a88d
-  height: 24
-  padding: 0 12 0 12
-  text-auto-resize: true
-  background-color: #15110dcc
-  border: 1 #8a6a3f80
+  text-offset: 0 2
+  image-source: /images/ui/apteris_login_tab
+  image-clip: 0 0 36 26
   change-cursor-image: true
   cursor: pointer
 
   $hover !on:
+    image-clip: 0 26 36 26
     color: #efe3cf
-    background-color: #1e1813e6
 
   $on:
+    image-clip: 0 52 36 26
     color: #f2d9a8
-    background-color: #2a2119f0
-    border: 1 #c9a063c0
-
-  UIButton
-    id: close
-    size: 14 14
-    anchors.right: parent.right
-    anchors.verticalCenter: parent.verticalCenter
-    margin-right: 5
-    text: x
-    font: apteris-text-8
-    color: #b9a88d
-    visible: false
-    change-cursor-image: true
-    cursor: pointer
-    !tooltip: tr('Remove this account')
-
-    $hover:
-      color: #ff8a70
 
 ApterisAccountTabAdd < ApterisAccountTab
   text: +
-  text-auto-resize: false
-  width: 28
-  padding: 0
 
 UIWidget
   id: apterisLoginMenu
@@ -117,8 +95,8 @@ UIWidget
     anchors.left: formPanel.left
     anchors.bottom: formPanel.top
     margin-left: 14
-    margin-bottom: -1
-    height: 24
+    margin-bottom: -4
+    height: 26
     phantom: true
     layout:
       type: horizontalBox

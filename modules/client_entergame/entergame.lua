@@ -642,12 +642,6 @@ local function tabsStore()
     g_configs.saveSettings()
 end
 
-local function tabLabel(i, tab)
-    local name = safeDecrypt(tab.account)
-    if name == '' then return tr('Account') .. ' ' .. i end
-    if #name > 14 then name = name:sub(1, 13) .. '...' end
-    return name
-end
 
 local function tabsFields()
     return enterGame:getChildById('accountNameTextEdit'), enterGame:getChildById('accountPasswordTextEdit'),
@@ -684,9 +678,10 @@ function EnterGame.apterisTabsRefresh()
     bar:destroyChildren()
     for i, tab in ipairs(accountTabs.list) do
         local w = g_ui.createWidget('ApterisAccountTab', bar)
-        w:setText(tabLabel(i, tab))
+        w:setText(tostring(i))
         w:setOn(i == accountTabs.active)
-        w:setTooltip(safeDecrypt(tab.account) ~= '' and safeDecrypt(tab.account) or tr('Empty account'))
+        local name = safeDecrypt(tab.account)
+        w:setTooltip((name ~= '' and name or tr('Empty account')) .. (#accountTabs.list > 1 and '\n' .. tr('Right click to remove') or ''))
         w.onClick = function()
             if i == accountTabs.active then return end
             EnterGame.apterisTabsSaveCurrent()
@@ -694,15 +689,26 @@ function EnterGame.apterisTabsRefresh()
             tabsStore()
             EnterGame.apterisTabsRefresh()
         end
-        local close = w:getChildById('close')
-        close:setVisible(#accountTabs.list > 1 and i == accountTabs.active)
-        close.onClick = function()
-            table.remove(accountTabs.list, i)
-            tabsLoad(math.min(i, #accountTabs.list))
-            tabsStore()
-            EnterGame.apterisTabsRefresh()
+        -- botao direito: remover a conta da aba (fica pelo menos uma)
+        w.onMouseRelease = function(widget, mousePos, button)
+            if button ~= MouseRightButton or #accountTabs.list <= 1 then return false end
+            local menu = g_ui.createWidget('PopupMenu')
+            menu:setGameMenu(true)
+            menu:addOption(tr('Remove account') .. ' ' .. i, function()
+                if i == accountTabs.active then
+                    table.remove(accountTabs.list, i)
+                    tabsLoad(math.min(i, #accountTabs.list))
+                else
+                    EnterGame.apterisTabsSaveCurrent()
+                    table.remove(accountTabs.list, i)
+                    if accountTabs.active > i then accountTabs.active = accountTabs.active - 1 end
+                end
+                tabsStore()
+                EnterGame.apterisTabsRefresh()
+            end)
+            menu:display(mousePos)
+            return true
         end
-        if close:isVisible() then w:setPaddingRight(22) end
     end
     if #accountTabs.list < TABS_MAX then
         local add = g_ui.createWidget('ApterisAccountTabAdd', bar)
