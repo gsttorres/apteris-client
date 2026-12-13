@@ -87,11 +87,14 @@ void Creature::draw(const Point& dest, const bool drawThings, LightView* /*light
 
     if (drawThings) {
         if (m_showTimedSquare) {
-            g_drawPool.addBoundingRect(Rect(dest + (m_walkOffset - getDisplacement() + 2) * g_drawPool.getScaleFactor(), Size(28 * g_drawPool.getScaleFactor())), m_timedSquareColor, std::max<int>(static_cast<int>(2 * g_drawPool.getScaleFactor()), 1));
+            // Apteris: scale the square with the sprite size (HD 64x64 sprites); it was hardcoded for 32x32.
+            const int ss = g_gameConfig.getSpriteSize();
+            const int inset = 2 * ss / 32;
+            g_drawPool.addBoundingRect(Rect(dest + (m_walkOffset - getDisplacement() + inset) * g_drawPool.getScaleFactor(), Size((ss - 2 * inset) * g_drawPool.getScaleFactor())), m_timedSquareColor, std::max<int>(static_cast<int>(inset * g_drawPool.getScaleFactor()), 1));
         }
 
         if (m_showStaticSquare) {
-            g_drawPool.addBoundingRect(Rect(dest + (m_walkOffset - getDisplacement()) * g_drawPool.getScaleFactor(), Size(g_gameConfig.getSpriteSize() * g_drawPool.getScaleFactor())), m_staticSquareColor, std::max<int>(static_cast<int>(2 * g_drawPool.getScaleFactor()), 1));
+            g_drawPool.addBoundingRect(Rect(dest + (m_walkOffset - getDisplacement()) * g_drawPool.getScaleFactor(), Size(g_gameConfig.getSpriteSize() * g_drawPool.getScaleFactor())), m_staticSquareColor, std::max<int>(static_cast<int>((2 * g_gameConfig.getSpriteSize() / 32) * g_drawPool.getScaleFactor()), 1));
         }
 
         auto _dest = dest + m_walkOffset * g_drawPool.getScaleFactor();
@@ -186,7 +189,7 @@ void Creature::drawInformation(const MapPosInfo& mapRect, const Point& dest, con
     const auto displacementY = g_game.getFeature(Otc::GameNegativeOffset) ? 0 : getDisplacementY();
 
     const auto& parentRect = mapRect.rect;
-    const auto& creatureOffset = Point(16 - displacementX, -displacementY - 2) + getDrawOffset();
+    const auto& creatureOffset = Point(g_gameConfig.getSpriteSize() / 2 - displacementX, -displacementY - 2) + getDrawOffset();
 
     Point p = dest - mapRect.drawOffset;
     p += (creatureOffset - Point(std::round(m_jumpOffset.x), std::round(m_jumpOffset.y))) * mapRect.scaleFactor;
@@ -1175,7 +1178,7 @@ uint16_t Creature::getStepDuration(const bool ignoreDiagonal, const Otc::Directi
 Point Creature::getDisplacement() const
 {
     if (m_outfit.isEffect())
-        return { 8 };
+        return { 8 * g_gameConfig.getSpriteSize() / 32 }; // Apteris: HD-aware effect outfit offset
 
     if (m_outfit.isItem())
         return {};
@@ -1186,7 +1189,7 @@ Point Creature::getDisplacement() const
 int Creature::getDisplacementX() const
 {
     if (m_outfit.isEffect())
-        return 8;
+        return 8 * g_gameConfig.getSpriteSize() / 32;
 
     if (m_outfit.isItem())
         return 0;
@@ -1200,7 +1203,7 @@ int Creature::getDisplacementX() const
 int Creature::getDisplacementY() const
 {
     if (m_outfit.isEffect())
-        return 8;
+        return 8 * g_gameConfig.getSpriteSize() / 32;
 
     if (m_outfit.isItem())
         return 0;
