@@ -141,6 +141,9 @@ UIWindow
   @onGeometryChange: if self:isVisible() then apterisSelectLayout() end
   @onEnter: CharacterList.doLogin()
   @onEscape: CharacterList.hide(true)
+  @onSetup: |
+    g_keyboard.bindKeyPress('Up', function() self:recursiveGetChildById('characters'):focusPreviousChild(KeyboardFocusReason) end, self)
+    g_keyboard.bindKeyPress('Down', function() self:recursiveGetChildById('characters'):focusNextChild(KeyboardFocusReason) end, self)
 
   ApterisPanel
     id: charPanel
