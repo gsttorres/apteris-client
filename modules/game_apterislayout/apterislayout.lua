@@ -222,8 +222,11 @@ local function makeStatus(rr, saved)
     w:setMarginLeft(6)
     w:setMarginRight(6)
     w:setMarginTop(top)
-    -- o estilo empurra o texto 2 px para baixo (text-offset 0 2): cortava em barra baixa
-    w:setTextOffset({ x = 0, y = 0 })
+    -- o estilo empurra o texto 2 px para baixo (text-offset 0 2). Um setTextOffset solto e
+    -- desfeito quando o estilo e reaplicado (troca de estado), por isso vai no proprio estilo.
+    -- -1: o espaco de descendente da fonte fica embaixo, assim os numeros ficam no meio da barra
+    w:mergeStyle({ ['text-offset'] = '0 -1' })
+    w:setTextOffset({ x = 0, y = -1 })
     w:setTextAlign(AlignCenter)
     return w
   end
