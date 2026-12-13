@@ -43,10 +43,13 @@ def font(name, fill, border, glow=None):
         open(FNT + name + suffix + '.otfont', 'w', newline='\n').write(
             f'Font\n  name: {name}{suffix}\n  texture: {name}{suffix}\n  height: {H}\n  glyph-size: {W} {H}\n  space-width: {4 + 2 * pad}\n  spacing: {-(2 * pad - (3 if glow else 2))} 0\n')
     print(name, W, H)
-font('title-god', (214, 120, 10), (255, 255, 255), (255, 255, 255))
-font('title-adm', (96, 48, 0), (255, 222, 40), (255, 190, 0))
-font('title-gm', (8, 30, 96), (90, 200, 255), (30, 140, 255))
+# Gu (2026-12-13): letra clara com um fio escuro fino, sem brilho nem borda dupla (legivel)
+font('title-god', (255, 255, 255), (0, 0, 0))
+font('title-adm', (255, 222, 40), (0, 0, 0))
+font('title-gm', (110, 200, 255), (0, 0, 0))
 font('title-player', (255, 226, 150), (0, 0, 0))
+import sys
+if '--fonts-only' in sys.argv: sys.exit(0)
 
 # ---- minigame
 def noise(w, h, scales=((4, 1), (9, .9), (22, .8))):
