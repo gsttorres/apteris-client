@@ -16,7 +16,8 @@ local function player() return g_game.getLocalPlayer() end
 local function inParty() local p = player() return p and p:isPartyMember() or false end
 
 -- button = id do botao original; action = funcao direta; show = so aparece se for verdade;
--- enabled = entrada cinza quando falso; on = acesa quando verdadeiro; items = submenu
+-- enabled = entrada cinza quando falso; on = acesa quando verdadeiro; items = submenu;
+-- noGlow = estado ligado nao acende o brilho do icone (botoes que sao chave, nao janela)
 local MENU = {
   { icon = 'skills', name = 'Skills', key = 'Alt+S', button = 'skillsButton' },
   { icon = 'battle', name = 'Battle List', key = 'Ctrl+B', button = 'battleButton' },
@@ -70,11 +71,11 @@ local MENU = {
   { icon = 'options', name = 'Options', rest = true, items = {
     { icon = 'options', name = 'Options', action = function() modules.client_options.toggle() end, button = 'optionsButton' },
     { icon = 'hotkeys', name = 'Hotkeys', button = 'hotkeysWindowButton' },
-    { name = 'Mute / Unmute Sound', button = 'audioButton' },
-    { name = 'Inventory', button = 'inventory' },
-    { name = 'Minimap', button = 'miniMap' },
-    { name = 'Manage Account', button = 'hotkeysButton' },
-    { name = 'Reset Layout', button = 'apterisResetLayout' },
+    { name = 'Mute / Unmute Sound', button = 'audioButton', noGlow = true },
+    { name = 'Inventory', button = 'inventory', noGlow = true },
+    { name = 'Minimap', button = 'miniMap', noGlow = true },
+    { name = 'Manage Account', button = 'hotkeysButton', noGlow = true },
+    { name = 'Reset Layout', button = 'apterisResetLayout', noGlow = true },
   } },
   { icon = 'logout', name = 'Logout', action = function() modules.game_interface.tryLogout() end, button = 'logoutButton' },
 }
@@ -129,6 +130,22 @@ local function isOn(entry)
   if entry.on then return entry.on() end
   local button = source(entry.button)
   return button ~= nil and button:isOn()
+end
+
+-- janela aberta: o proprio icone, ou qualquer item do submenu (a flyout aberta nao conta)
+local function anyOpen(entry)
+  if entry.items then
+    for _, item in ipairs(entry.items) do
+      local visible = not item.show or item.show()
+      if visible and not item.noGlow and (item.button ~= nil or item.on ~= nil) then
+        local ok, open = pcall(isOn, item)
+        if ok and open then return true end
+      end
+    end
+    return false
+  end
+  local ok, open = pcall(isOn, entry)
+  return ok and open or false
 end
 
 local function hasAlert(entry)
@@ -202,6 +219,7 @@ local function refresh()
     local entry = icon.entry
     icon:setVisible(available(entry))
     icon:setOn(entry.items == nil and isOn(entry))
+    icon:getChildById('glow'):setVisible(anyOpen(entry))
     icon:getChildById('alert'):setVisible(hasAlert(entry))
   end
 end

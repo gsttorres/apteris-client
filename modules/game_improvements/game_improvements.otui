@@ -102,7 +102,7 @@ ImprovementRow < UIWidget
     anchors.right: value.right
     anchors.bottom: parent.bottom
     margin-bottom: 2
-    width: 54
+    width: 66
     height: 12
     text-align: right
     font: verdana-10px-rounded

@@ -24,6 +24,15 @@ ApterisMenuIcon < UIButton
   $pressed:
     image-clip: 0 88 44 44
 
+  // brilho por fora do medalhao: a janela desse icone (ou de um item do submenu) esta aberta
+  UIWidget
+    id: glow
+    size: 56 56
+    anchors.centerIn: parent
+    image-source: /images/ui/menu/glow
+    phantom: true
+    visible: false
+
   // seta de "tem submenu"
   UIWidget
     id: arrow

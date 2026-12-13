@@ -21,8 +21,8 @@ local IMBUEMENT_TIME = 20 * HOUR
 local FOOD_TIME = 20 * 60
 local BOOST_TIME = HOUR
 local HAPPY_START, HAPPY_TIME = 39 * 60, 3 * HOUR      -- minutos de stamina; segundos do bonus
-local REFRESH = 1000
-local IMBUEMENT_POLL = 20      -- atualizacoes entre um pedido e outro ao servidor
+local REFRESH = 500       -- meio segundo: os segundos da contagem nao pulam
+local IMBUEMENT_POLL = 40      -- atualizacoes entre um pedido e outro ao servidor
 
 local window, cycle, shape
 local ticks = 0
@@ -35,10 +35,34 @@ end
 
 local function timeText(s)
     s = math.floor(s)
-    if s >= 24 * HOUR then return ('%dd %dh'):format(s / (24 * HOUR), s % (24 * HOUR) / HOUR) end
-    if s >= HOUR then return ('%dh %02dm'):format(s / HOUR, s % HOUR / 60) end
-    if s >= 60 then return ('%dm'):format(s / 60) end
+    if s >= 24 * HOUR then return ('%dd %02dh %02dm'):format(s / (24 * HOUR), s % (24 * HOUR) / HOUR, s % HOUR / 60) end
+    if s >= HOUR then return ('%dh %02dm %02ds'):format(s / HOUR, s % HOUR / 60, s % 60) end
+    if s >= 60 then return ('%dm %02ds'):format(s / 60, s % 60) end
     return ('%ds'):format(s)
+end
+
+-- Contagem em tempo real: o servidor manda os tempos de vez em quando (stamina em minutos, imbuements a cada
+-- poucos segundos...). Entre um envio e outro o cliente desconta o tempo sozinho, segundo a segundo.
+-- Linhas com live = true (comida) sempre correm. As outras so correm enquanto o servidor mostra o tempo caindo
+-- (ex.: stamina e prey so gastam cacando), e param quando ele para de cair; paused = true nunca corre.
+local LIVE_WINDOW = 90
+local clocks = {}
+
+local function liveTime(key, row)
+    local now = g_clock.millis() / 1000
+    local c = clocks[key]
+    if not c or c.server ~= row.time then
+        local dropped = c and row.time < c.server
+        c = { server = row.time, stamp = now, shown = row.time,
+            lastDrop = dropped and now or (c and c.lastDrop or -LIVE_WINDOW) }
+        clocks[key] = c
+    end
+    c.seen = now
+    local running = not row.paused and (row.live or now - c.lastDrop < LIVE_WINDOW)
+    if running then
+        c.shown = math.max(0, math.min(c.shown, row.time - (now - c.stamp)))
+    end
+    return c.shown
 end
 
 local function preyRows(...)
@@ -146,7 +170,7 @@ local function regenGroup(player)
     local rows = {}
     local food = player:getRegenerationTime()
     if food > 0 then
-        table.insert(rows, { icon = ICON.food, name = tr('Well fed'), value = '', time = food, max = FOOD_TIME,
+        table.insert(rows, { icon = ICON.food, name = tr('Well fed'), value = '', time = food, max = FOOD_TIME, live = true,
             tip = tr('You regenerate hit points and mana while you are fed') })
     end
     return rows
@@ -191,7 +215,8 @@ local function buildRow(panel, row)
     return w
 end
 
-local function updateRow(w, row)
+local function updateRow(w, row, key)
+    if row.time then row.time = liveTime(key, row) end
     w.value:setText(row.value or '')
     w:setTooltip(row.tip or row.name)
     if row.note then w.note:setText(row.note) end
@@ -276,7 +301,7 @@ local function refresh()
         for _, row in ipairs(group.rows) do
             n = n + 1
             local w = panel:getChildById('row' .. n)
-            if w then updateRow(w, row) end
+            if w then updateRow(w, row, group.title .. '|' .. tostring(row.icon) .. '|' .. row.name) end
         end
     end
 end
@@ -353,7 +378,7 @@ function onGameStart()
 end
 
 function onGameEnd()
-    prey, imbuements, blocks, offence, forge = {}, {}, {}, {}, {}
+    prey, imbuements, blocks, offence, forge, clocks = {}, {}, {}, {}, {}, {}
     if window then window:close(true) end
 end
 
