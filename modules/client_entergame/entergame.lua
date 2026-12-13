@@ -76,6 +76,7 @@ local function onCharacterList(protocol, characters, account, otui)
     g_settings.set('staylogged', enterGame:getChildById('stayLoggedBox'):isChecked())
     g_settings.set('httpLogin', httpLogin)
 
+    EnterGame.apterisTabsSaveCurrent()
     if enterGame:getChildById('rememberEmailBox'):isChecked() then
         local account = g_crypt.encrypt(G.account)
         local password = g_crypt.encrypt(G.password)
@@ -310,6 +311,7 @@ function EnterGame.init()
     -- Apteris: os campos de servidor/porta/versao ficam escondidos (engrenagem mostra);
     -- com um servidor unico (Servers_init) nem a engrenagem aparece
     EnterGame.apterisSetDev(false)
+    EnterGame.apterisTabsInit()
 
     enterGame:hide()
 
@@ -619,6 +621,121 @@ function EnterGame.clearAccountFields()
     enterGame:getChildById('accountNameTextEdit'):focus()
     g_settings.remove('account')
     g_settings.remove('password')
+end
+
+-- ---------------------------------------------------------------------------
+-- Apteris: abas de contas em cima do formulario (ate 5). Cada aba guarda o seu e-mail e,
+-- com "Remember me" marcado, a senha, cifrados com g_crypt como o Remember me original.
+-- ---------------------------------------------------------------------------
+local TABS_KEY = 'ApterisAccountTabs'
+local TABS_MAX = 5
+local accountTabs = nil -- { active = n, list = { { account, password, remember }, ... } }
+
+-- no settings (otml) lista vira tab1, tab2...: chaves numericas nao voltam como numero
+local function tabsStore()
+    if not accountTabs then return end
+    local node = { active = accountTabs.active, count = #accountTabs.list }
+    for i, t in ipairs(accountTabs.list) do
+        node['tab' .. i] = { account = t.account or '', password = t.password or '', remember = t.remember and true or false }
+    end
+    g_settings.setNode(TABS_KEY, node)
+    g_configs.saveSettings()
+end
+
+local function tabLabel(i, tab)
+    local name = safeDecrypt(tab.account)
+    if name == '' then return tr('Account') .. ' ' .. i end
+    if #name > 14 then name = name:sub(1, 13) .. '...' end
+    return name
+end
+
+local function tabsFields()
+    return enterGame:getChildById('accountNameTextEdit'), enterGame:getChildById('accountPasswordTextEdit'),
+        enterGame:getChildById('rememberEmailBox')
+end
+
+function EnterGame.apterisTabsSaveCurrent()
+    if not accountTabs or not enterGame then return end
+    local nameEdit, passEdit, remember = tabsFields()
+    local tab = accountTabs.list[accountTabs.active]
+    if not tab then return end
+    local account, password = nameEdit:getText(), passEdit:getText()
+    tab.remember = remember:isChecked()
+    tab.account = account ~= '' and g_crypt.encrypt(account) or ''
+    tab.password = (tab.remember and password ~= '') and g_crypt.encrypt(password) or ''
+    tabsStore()
+end
+
+local function tabsLoad(i)
+    local tab = accountTabs.list[i]
+    if not tab then return end
+    accountTabs.active = i
+    local nameEdit, passEdit, remember = tabsFields()
+    nameEdit:setText(safeDecrypt(tab.account))
+    nameEdit:setCursorPos(-1)
+    passEdit:setText(safeDecrypt(tab.password))
+    remember:setChecked(tab.remember and true or false)
+    if nameEdit:getText() == '' then nameEdit:focus() else passEdit:focus() end
+end
+
+function EnterGame.apterisTabsRefresh()
+    local bar = loginMenu and loginMenu:getChildById('accountTabs')
+    if not bar or not accountTabs then return end
+    bar:destroyChildren()
+    for i, tab in ipairs(accountTabs.list) do
+        local w = g_ui.createWidget('ApterisAccountTab', bar)
+        w:setText(tabLabel(i, tab))
+        w:setOn(i == accountTabs.active)
+        w:setTooltip(safeDecrypt(tab.account) ~= '' and safeDecrypt(tab.account) or tr('Empty account'))
+        w.onClick = function()
+            if i == accountTabs.active then return end
+            EnterGame.apterisTabsSaveCurrent()
+            tabsLoad(i)
+            tabsStore()
+            EnterGame.apterisTabsRefresh()
+        end
+        local close = w:getChildById('close')
+        close:setVisible(#accountTabs.list > 1 and i == accountTabs.active)
+        close.onClick = function()
+            table.remove(accountTabs.list, i)
+            tabsLoad(math.min(i, #accountTabs.list))
+            tabsStore()
+            EnterGame.apterisTabsRefresh()
+        end
+        if close:isVisible() then w:setPaddingRight(22) end
+    end
+    if #accountTabs.list < TABS_MAX then
+        local add = g_ui.createWidget('ApterisAccountTabAdd', bar)
+        add:setTooltip(tr('Add account'))
+        add.onClick = function()
+            EnterGame.apterisTabsSaveCurrent()
+            table.insert(accountTabs.list, { account = '', password = '', remember = true })
+            tabsLoad(#accountTabs.list)
+            tabsStore()
+            EnterGame.apterisTabsRefresh()
+        end
+    end
+end
+
+function EnterGame.apterisTabsInit()
+    if not loginMenu or not loginMenu:getChildById('accountTabs') then return end
+    local saved = g_settings.getNode(TABS_KEY)
+    local count = type(saved) == 'table' and tonumber(saved.count) or 0
+    if count > 0 then
+        accountTabs = { active = tonumber(saved.active) or 1, list = {} }
+        for i = 1, math.min(count, TABS_MAX) do
+            local t = saved['tab' .. i] or {}
+            table.insert(accountTabs.list, { account = t.account or '', password = t.password or '',
+                remember = t.remember == true or t.remember == 'true' })
+        end
+        accountTabs.active = math.max(1, math.min(accountTabs.active, #accountTabs.list))
+        tabsLoad(accountTabs.active)
+    else
+        -- primeira vez: a conta que ja estava salva vira a primeira aba
+        accountTabs = { active = 1, list = { {} } }
+        EnterGame.apterisTabsSaveCurrent()
+    end
+    EnterGame.apterisTabsRefresh()
 end
 
 -- ---------------------------------------------------------------------------
