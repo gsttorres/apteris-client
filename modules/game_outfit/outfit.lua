@@ -319,6 +319,12 @@ function create(player, outfitList, creatureMount, mountList, familiarList, wing
         currentOutfit.shader = "Outfit - Default"
     end
 
+    -- Apteris: o servidor pode mandar a mount zerada; se o personagem esta montado, usa a mount real
+    local localPlayer = g_game.getLocalPlayer()
+    if (currentOutfit.mount or 0) == 0 and localPlayer and localPlayer:isMounted() then
+        currentOutfit.mount = localPlayer:getOutfit().mount or 0
+    end
+
     loadSettings()
     ServerData = {
         currentOutfit = currentOutfit,
@@ -372,7 +378,11 @@ function create(player, outfitList, creatureMount, mountList, familiarList, wing
 
     updatePreview()
 
-    updateAppearanceTexts(currentOutfit)
+    -- Apteris: os nomes mostram o que esta no preview (preset carregado ou outfit atual)
+    updateAppearanceTexts(tempOutfit)
+    if settings.currentPreset > 0 then
+        updateAppearanceText("preset", settings.presets[settings.currentPreset].title)
+    end
 
     if g_game.getFeature(GamePlayerMounts) then
         local isMount = g_game.getLocalPlayer():isMounted()
@@ -963,8 +973,9 @@ function showMounts()
         window.selectionList:focusChild(nil)
     end
 
-    window.configure.mount.check:setEnabled(focused)
-    window.configure.mount.check:setChecked(g_game.getLocalPlayer():isMounted() and focused)
+    local hasMount = focused ~= nil and focused > 0 -- 0 = "None" (em Lua 0 conta como verdadeiro)
+    window.configure.mount.check:setEnabled(hasMount)
+    window.configure.mount.check:setChecked(g_game.getLocalPlayer():isMounted() and hasMount)
 
     if focused ~= nil then
         local w = window.selectionList[focused]
@@ -1513,6 +1524,14 @@ function updateAppearanceTexts(outfit)
         if key == "type" then
             newKey = "outfits"
             appKey = "outfit"
+        end
+        -- Apteris: o outfit usa "mount"/"familiar"/"aura"/"shader", mas as listas do servidor
+        -- estao no plural; sem isso o nome da mount nunca aparecia
+        local plural = { mount = "mounts", familiar = "familiars", aura = "auras", shader = "shaders",
+            auras = "auras", shaders = "shaders" }
+        if plural[key] then
+            newKey = plural[key]
+            appKey = key:gsub("s$", "")
         end
         local dataTable = ServerData[newKey]
         if dataTable then
