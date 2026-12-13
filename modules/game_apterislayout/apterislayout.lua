@@ -768,6 +768,15 @@ end
 local function floatNewWindows()
   if not applied then return end
   keepFixedDocked()
+  -- janela que o proprio cliente ja abriu direto na tela (UIMiniWindow:setup com a posicao velha
+  -- do CharMiniWindows, ex.: bolsas): passa pelo float para usar a posicao salva e ser acompanhada
+  local root = gi().getRootPanel()
+  for _, w in ipairs(root:getChildren()) do
+    if w:getClassName() == 'UIMiniWindow' and w:isExplicitlyVisible() and not w.free
+        and not NEVER_FLOAT[w:getId()] then
+      float(w)
+    end
+  end
   for _, panel in ipairs(sidePanels()) do
     for _, w in ipairs(panel:getChildren()) do
       if w:getClassName() == 'UIMiniWindow' and w:isExplicitlyVisible() and not NEVER_FLOAT[w:getId()] then
