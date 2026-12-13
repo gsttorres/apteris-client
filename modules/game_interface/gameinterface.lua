@@ -1145,6 +1145,10 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
                         -- For containers inside other containers, we want to open them, not quickloot
                         g_game.open(useThing, useThing:getParentContainer())
                         return true
+                    elseif useThing:isLyingCorpse() and useThing:getPosition().x ~= 0xffff and g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot then
+                        -- Apteris: corpos pequenos (rato, coelho) sao "pickupable", mas sao corpo: quick loot
+                        g_game.sendQuickLoot(1, useThing)
+                        return true
                     elseif useThing:isPickupable() then
                         -- For pickupable containers like quivers, backpacks, etc., open them instead of quicklooting
                         g_game.open(useThing)
@@ -1300,6 +1304,10 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
                         -- For containers inside other containers, we want to open them
                         if useThing:getParentContainer() then
                             g_game.open(useThing, useThing:getParentContainer())
+                            return true
+                        elseif useThing:isLyingCorpse() and useThing:getPosition().x ~= 0xffff and g_game.getFeature(GameThingQuickLoot) and modules.game_quickloot then
+                            -- Apteris: corpos pequenos (rato, coelho) sao "pickupable", mas sao corpo: quick loot
+                            g_game.sendQuickLoot(1, useThing)
                             return true
                         elseif useThing:isPickupable() then
                             -- For pickupable containers like quivers, backpacks, etc., open them instead of quicklooting
