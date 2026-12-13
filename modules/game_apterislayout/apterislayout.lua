@@ -696,11 +696,30 @@ function addMiniWindow(w)
 end
 
 -- tira das colunas (escondidas) toda janela que abrir ali: bolsas, battle etc.
+-- paineis que nunca ficam soltos: os botoes de controle (Cyclopedia, Logout...) sao usados pela
+-- barra de menus mesmo escondidos; soltos, ficavam por cima do inventario e roubavam os cliques
+local NEVER_FLOAT = { mainoptionspanel = true, mainhealthmanapanel = true }
+
+local function keepFixedDocked()
+  local root = gi().getRootPanel()
+  local mainRight = root:getChildById('gameMainRightPanel')
+  if not mainRight then return end
+  for _, w in ipairs(root:getChildren()) do
+    if NEVER_FLOAT[w:getId()] then
+      w.free = nil
+      root:removeChild(w)
+      mainRight:addChild(w)
+      if w.saveParent then w:saveParent(mainRight) end
+    end
+  end
+end
+
 local function floatNewWindows()
   if not applied then return end
+  keepFixedDocked()
   for _, panel in ipairs(sidePanels()) do
     for _, w in ipairs(panel:getChildren()) do
-      if w:getClassName() == 'UIMiniWindow' and w:isExplicitlyVisible() then
+      if w:getClassName() == 'UIMiniWindow' and w:isExplicitlyVisible() and not NEVER_FLOAT[w:getId()] then
         float(w)
       end
     end
@@ -718,7 +737,7 @@ local function spread()
   local containers, others = {}, {}
   for _, panel in ipairs(sidePanels()) do
     for _, w in ipairs(panel:getChildren()) do
-      if w:getClassName() == 'UIMiniWindow' and w:isExplicitlyVisible() then
+      if w:getClassName() == 'UIMiniWindow' and w:isExplicitlyVisible() and not NEVER_FLOAT[w:getId()] then
         if w:getId():find('^container') then table.insert(containers, w) else table.insert(others, w) end
       end
     end
